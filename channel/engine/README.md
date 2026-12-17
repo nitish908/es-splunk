@@ -18,4 +18,4 @@ Characters are single poses cut from the asset sheets, animated like this:
 - **Gestures:** poses change during a scene (for example thinking, then lightbulb, then pointing; see `ALT` in `video_engine.py`). Set `gesture=False` on a character to keep one pose, e.g. when it holds a sign with text on it.
 - **Hop:** cheering poses hop (see `HOP`), and any character can hop with `hop=True`.
 - **Hand-drawn wobble:** a small jitter is redrawn 8 times a second.
-- Options per character element: `enter="pop"` (no run-in), `poses=[...]` with `rate=` (frames per second) for fast loops, `period=` (seconds per pose), `sway=` (motion strength).
+- Options per character element: `enter="pop"` (no run-in), `poses=[...]` with `rate=` (frames per second) for fast loops, `period=` (seconds per pose), `sway=` (motion strength), `head=` (head tilt strength, default 1.0; the tilt is about 2 degrees).

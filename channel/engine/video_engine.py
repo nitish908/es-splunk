@@ -90,7 +90,7 @@ def char_frame(g,e,lt,t,Dd):
     hh=h
     body,head,piv,pad=parts(nm,hh)
     boil=int(lt*8); rr=__import__("random").Random(hash((nm,boil,int(x)))&0xffff)
-    ang_head=(6*math.sin(2.3*t+x*0.01)+2.5*math.sin(5.3*t))*sw if not entering else 4*math.sin(t*20)
+    ang_head=(2.0*math.sin(1.3*t+x*0.01))*sw*e.get('head',1.0) if not entering else 0.0
     canvas=body.copy()
     if head is not None:
         hl=head.rotate(ang_head,center=piv,resample=Image.BICUBIC)
@@ -103,11 +103,11 @@ def char_frame(g,e,lt,t,Dd):
     if flip: canvas=canvas.transpose(Image.FLIP_LEFT_RIGHT)
     cw,ch=canvas.size
     canvas=canvas.resize((max(1,int(cw*sx)),max(1,int(ch*sy))),Image.BILINEAR)
-    lean=(math.sin(t*2.0+x*0.02)*1.6*sw if not entering else (-7 if side<0 else 7)*(1-clamp(t/ENT)))+rr.uniform(-0.5,0.5)
+    lean=(math.sin(t*2.0+x*0.02)*1.6*sw if not entering else (-7 if side<0 else 7)*(1-clamp(t/ENT)))+rr.uniform(-0.2,0.2)
     # rotate about the feet: bottom centre of the sprite content (canvas bottom minus pad)
     fx=canvas.width/2; fy=canvas.height-pad*sy
     canvas=canvas.rotate(-lean if not flip else lean,center=(fx,fy),resample=Image.BICUBIC)
-    jx,jy=rr.uniform(-1.2,1.2),rr.uniform(-1.2,1.2)
+    jx,jy=rr.uniform(-0.5,0.5),rr.uniform(-0.5,0.5)
     p=pop(t,0,0.3) if e.get("enter","run")!="run" else 1.0
     if p<=0: return
     if p!=1.0: canvas=canvas.resize((max(1,int(canvas.width*p)),max(1,int(canvas.height*p))),Image.BILINEAR); fy*=p; fx*=p
