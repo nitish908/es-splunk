@@ -1,4 +1,4 @@
-SPEC=dict(id="short_wifi",ori="p",title_xy=(360,125),title_sz=54,cap_y=960,cap_sz=50,cap_words=4,
+SPEC=dict(id="short_wifi",ori="p",bg="livingroom",title_xy=(360,125),title_sz=54,cap_y=960,cap_sz=50,cap_words=4,
 scenes=[
  dict(say="Your phone is talking to the internet right now, with no wires. How does that work?",title="How does WiFi work?",blob=(360,600,330,420),
   els=[dict(t="char",pose="sheet2_01",x=190,base=900,h=460,at=0.2),dict(t="icon",kind="phone",x=530,y=740,s=1.3,at=0.6),dict(t="icon",kind="router",x=530,y=480,s=1.2,at=0.9),

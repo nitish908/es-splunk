@@ -263,6 +263,10 @@ BGSTYLES={
  "mint":    dict(base=(238,247,243),blob=(252,254,253),pat=None),
  "dark":    dict(base=(255,255,255),blob=(236,236,238),pat=None),
  "room":    dict(base=(246,243,238),blob=None,pat=None),
+ "livingroom":dict(base=(238,243,249),blob=None,pat=None),
+ "restaurant":dict(base=(251,243,233),blob=None,pat=None),
+ "library": dict(base=(241,244,240),blob=None,pat=None),
+ "netroom": dict(base=(234,241,248),blob=None,pat=None),
 }
 CURBG=BGSTYLES["plain"]
 def paint_bg(img,d,style):
@@ -303,6 +307,68 @@ def room_bg(g):
     for ang,l in ((-0.55,80),(-0.2,105),(0.15,98),(0.5,78)):
         g.line([(660,676),(660+math.sin(ang)*l,676-math.cos(ang)*l)],5,PG,int(ang*10)+60)
 
+PGC=(150,152,160)
+def planks(g,FL,col,step=80):
+    for n,y in enumerate(range(FL+60,H,step)):
+        g.line([(0,y),(W,y)],2,col,y)
+        for x in range((n*70)%200,W,200): g.line([(x,y),(x+(10 if n%2 else -10),min(H,y+step))],2,col,x+y)
+def floor(g,FL,fill,line,tile=None):
+    d=g.d; d.rectangle([0,FL*K,W*K,H*K],fill=fill)
+    if tile:
+        n=0
+        for yy in range(FL,H,tile):
+            for xx in range(0,W,tile):
+                if (xx//tile+yy//tile)%2==0: d.rectangle([xx*K,yy*K,(xx+tile)*K,(yy+tile)*K],fill=line)
+    else: planks(g,FL,line)
+    g.line([(0,FL),(W,FL)],5,(176,169,158),11)
+    d.rectangle([0,(FL-20)*K,W*K,FL*K],fill=tuple(max(0,c-12) for c in BGSTYLES[SPEC.get("bg","plain")]["base"]))
+def bookrows(g,x0,x1,y0,y1,rows,seed):
+    import random as R_
+    r=R_.Random(seed); pal=[(232,196,205),(205,207,214),(250,250,250),(226,214,196),(222,52,88)]
+    rh=(y1-y0)/rows
+    for k in range(rows):
+        yb=y0+(k+1)*rh-4; x=x0+8
+        g.line([(x0,yb+2),(x1,yb+2)],4,PGC,seed+k)
+        while x<x1-26:
+            w=r.randint(14,24); hh=r.randint(int(rh*0.55),int(rh*0.85)); c=pal[r.randint(0,3)] if r.random()>0.12 else (232,150,168)
+            g.poly([(x,yb-hh),(x+w,yb-hh),(x+w,yb),(x,yb)],c,PGC,2.5,seed+k*50+x); x+=w+3
+def living_bg(g):
+    d=g.d; FL=640; floor(g,FL,(230,226,218),(220,215,205))
+    d.ellipse([60*K,(880)*K,660*K,1040*K],fill=(237,233,225))
+    g.line([(52,330),(52,640)],5,PGC,31); g.ell(52,642,28,8,(214,210,202),PGC,3,32)
+    g.poly([(18,296),(86,296),(72,232),(32,232)],(250,246,226),PGC,4,33)
+    g.poly([(592,170),(694,170),(694,272),(592,272)],WHITE,PGC,4,34)
+    for k,rr in enumerate((14,28,42)):
+        d.arc([(643-rr)*K,(250-rr)*K,(643+rr)*K,(250+rr)*K],225,315,fill=(222,52,88),width=int(4.5*K))
+    g.circ(643,250,4,(222,52,88),(222,52,88),1,35,0.2,14)
+    g.poly([(628,675),(692,675),(682,728),(638,728)],(236,232,226),PGC,4,36)
+    for ang,l in ((-0.55,80),(-0.2,105),(0.15,98),(0.5,78)): g.line([(660,676),(660+math.sin(ang)*l,676-math.cos(ang)*l)],5,PGC,int(ang*10)+70)
+def restaurant_bg(g):
+    d=g.d; FL=640; floor(g,FL,(247,243,237),(234,229,222),tile=64)
+    d.rectangle([0,520*K,W*K,FL*K],fill=(240,228,212)); g.line([(0,520),(W,520)],4,PGC,41)
+    for x in (140,360,580):
+        g.line([(x,0),(x,52)],3,PGC,x); g.poly([(x-38,86),(x+38,86),(x+22,52),(x-22,52)],WHITE,PGC,4,x+1); g.line([(x-34,80),(x+34,80)],4,(222,52,88),x+2)
+    g.poly([(590,186),(700,186),(700,336),(590,336)],(247,245,238),PGC,5,42); g.txt(645,214,"MENU",24,(120,122,130))
+    for k,w in enumerate((70,55,75,50)): g.line([(606,252+k*26),(606+w,252+k*26)],4,(190,192,200),43+k)
+    g.poly([(18,240),(196,240),(196,430),(18,430)],(240,236,228),PGC,4,44)
+    g.poly([(8,240),(206,240),(186,196),(28,196)],(232,170,184),PGC,4,45)
+    for x in (60,100,140): g.line([(x,196),(x-4,240)],3,WHITE,x)
+def library_bg(g):
+    d=g.d; FL=640; floor(g,FL,(231,224,214),(221,213,201))
+    for x0,x1,sd in ((4,94,50),(626,716,90)):
+        g.poly([(x0,160),(x1,160),(x1,FL),(x0,FL)],(236,230,220),PGC,5,sd); bookrows(g,x0+4,x1-4,164,FL-4,5,sd+3)
+    g.circ(360,70,0,WHITE,None,0,1,0,8)
+def net_bg(g):
+    d=g.d; FL=470; floor(g,FL,(222,229,238),(212,220,231))
+    d.rectangle([0,24*K,W*K,52*K],fill=(214,220,230)); g.line([(0,52),(W,52)],4,PGC,60)
+    for x in (300,640,980): g.line([(x,52),(x+6,96)],4,PGC,x); g.line([(x+6,96),(x-30,130)],4,PGC,x+1)
+    for x0,sd in ((14,70),(1180,110)):
+        g.poly([(x0,110),(x0+86,110),(x0+86,FL),(x0,FL)],(214,220,230),PGC,5,sd)
+        for k in range(8):
+            yy=122+k*42; g.poly([(x0+8,yy),(x0+78,yy),(x0+78,yy+30),(x0+8,yy+30)],(234,238,244),PGC,3,sd+k)
+            for j in range(3): g.circ(x0+20+j*12,yy+15,3.2,(222,52,88) if (k+j)%4==0 else (170,175,185),None,0,1,0,10)
+    for sx,sd in ((100,200),(1180,210)): g.line([(sx,FL-6),(sx+90,FL+40),(sx+260,FL+34)] if sx<640 else [(sx,FL-6),(sx-90,FL+40),(sx-260,FL+34)],4,PGC,sd)
+
 def bg(g,sc):
     b=sc.get("blob")
     bl=BGSTYLES[SPEC.get("bg","plain")]["blob"]
@@ -318,7 +384,7 @@ def frame(fi):
     t=fi/FPS; boil=int(t*8)
     i=max(j for j in range(len(STARTS)) if STARTS[j]<=t)
     img=Image.new("RGB",(W*K,H*K),WHITE); d=ImageDraw.Draw(img); paint_bg(img,d,SPEC.get("bg","plain")); g=Ink(d,boil); g.img=img
-    if SPEC.get("bg")=="room": room_bg(g)
+    {"room":room_bg,"livingroom":living_bg,"restaurant":restaurant_bg,"library":library_bg,"netroom":net_bg}.get(SPEC.get("bg"),lambda g:None)(g)
     scene(g,i,t-STARTS[i])
     live=[c for c in CAPS if c[0]==i and c[1]<=t<=c[2]]
     for ci,a,b,txt in live[-1:]:

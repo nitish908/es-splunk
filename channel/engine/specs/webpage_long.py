@@ -1,7 +1,7 @@
 BL=(640,350,580,250)
 def L(x,y,s=1.2,label=None,**k): return dict(t="icon",kind="laptop",x=x,y=y,s=s,label=label,**k)
 def SRV(x,y,s=1.1,label=None,**k): return dict(t="icon",kind="server",x=x,y=y,s=s,label=label,**k)
-SPEC=dict(id="long_webpage",ori="l",title_xy=(640,62),title_sz=44,cap_y=628,cap_sz=36,cap_words=8,lead=0.3,tail=0.8,
+SPEC=dict(id="long_webpage",ori="l",bg="netroom",title_xy=(640,62),title_sz=44,cap_y=628,cap_sz=36,cap_words=8,lead=0.3,tail=0.8,
 scenes=[
  dict(say="You click a link, and a page appears. It feels instant. But in about a third of a second, a lot happens. Let's follow the journey.",title="How a webpage loads",blob=BL,
   els=[dict(t="char",pose="sheet2_19",x=200,base=590,h=380,at=0.3),L(640,400,1.6,at=0.7),dict(t="icon",kind="globe",x=1030,y=340,s=1.3,at=1.1),dict(t="arrow",a=(760,380),b=(930,355),dur=0.8,f=0.35,w=6),dict(t="text",s="0.3 seconds",x=1030,y=470,sz=54,c="red",f=0.55)]),

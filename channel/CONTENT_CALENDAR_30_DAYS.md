@@ -11,8 +11,8 @@ Times are your **local time zone**. Set the same zone in YouTube Studio when sch
 | Date | Day | Schedule at | Window | Format | Length | Title | Topic | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-18 | Fri | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+3 s outro, total under 60 s) | How AI Like ChatGPT Actually Works (in 40 seconds) | AI | READY (rendered, 47 s) |
-| 2026-12-19 | Sat | 10:00 AM | 9:30-10:30 AM (schedule 10:00 AM) | Long | 3:00-3:30 min (made: 3:09 incl. outro) | How a Webpage Loads in 0.3 Seconds (Explained with Stickmen) | Internet | READY (rendered, 3:09) |
-| 2026-12-20 | Sun | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+3 s outro, total under 60 s) | How Does WiFi Actually Work? | Internet | READY (rendered, 41 s) |
+| 2026-12-19 | Sat | 10:00 AM | 9:30-10:30 AM (schedule 10:00 AM) | Long | 3:00-3:30 min (made: 3:07 incl. outro) | How a Webpage Loads in 0.3 Seconds (Explained with Stickmen) | Internet | READY (rendered, 3:07) |
+| 2026-12-20 | Sun | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+3 s outro, total under 60 s) | How Does WiFi Actually Work? | Internet | READY (rendered, 39 s) |
 | 2026-12-21 | Mon | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+3 s outro, total under 60 s) | What Is an API? (The Restaurant Waiter Explained) | Software | READY (rendered, 39 s) |
 | 2026-12-23 | Wed | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+3 s outro, total under 60 s) | Why Does AI Make Things Up? (Hallucinations Explained) | AI | READY (rendered, 39 s) |
 | 2026-12-25 | Fri | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+3 s outro, total under 60 s) | How Does GPS Know Where You Are? | Everyday tech | Christmas Day. Keep it light |

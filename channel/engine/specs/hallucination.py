@@ -1,4 +1,4 @@
-SPEC=dict(id="short_hallucination",ori="p",title_xy=(360,125),title_sz=50,cap_y=960,cap_sz=50,cap_words=4,
+SPEC=dict(id="short_hallucination",ori="p",bg="library",title_xy=(360,125),title_sz=50,cap_y=960,cap_sz=50,cap_words=4,
 scenes=[
  dict(say="Ever had an AI tell you something confidently, and it was totally wrong?",title="Why AI makes things up",blob=(360,600,330,420),
   els=[dict(t="char",pose="sheet2_15",x=180,base=900,h=440,at=0.2),dict(t="icon",kind="robot",x=550,y=700,s=1.3,at=0.5),

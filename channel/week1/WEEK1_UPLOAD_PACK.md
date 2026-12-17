@@ -8,10 +8,12 @@ current wording when you upload.
 | # | File | Schedule | Format | Length |
 |---|---|---|---|---|
 | 1 | `01_short_how_ai_works.mp4` | Fri 18 Dec, 6:30 PM | Short | 47 s |
-| 2 | `02_long_how_a_webpage_loads.mp4` | Sat 19 Dec, 10:00 AM | Long | 3:09 |
-| 3 | `03_short_how_wifi_works.mp4` | Sun 20 Dec, 6:30 PM | Short | 41 s |
-| 4 | `04_short_what_is_an_api.mp4` | Mon 21 Dec, 6:30 PM | Short | 39 s |
-| 5 | `05_short_why_ai_makes_things_up.mp4` | Wed 23 Dec, 6:30 PM | Short | 39 s |
+| 2 | `02_long_how_a_webpage_loads.mp4` | Sat 19 Dec, 10:00 AM | Long | 3:07 |
+| 3 | `03_short_how_wifi_works.mp4` | Sun 20 Dec, 6:30 PM | Short | 39 s |
+| 4 | `04_short_what_is_an_api.mp4` | Mon 21 Dec, 6:30 PM | Short | 37 s |
+| 5 | `05_short_why_ai_makes_things_up.mp4` | Wed 23 Dec, 6:30 PM | Short | 37 s |
+
+Backgrounds (matched to each topic): study room (ChatGPT), network room (webpage), living room (WiFi), restaurant (API), library (hallucinations).
 
 ---
 ## 1. Short: How ChatGPT thinks

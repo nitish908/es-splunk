@@ -21,6 +21,6 @@ Characters are single poses cut from the asset sheets, animated like this:
 - Options per character element: `enter="pop"` (no run-in), `poses=[...]` with `rate=` (frames per second) for fast loops, `period=` (seconds per pose), `sway=` (motion strength), `head=` (head tilt strength, default 1.0; the tilt is about 2 degrees).
 
 ## Backgrounds
-Set `bg="..."` in a spec to change the whole video's background: `plain` (default), `cream`, `graph`, `bluegrid`, `dots`, `gradient`, `mint`, or `room`
+Set `bg="..."` in a spec to change the whole video's background: `plain` (default), `cream`, `graph`, `bluegrid`, `dots`, `gradient`, `mint`, `room`, `livingroom`, `restaurant`, `library`, or `netroom`
 (an ink-style study room with window, shelf, clock and plant; the floor starts at y=640, so keep character feet below that line).
-Short #1 uses `room`. Backgrounds are set per video, so the other videos keep `plain`.
+Week 1 uses `room` (ChatGPT), `netroom` (webpage, 16:9), `livingroom` (WiFi), `restaurant` (API) and `library` (hallucinations). Backgrounds are set per video.

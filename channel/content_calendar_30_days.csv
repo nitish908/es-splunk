@@ -1,9 +1,9 @@
 date,weekday,time_local,post_window,format,length_range,title,topic,notes
 2026-12-18,Fri,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",How Does ChatGPT Actually Think? The Surprising Answer,AI,"READY (rendered, 47 s)"
-2026-12-19,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,3:00-3:30 min (made: 3:09 incl. outro),How a Webpage Loads in 0.3 Seconds (Explained with Stickmen),Internet,4 min. Extend the webpage test script
-2026-12-20,Sun,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",How Does WiFi Actually Work?,Internet,"READY (rendered, 41 s)"
-2026-12-21,Mon,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",What Is an API? (The Restaurant Waiter Explained),Software,"READY (rendered, 39 s)"
-2026-12-23,Wed,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",Why Does AI Make Things Up? (Hallucinations Explained),AI,"READY (rendered, 39 s)"
+2026-12-19,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,3:00-3:30 min (made: 3:07 incl. outro),How a Webpage Loads in 0.3 Seconds (Explained with Stickmen),Internet,"READY (rendered, 3:07)"
+2026-12-20,Sun,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",How Does WiFi Actually Work?,Internet,"READY (rendered, 39 s)"
+2026-12-21,Mon,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",What Is an API? (The Restaurant Waiter Explained),Software,"READY (rendered, 37 s)"
+2026-12-23,Wed,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",Why Does AI Make Things Up? (Hallucinations Explained),AI,"READY (rendered, 37 s)"
 2026-12-25,Fri,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",How Does GPS Know Where You Are?,Everyday tech,Christmas Day. Keep it light
 2026-12-26,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,5:00-6:00 min (+3 s outro),How ChatGPT Works: The Full Explanation for Beginners,AI,5 min. Expands Short 1
 2026-12-27,Sun,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+3 s outro, total under 60 s)",What Is 'The Cloud'? (It's Just Someone Else's Computer),Software,Hook is the title

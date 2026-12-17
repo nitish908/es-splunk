@@ -26,7 +26,7 @@ def pop(t,s,d=0.3):
 if ORI=="p":
     POS={"like":(360,260),"share":(360,400),"sub":(360,545)}; CH=(190,1010,340); CHH=340; TITLE=(360,150); CAP=960
 else:
-    POS={"like":(470,250),"share":(790,250),"sub":(640,440)}; CH=(215,640,400); CHH=400; TITLE=(640,100); CAP=630
+    POS={"like":(560,250),"share":(880,250),"sub":(720,440)}; CH=(215,640,400); CHH=400; TITLE=(640,100); CAP=630
 BW,BH=250,104
 def rot(p,c,a): 
     x,y=p[0]-c[0],p[1]-c[1]; return (c[0]+x*math.cos(a)-y*math.sin(a),c[1]+x*math.sin(a)+y*math.cos(a))
