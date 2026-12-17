@@ -1,0 +1,275 @@
+import sys, os, json, math, glob, subprocess, time, importlib.util
+sys.path.insert(0,"/tmp/claude-0/s/751393510594/scratchpad/ink")
+import lib
+from lib import Ink, INK, CHAR, RED, GREY, GREY2, WHITE, K, clamp, ease, font
+from PIL import Image, ImageDraw
+from multiprocessing import Pool
+FPS=24
+ASSETS="/home/user/es-splunk/stickman-assets/"
+OUTRO={"p":"/home/user/es-splunk/channel/outros/outro_subscribe_9x16.mp4","l":"/home/user/es-splunk/channel/outros/outro_subscribe_16x9.mp4"}
+SCRATCH="/tmp/claude-0/s/751393510594/scratchpad/"
+def load_spec(path):
+    sp=importlib.util.spec_from_file_location("spec",path); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.SPEC
+SPEC=None; ORI=None; W=H=OW=OH=0; D=[]; STARTS=[]; TOTAL=0; CAPS=[]; WORK=""
+def mix(a,b,u): return tuple(int(a[i]+(b[i]-a[i])*u) for i in range(3))
+COL={"ink":INK,"red":RED,"grey":(110,112,120),"white":WHITE,"char":CHAR}
+SPR={}
+def sprite(name,h):
+    k=(name,h)
+    if k not in SPR:
+        f=glob.glob(ASSETS+f"*/{name}_*.png")+glob.glob(ASSETS+f"*/{name}.png")
+        im=Image.open(f[0]); s=h*K/im.height; SPR[k]=im.resize((max(1,int(im.width*s)),max(1,int(im.height*s))),Image.LANCZOS)
+    return SPR[k]
+def pop(t,s,d=0.4):
+    u=clamp((t-s)/d)
+    if u<=0: return 0
+    return 1+2.70158*(u-1)**3+1.70158*(u-1)**2 if u<1 else 1
+def pathpos(pts,u):
+    L=[0]
+    for i in range(1,len(pts)): L.append(L[-1]+math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))
+    d=clamp(u)*L[-1]
+    for i in range(1,len(pts)):
+        if d<=L[i]:
+            f=(d-L[i-1])/max(1e-6,(L[i]-L[i-1])); return (pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f)
+    return pts[-1]
+# ---------- drawing helpers
+def chamfer(x,y,w,h,c=10): return [(x-w/2+c,y-h/2),(x+w/2-c,y-h/2),(x+w/2,y-h/2+c),(x+w/2,y+h/2-c),(x+w/2-c,y+h/2),(x-w/2+c,y+h/2),(x-w/2,y+h/2-c),(x-w/2,y-h/2+c)]
+def chip(g,x,y,t,kind="d",sz=34,sc=1.0,seed=2):
+    w=max(64,len(t)*sz*0.6+46)*sc; h=60*sc
+    fill,tc={"d":(CHAR,WHITE),"r":(RED,WHITE),"w":(WHITE,INK),"g":(GREY2,INK)}[kind]
+    g.poly(chamfer(x,y,w,h,9*sc),fill,INK,4,seed); g.txt(x,y,t,max(6,int(sz*sc)),tc); return w
+def cloud(g,x,y,s):
+    cs=[(-44,8,34),(-8,-12,42),(34,4,36),(0,16,34)]
+    for dx,dy,r in cs: g.circ(x+dx*s,y+dy*s,r*s+3,INK,None,0,1,0,26)
+    for dx,dy,r in cs: g.circ(x+dx*s,y+dy*s,r*s,WHITE,None,0,1,0,26)
+def icon(g,kind,x,y,s,lt,label=None,seed=3):
+    if kind=="router":
+        g.line([(x-34*s,y-20*s),(x-44*s,y-62*s)],5,INK,seed); g.line([(x+34*s,y-20*s),(x+44*s,y-62*s)],5,INK,seed+1)
+        g.poly(chamfer(x,y,130*s,44*s,8),WHITE,INK,4.5,seed)
+        for k,c in enumerate((RED,INK,INK)): g.circ(x-38*s+k*26*s,y,5*s,c,INK,2,seed+k,0.3,16)
+    elif kind=="laptop":
+        g.poly(chamfer(x,y-34*s,116*s,76*s,6),WHITE,INK,4.5,seed); g.poly([(x-48*s,y-26*s),(x+48*s,y-26*s),(x+48*s,y+2*s),(x-48*s,y+2*s)],GREY,None,2,seed)
+        g.poly([(x-72*s,y+14*s),(x+72*s,y+14*s),(x+58*s,y+2*s),(x-58*s,y+2*s)],GREY2,INK,4,seed+1)
+    elif kind=="phone":
+        g.poly(chamfer(x,y,64*s,112*s,10),WHITE,INK,4.5,seed); g.poly([(x-24*s,y-40*s),(x+24*s,y-40*s),(x+24*s,y+34*s),(x-24*s,y+34*s)],GREY,None,2,seed); g.circ(x,y+46*s,4*s,INK,INK,2,seed,0.2,12)
+    elif kind=="server":
+        for k in range(3):
+            yy=y-52*s+k*40*s; g.poly(chamfer(x,yy,110*s,34*s,6),CHAR,INK,4,seed+k)
+            g.circ(x-38*s,yy,5*s,RED if int(lt*3+k)%2 else (240,240,240),None,0,1,0,14); g.line([(x-20*s,yy),(x+40*s,yy)],4,(200,200,205),seed)
+    elif kind=="cloud": cloud(g,x,y,s)
+    elif kind=="globe":
+        g.circ(x,y,52*s,WHITE,INK,4.5,seed); g.ell(x,y,22*s,52*s,None,INK,3,seed); g.line([(x-52*s,y),(x+52*s,y)],3,INK,seed); g.line([(x-44*s,y-26*s),(x+44*s,y-26*s)],3,INK,seed+1); g.line([(x-44*s,y+26*s),(x+44*s,y+26*s)],3,INK,seed+2)
+    elif kind=="lock":
+        g.d.arc([(x-22*s)*K,(y-62*s)*K,(x+22*s)*K,(y-8*s)*K],180,360,fill=INK,width=int(7*K)); g.poly(chamfer(x,y+10*s,76*s,62*s,8),RED,INK,4.5,seed); g.circ(x,y+10*s,7*s,WHITE,INK,2.5,seed,0.2,14)
+    elif kind=="dns":
+        g.poly(chamfer(x,y,96*s,120*s,8),WHITE,INK,4.5,seed); g.poly(chamfer(x,y-46*s,96*s,28*s,8),RED,INK,4,seed); g.txt(x,y-46*s,"DNS",max(6,int(20*s)),WHITE)
+        for k in range(4): g.line([(x-34*s,y-12*s+k*22*s),(x+34*s-(k%2)*18*s,y-12*s+k*22*s)],4,(190,190,198),seed+k)
+    elif kind=="robot":
+        b=math.sin(lt*4)*3*s
+        g.line([(x,y-70*s+b),(x,y-96*s+b)],5,INK,5); g.circ(x,y-102*s+b,8*s,RED,INK,3,6)
+        g.poly(chamfer(x,y-34*s+b,128*s,100*s,12),WHITE,INK,4.5,7)
+        for dx in(-24,24): g.ell(x+dx*s,y-40*s+b,8*s,10*s*(0.2 if (lt*1.4)%1<0.08 else 1),INK)
+        g.d.arc([(x-16*s)*K,(y-34*s+b)*K,(x+16*s)*K,(y-8*s+b)*K],20,160,fill=INK,width=int(4*K))
+        g.poly(chamfer(x,y+62*s+b,92*s,70*s,10),CHAR,INK,4.5,8); g.circ(x,y+62*s+b,9*s,RED,INK,2.5,9,0.2,16)
+    elif kind=="book":
+        g.poly([(x-64*s,y-44*s),(x,y-34*s),(x,y+44*s),(x-64*s,y+52*s)],WHITE,INK,4.5,seed); g.poly([(x+64*s,y-44*s),(x,y-34*s),(x,y+44*s),(x+64*s,y+52*s)],WHITE,INK,4.5,seed+1)
+        for k in range(3): g.line([(x-52*s,y-18*s+k*22*s),(x-12*s,y-12*s+k*22*s)],3,(190,190,198),seed+k)
+    elif kind=="kitchen":
+        g.poly(chamfer(x,y,120*s,96*s,10),WHITE,INK,4.5,seed); g.poly([(x-60*s,y-48*s),(x+60*s,y-48*s),(x+46*s,y-76*s),(x-46*s,y-76*s)],RED,INK,4.5,seed+1)
+        g.circ(x-22*s,y+4*s,14*s,GREY2,INK,3,seed,0.3,16); g.circ(x+22*s,y+4*s,14*s,GREY2,INK,3,seed+1,0.3,16)
+    elif kind=="signal":
+        pass
+    if label: g.txt(x,y+(74 if kind in("server","kitchen") else 60)*s+10,label,max(6,int(26*s)),INK)
+def draw_elem(g,e,lt,Dd):
+    t0=e["at"] if "at" in e else (e["f"]*Dd if "f" in e else 0.1)
+    t=lt-t0
+    if t<0: return
+    k=e["t"]
+    if k=="char":
+        names=e.get("poses") or [e["pose"]]
+        nm=names[int(t*e.get("rate",2.5))%len(names)] if len(names)>1 else names[0]
+        p=pop(t,0,0.45); h=e["h"]
+        spr=sprite(nm,h); w0,h0=spr.size; sw=e.get("sway",1.0)
+        bob=math.sin(lt*5.2)*0.018*sw
+        im=spr.resize((max(1,int(w0*p*(1-bob*0.6))),max(1,int(h0*p*(1+bob)))),Image.BILINEAR)
+        im=im.rotate(math.sin(lt*2.6)*1.6*sw,resample=Image.BICUBIC,expand=True)
+        if e.get("flip"): im=im.transpose(Image.FLIP_LEFT_RIGHT)
+        if e.get("shadow",True): g.ell(e["x"],e["base"]+4,min(w0/K*0.42,150)*p,12*p,GREY2)
+        g.img.paste(im,(int(e["x"]*K-im.width/2),int(e["base"]*K-im.height+8*K)),im)
+    elif k=="text":
+        p=pop(t,0,0.3); 
+        if p>0: g.txt(e["x"],e["y"],e["s"],max(6,int(e.get("sz",40)*p)),COL[e.get("c","ink")],e.get("anchor","mm"))
+    elif k=="bubble":
+        p=pop(t,0,0.35)
+        if p<=0: return
+        x,y,w,h=e["x"],e["y"],e["w"],e["h"]; tx=x+e.get("tail",40) if e.get("side","l")=="l" else x+w-e.get("tail",40)
+        pts=[(x+8,y),(x+w-8,y),(x+w,y+8),(x+w,y+h-8),(x+w-8,y+h),(tx+30,y+h),(tx-6,y+h+38),(tx-4,y+h),(x+8,y+h),(x,y+h-8),(x,y+8)]
+        cx,cy=x+w/2,y+h/2; pts=[(cx+(px-cx)*p,cy+(py-cy)*p) for px,py in pts]
+        g.poly(pts,e.get("fill",WHITE),INK,4,e.get("seed",4))
+        ls=e["s"].split("\n"); sz=e.get("sz",30)
+        for i,l in enumerate(ls): g.txt(cx,cy+(i-(len(ls)-1)/2)*sz*1.25,l,max(6,int(sz*p)),COL[e.get("c","ink")])
+    elif k=="icon":
+        p=pop(t,0,0.4)
+        if p>0: icon(g,e["kind"],e["x"],e["y"],e.get("s",1.0)*p,lt,e.get("label"),e.get("seed",3))
+    elif k=="box":
+        p=pop(t,0,0.35)
+        if p>0:
+            g.poly(chamfer(e["x"],e["y"],e["w"]*p,e["h"]*p,10),{"w":WHITE,"r":RED,"d":CHAR,"g":GREY2}[e.get("fill","w")],INK,4.5,e.get("seed",5))
+            tc=WHITE if e.get("fill") in("r","d") else INK
+            ls=e["s"].split("\n")
+            for i,l in enumerate(ls): g.txt(e["x"],e["y"]+(i-(len(ls)-1)/2)*e.get("sz",30)*1.2,l,max(6,int(e.get("sz",30)*p)),tc)
+    elif k=="arrow":
+        u=ease(t/e.get("dur",0.6)); a,b=e["a"],e["b"]; c=COL[e.get("c","ink")]
+        x1,y1=a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u
+        g.line([a,(x1,y1)],e.get("w",5),c,e.get("seed",6))
+        if u>0.95:
+            ang=math.atan2(b[1]-a[1],b[0]-a[0])
+            g.poly([b,(b[0]-22*math.cos(ang-0.45),b[1]-22*math.sin(ang-0.45)),(b[0]-22*math.cos(ang+0.45),b[1]-22*math.sin(ang+0.45))],c,c,2,7,0.2)
+    elif k=="chip":
+        p=pop(t,0,0.3)
+        if p>0: chip(g,e["x"],e["y"],e["s"],e.get("kind","d"),e.get("sz",34),p,e.get("seed",2))
+    elif k=="packet":
+        dur=e.get("dur",e.get("df",0.3)*Dd if "df" in e else 2.0)
+        u=t/dur
+        loop=e.get("loop")
+        if loop: u=u%1.0
+        if 0<=u<=1 or (e.get("stay") and u>1):
+            uu=ease(min(u,1)); p=pathpos(e["path"],uu)
+            chip(g,p[0],p[1],e.get("s",""),e.get("kind","r"),e.get("sz",26),e.get("sc",1.0),9)
+    elif k=="bar":
+        u=ease(t/0.8); x,y,w=e["x"],e["y"],e["w"]; p=e["pct"]
+        g.txt(x,y-42,e["label"],e.get("lsz",30),INK,"lm")
+        g.poly([(x,y-18),(x+w,y-18),(x+w,y+18),(x,y+18)],WHITE,INK,4,e.get("seed",10))
+        bw=max(12,(w-4)*p*u); g.poly([(x+2,y-16),(x+2+bw,y-16),(x+2+bw,y+16),(x+2,y+16)],{"red":RED,"ink":CHAR,"grey":GREY2}[e.get("col","ink")],None,2,1)
+        g.txt(x+w+14,y,(e["txt"] if "txt" in e else f"{int(round(p*100*u))}%"),e.get("lsz",30),INK,"lm")
+    elif k=="waves":
+        n=e.get("n",3); x,y=e["x"],e["y"]; ang=e.get("ang",0)
+        for i in range(n):
+            ph=((t*0.9+i/n)%1.0); r=28+ph*e.get("r",130); col=mix(INK,WHITE,ph*0.85) if not e.get("red") else mix(RED,WHITE,ph*0.85)
+            a0=math.degrees(ang)-42; a1=math.degrees(ang)+42
+            g.d.arc([(x-r)*K,(y-r)*K,(x+r)*K,(y+r)*K],a0,a1,fill=col,width=int(6*K))
+    elif k=="card":
+        p=pop(t,0,0.35)
+        if p<=0: return
+        x,y,w,h=e["x"],e["y"],e["w"],e["h"]
+        g.poly(chamfer(x+w/2,y+h/2,w*p,h*p,8),WHITE,INK,4.5,e.get("seed",20))
+        words=" ".join(e["lines"]).split(); n=len(words)
+        if "typed" in e: n=int(clamp((t-0.3)/e["typed"])*n)
+        shown=words[:n]; idx=0
+        for i,l in enumerate(e["lines"]):
+            lw=l.split(); part=shown[idx:idx+len(lw)]; idx+=len(lw)
+            g.txt(x+24,y+e.get("pad",46)+i*e.get("lh",70)," ".join(part),e.get("sz",40),RED if i in e.get("red",[]) else INK,"lm")
+    elif k=="url":
+        p=pop(t,0,0.35)
+        if p<=0: return
+        x,y,w=e["x"],e["y"],e["w"]; sz=e.get("sz",34)
+        g.poly(chamfer(x+w/2,y,w*p,64,30),WHITE,INK,4.5,22)
+        f=font(sz); tx=x+30; segs=[]
+        for s,c in e["parts"]:
+            L=f.getlength(s)/K; segs.append((s,c,tx,L)); tx+=L
+        for s,c,sx,L in segs: g.txt(sx,y,s,sz,COL[c],"lm")
+        hl=e.get("hl",[])
+        for i,(s,c,sx,L) in enumerate(segs):
+            if i<len(hl) and t>hl[i]:
+                u=ease((t-hl[i])/0.4); g.line([(sx,y+26),(sx+L*u,y+26)],6,RED,30+i)
+                if u>0.9 and i<len(e.get("names",[])): g.txt(sx+L/2,y+66+(i%2)*38,e["names"][i],e.get("nsz",26),RED)
+    elif k=="lockscramble":
+        pass
+def bg(g,sc):
+    b=sc.get("blob")
+    if b: g.blob(b[0],b[1],b[2],b[3],GREY,seed=sc.get("seed",3))
+def scene(g,i,lt):
+    sc=SPEC["scenes"][i]; Dd=D[i]
+    bg(g,sc)
+    if sc.get("title"):
+        u=pop(lt,0.05,0.35)
+        if u>0: g.txt(SPEC["title_xy"][0],SPEC["title_xy"][1],sc["title"],max(6,int(SPEC.get("title_sz",54)*u)),RED if sc.get("title_red") else INK)
+    for e in sc.get("els",[]): draw_elem(g,e,lt,Dd)
+def frame(fi):
+    t=fi/FPS; boil=int(t*8)
+    i=max(j for j in range(len(STARTS)) if STARTS[j]<=t)
+    img=Image.new("RGB",(W*K,H*K),WHITE); d=ImageDraw.Draw(img); g=Ink(d,boil); g.img=img
+    scene(g,i,t-STARTS[i])
+    for ci,a,b,txt in CAPS:
+        if ci==i and a<=t<=b:
+            sz=SPEC.get("cap_sz",50); f=font(sz); bb=d.textbbox((0,0),txt,font=f); tw=(bb[2]-bb[0])/K
+            while tw>W-90: sz-=2; f=font(sz); bb=d.textbbox((0,0),txt,font=f); tw=(bb[2]-bb[0])/K
+            ph=int(sz*1.65); pw=tw+56; py=SPEC["cap_y"]
+            d.rounded_rectangle([(W/2-pw/2)*K,py*K,(W/2+pw/2)*K,(py+ph)*K],ph/2*K,fill=INK)
+            d.text((W/2*K,(py+ph/2)*K),txt,font=f,fill=WHITE,anchor="mm")
+    d.rectangle([0,0,int(W*K*t/TOTAL),8*K],fill=RED)
+    img.resize((OW,OH),Image.LANCZOS).save(f"{WORK}/frames/f{fi:04d}.png"); return fi
+def tts(text,out,tbf):
+    if os.path.exists(out) and os.path.exists(tbf): return
+    for k in range(5):
+        r=subprocess.run(["python3",SCRATCH+"tts.py",text,SPEC.get("voice","en-US-AndrewMultilingualNeural"),out,tbf],capture_output=True,text=True)
+        if r.returncode==0: return
+        time.sleep(3)
+    raise RuntimeError("tts failed: "+text)
+def dur_of(f): return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f]))
+def prepare():
+    global D,STARTS,TOTAL,CAPS
+    sc=SPEC["scenes"]; os.makedirs(WORK+"/frames",exist_ok=True); os.makedirs(WORK+"/audio",exist_ok=True)
+    sdur=[];tbs=[]
+    for i,s in enumerate(sc):
+        tts(s["say"],f"{WORK}/audio/n{i}.mp3",f"{WORK}/audio/tb{i}.json"); sdur.append(dur_of(f"{WORK}/audio/n{i}.mp3")); tbs.append(json.load(open(f"{WORK}/audio/tb{i}.json")))
+    LEAD=SPEC.get("lead",0.15); TAIL=SPEC.get("tail",0.45); minD=SPEC.get("min_scene",0)
+    D=[max(LEAD+sdur[i]+TAIL,minD) for i in range(len(sc))]; STARTS=[];t=0
+    for x in D: STARTS.append(t); t+=x
+    TOTAL=t+0.4; CAPS=[]
+    cw=SPEC.get("cap_words",4)
+    for i,s in enumerate(sc):
+        bw=tbs[i]; n=len(bw); toks=s["say"].split(); words=toks if len(toks)==n else [b["w"] for b in bw]
+        a=0
+        while a<n:
+            b=min(n,a+cw)
+            if n-b==1: b=n
+            CAPS.append((i,STARTS[i]+LEAD+bw[a]["t"]-0.05,STARTS[i]+LEAD+bw[b-1]["t"]+bw[b-1]["d"]+(0.4 if b==n else 0.1)," ".join(words[a:b]))); a=b
+    return sdur
+def make_music(total,out):
+    chords=[(130.81,164.81,196.0),(110.0,130.81,164.81),(87.31,110.0,130.81),(98.0,123.47,146.83)]
+    def sh(*a): subprocess.run(["ffmpeg","-y","-loglevel","error",*a],check=True)
+    for i,c in enumerate(chords):
+        ins=[]
+        for f in (*c,c[0]*2): ins+=["-f","lavfi","-t","3.2","-i",f"sine=frequency={f}:sample_rate=44100"]
+        sh(*ins,"-filter_complex","[0][1][2][3]amix=inputs=4:normalize=0,afade=t=in:d=0.4,afade=t=out:st=2.8:d=0.4,lowpass=f=900",f"{WORK}/ch{i}.wav")
+    open(f"{WORK}/list.txt","w").write("".join(f"file 'ch{i}.wav'\n" for _ in range(int(total/12.8)+2) for i in range(4)))
+    sh("-f","concat","-safe","0","-i",f"{WORK}/list.txt","-t",str(total),"-af",f"volume=0.05,afade=t=in:d=1.5,afade=t=out:st={total-2}:d=2",out)
+def audio_mix(out):
+    n=len(SPEC["scenes"]); LEAD=SPEC.get("lead",0.15)
+    make_music(TOTAL,f"{WORK}/music.wav"); inp=[];fl=[]
+    for i in range(n):
+        inp+=["-i",f"{WORK}/audio/n{i}.mp3"]; ms=int((STARTS[i]+LEAD)*1000); fl.append(f"[{i}:a]adelay={ms}|{ms}[v{i}]")
+    inp+=["-i",f"{WORK}/music.wav"]
+    for i in range(n):
+        inp+=["-f","lavfi","-t","0.12","-i","sine=frequency=700:sample_rate=44100"]; ms=int(STARTS[i]*1000)
+        fl.append(f"[{n+1+i}:a]afade=t=out:st=0:d=0.12,volume=0.09,adelay={ms}|{ms}[p{i}]")
+    labs="".join(f"[v{i}]" for i in range(n))+f"[{n}:a]"+"".join(f"[p{i}]" for i in range(n))
+    fl.append(f"{labs}amix=inputs={2*n+1}:normalize=0,apad=whole_dur={TOTAL}[a]")
+    subprocess.run(["ffmpeg","-y","-loglevel","error",*inp,"-filter_complex",";".join(fl),"-map","[a]","-t",str(TOTAL),out],check=True)
+def main(specpath,only=None,skip_render=False):
+    global SPEC,ORI,W,H,OW,OH,WORK
+    SPEC=load_spec(specpath); ORI=SPEC["ori"]; WORK=f"{SCRATCH}vid/out/{SPEC['id']}"
+    if ORI=="p": W,H,OW,OH=720,1280,1080,1920
+    else: W,H,OW,OH=1280,720,1920,1080
+    os.makedirs(WORK,exist_ok=True); prepare()
+    print(SPEC["id"],"scenes",len(SPEC["scenes"]),"total",round(TOTAL,1),"s",flush=True)
+    if only is not None:
+        for fi in only: frame(fi)
+        return
+    if not skip_render:
+        n=int(TOTAL*FPS)
+        with Pool(4) as p:
+            for k,_ in enumerate(p.imap_unordered(frame,range(n),chunksize=8)):
+                if k%500==0: print(" frames",k,"/",n,flush=True)
+    audio_mix(f"{WORK}/mix.m4a")
+    main_mp4=f"{WORK}/main.mp4"
+    subprocess.run(["ffmpeg","-y","-loglevel","error","-framerate",str(FPS),"-i",f"{WORK}/frames/f%04d.png","-i",f"{WORK}/mix.m4a","-c:v","libx264","-crf","18","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest",main_mp4],check=True)
+    final=f"{SCRATCH}vid/out/{SPEC['id']}_final.mp4"
+    subprocess.run(["ffmpeg","-y","-loglevel","error","-i",main_mp4,"-i",OUTRO[ORI],"-filter_complex","[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]","-map","[v]","-map","[a]","-c:v","libx264","-crf","18","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-movflags","+faststart",final],check=True)
+    print("FINAL",final,round(dur_of(final),1),"s")
+if __name__=="__main__":
+    a=sys.argv[1:]; pre=[]
+    if "--frames" in a:
+        i=a.index("--frames"); pre=[int(x) for x in a[i+1:]]; a=a[:i]
+    main(a[0],only=pre or None,skip_render="--skip-render" in a)

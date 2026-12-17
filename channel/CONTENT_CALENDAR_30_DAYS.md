@@ -5,16 +5,16 @@ Times are your **local time zone**. Set the same zone in YouTube Studio when sch
 **Pattern:** Shorts on Fri, Sun, Mon and Wed at 6:30 PM. One long video every Saturday at 10:00 AM.
 **Totals:** 17 Shorts and 5 long videos (22 videos). No uploads on Tue and Thu.
 
-**Length targets:** Shorts 35-45 s of content plus a 5 s subscribe outro (stay under 60 s total). Long videos 4-7 min plus the same outro.
+**Length targets:** Shorts 35-45 s of content plus a 5 s subscribe outro (stay under 60 s total). Long videos 3-7 min plus the same outro.
 **Post window:** the 60 minutes around the scheduled time. Schedule the exact time; use the window when you review analytics.
 
 | Date | Day | Schedule at | Window | Format | Length | Title | Topic | Notes |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-18 | Fri | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | How AI Like ChatGPT Actually Works (in 40 seconds) | AI | READY (rendered) |
-| 2026-12-19 | Sat | 10:00 AM | 9:30-10:30 AM (schedule 10:00 AM) | Long | 4:00-4:30 min (+5 s outro) | How a Webpage Loads in 0.3 Seconds (Explained with Stickmen) | Internet | 4 min. Extend the webpage test script |
-| 2026-12-20 | Sun | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | How Does WiFi Actually Work? | Internet | Next to produce |
-| 2026-12-21 | Mon | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | What Is an API? (The Restaurant Waiter Explained) | Software | Restaurant analogy |
-| 2026-12-23 | Wed | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | Why Does AI Make Things Up? (Hallucinations Explained) | AI | Pairs with video 1 |
+| 2026-12-18 | Fri | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | How AI Like ChatGPT Actually Works (in 40 seconds) | AI | READY (rendered, 44 s) |
+| 2026-12-19 | Sat | 10:00 AM | 9:30-10:30 AM (schedule 10:00 AM) | Long | 3:00-3:30 min (made: 3:09 incl. outro) | How a Webpage Loads in 0.3 Seconds (Explained with Stickmen) | Internet | READY (rendered, 3:09) |
+| 2026-12-20 | Sun | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | How Does WiFi Actually Work? | Internet | READY (rendered, 41 s) |
+| 2026-12-21 | Mon | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | What Is an API? (The Restaurant Waiter Explained) | Software | READY (rendered, 39 s) |
+| 2026-12-23 | Wed | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | Why Does AI Make Things Up? (Hallucinations Explained) | AI | READY (rendered, 39 s) |
 | 2026-12-25 | Fri | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | How Does GPS Know Where You Are? | Everyday tech | Christmas Day. Keep it light |
 | 2026-12-26 | Sat | 10:00 AM | 9:30-10:30 AM (schedule 10:00 AM) | Long | 5:00-6:00 min (+5 s outro) | How ChatGPT Works: The Full Explanation for Beginners | AI | 5 min. Expands Short 1 |
 | 2026-12-27 | Sun | 6:30 PM | 6:00-7:00 PM (schedule 6:30 PM) | Short | 35-45 s (+5 s outro, total under 60 s) | What Is 'The Cloud'? (It's Just Someone Else's Computer) | Software | Hook is the title |
