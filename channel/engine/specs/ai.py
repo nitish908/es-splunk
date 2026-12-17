@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,"/tmp/claude-0/s/751393510594/scratchpad/sh")
 from script import S
 B=(360,600,330,420)
-SPEC=dict(id="short_ai",ori="p",title_xy=(360,125),title_sz=54,cap_y=960,cap_sz=50,cap_words=4,
+SPEC=dict(id="short_ai",ori="p",bg="room",title_xy=(360,125),title_sz=54,cap_y=960,cap_sz=50,cap_words=4,
 scenes=[
  dict(say=S[0],title="How does AI work?",blob=B,
   els=[dict(t="char",pose="sheet2_01",x=190,base=900,h=470,at=0.2),dict(t="icon",kind="robot",x=530,y=640,s=1.25,at=0.4),
@@ -12,8 +12,8 @@ scenes=[
        dict(t="packet",path=[(80,300),(520,640)],s="books",kind="r",sz=26,at=0.5,dur=1.8,loop=True),dict(t="packet",path=[(640,300),(520,640)],s="web",kind="d",sz=26,at=1.1,dur=1.8,loop=True),dict(t="packet",path=[(360,260),(520,640)],s="code",kind="w",sz=26,at=1.7,dur=1.8,loop=True),
        dict(t="text",s="billions of words",x=360,y=215,sz=44,c="red",at=0.4)]),
  dict(say=S[2],title="It learns patterns",blob=B,
-  els=[dict(t="char",pose="sheet2_09",x=170,base=780,h=440,at=0.2),dict(t="text",s="The cat sat",x=172,y=546,sz=27,at=0.9),dict(t="text",s="on the ___",x=172,y=580,sz=27,c="red",at=0.9),
-       dict(t="bar",label="mat",pct=0.82,x=360,y=470,w=330,col="red",f=0.2),dict(t="bar",label="roof",pct=0.12,x=360,y=600,w=330,col="ink",f=0.4),dict(t="bar",label="moon",pct=0.01,x=360,y=730,w=330,col="grey",f=0.6)]),
+  els=[dict(t="char",pose="sheet2_09",x=170,base=780,h=440,at=0.2),dict(t="text",s="The cat sat",x=262,y=552,sz=27,at=0.9),dict(t="text",s="on the ___",x=262,y=588,sz=27,c="red",at=0.9),
+       dict(t="bar",label="mat",pct=0.82,x=410,y=470,w=230,col="red",f=0.2),dict(t="bar",label="roof",pct=0.12,x=410,y=600,w=230,col="ink",f=0.4),dict(t="bar",label="moon",pct=0.01,x=410,y=730,w=230,col="grey",f=0.6)]),
  dict(say=S[3],title="Words become tokens",blob=B,
   els=[dict(t="char",pose="sheet2_07",x=190,base=880,h=300,at=0.2)]+[dict(t="chip",s=w,x=430,y=330+100*k,kind=["d","r","w","d","r"][k],sz=40,f=0.2+0.12*k) for k,w in enumerate(["How","does","AI","work","?"])]+[dict(t="text",s="#"+str(i),x=580,y=330+100*k,sz=30,anchor="lm",f=0.25+0.12*k) for k,i in enumerate([2437,1620,9552,670,30])]),
  dict(say=S[4],title="Guess the next piece",blob=B,

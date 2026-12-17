@@ -251,9 +251,62 @@ def draw_elem(g,e,lt,Dd):
                 if u>0.9 and i<len(e.get("names",[])): g.txt(sx+L/2,y+66+(i%2)*38,e["names"][i],e.get("nsz",26),RED)
     elif k=="lockscramble":
         pass
+
+# ---------- backgrounds
+BGSTYLES={
+ "plain":   dict(base=(255,255,255),blob=(236,236,238),pat=None),
+ "cream":   dict(base=(252,247,238),blob=(241,232,216),pat=None),
+ "graph":   dict(base=(255,255,255),blob=(244,244,246),pat="grid",line=(226,229,235),step=40),
+ "bluegrid":dict(base=(236,244,252),blob=(250,252,255),pat="grid",line=(214,227,242),step=40),
+ "dots":    dict(base=(250,250,251),blob=(238,239,242),pat="dots",line=(205,208,216),step=36),
+ "gradient":dict(base=(255,255,255),blob=(255,255,255),pat="vgrad",line=(222,228,240),step=0),
+ "mint":    dict(base=(238,247,243),blob=(252,254,253),pat=None),
+ "dark":    dict(base=(255,255,255),blob=(236,236,238),pat=None),
+ "room":    dict(base=(246,243,238),blob=None,pat=None),
+}
+CURBG=BGSTYLES["plain"]
+def paint_bg(img,d,style):
+    st=BGSTYLES[style]; d.rectangle([0,0,W*K,H*K],fill=st["base"])
+    if st["pat"]=="grid":
+        for x in range(0,W+1,st["step"]): d.line([(x*K,0),(x*K,H*K)],fill=st["line"],width=K)
+        for y in range(0,H+1,st["step"]): d.line([(0,y*K),(W*K,y*K)],fill=st["line"],width=K)
+    elif st["pat"]=="dots":
+        for x in range(st["step"]//2,W,st["step"]):
+            for y in range(st["step"]//2,H,st["step"]): d.ellipse([(x-2)*K,(y-2)*K,(x+2)*K,(y+2)*K],fill=st["line"])
+    elif st["pat"]=="vgrad":
+        for y in range(0,H*K,6): d.rectangle([0,y,W*K,y+6],fill=mix((255,255,255),st["line"],y/(H*K)))
+
+
+def room_bg(g):
+    """Study room in pale ink: wall, wood floor, window, shelf with books, clock, plant."""
+    PG=(150,152,160); d=g.d; FL=640
+    d.rectangle([0,FL*K,W*K,H*K],fill=(233,226,216))
+    for y,off in ((700,0),(775,90),(855,30),(945,120),(1045,60),(1160,150)):
+        g.line([(0,y),(W,y)],2,(219,211,199),y)
+        for x in range(off%200,W,200): g.line([(x,y),(x+ (14 if y%2 else -14),y+ (75 if y<1000 else 100))],2,(219,211,199),x+y)
+    g.line([(0,FL),(W,FL)],5,(176,169,158),11)
+    g.poly([(0,FL-22),(W,FL-22),(W,FL),(0,FL)],(224,217,207),None,2,3)
+    # window
+    g.poly([(515,190),(690,190),(690,410),(515,410)],(226,238,248),PG,4,21)
+    g.line([(602,190),(602,410)],4,PG,22); g.line([(515,300),(690,300)],4,PG,23)
+    g.poly([(503,410),(702,410),(702,426),(503,426)],(236,232,226),PG,4,24)
+    # shelf and books
+    g.line([(18,318),(262,318)],7,PG,25)
+    x=34
+    for k,(w,hh,col) in enumerate([(26,70,RED),(22,58,(205,207,214)),(30,76,WHITE),(24,62,RED),(28,68,(205,207,214)),(22,54,WHITE),(30,72,RED)]):
+        g.poly([(x,318-hh),(x+w,318-hh),(x+w,316),(x,316)],col,PG,3,40+k); x+=w+6
+    # clock
+    g.circ(668,76,32,WHITE,PG,4,26,0.8,32)
+    g.line([(668,76),(668,54)],4,INK,27); g.line([(668,76),(683,83)],4,INK,28); g.line([(668,76),(655,64)],2.5,RED,29)
+    # plant
+    g.poly([(628,675),(692,675),(682,728),(638,728)],(236,232,226),PG,4,30)
+    for ang,l in ((-0.55,80),(-0.2,105),(0.15,98),(0.5,78)):
+        g.line([(660,676),(660+math.sin(ang)*l,676-math.cos(ang)*l)],5,PG,int(ang*10)+60)
+
 def bg(g,sc):
     b=sc.get("blob")
-    if b: g.blob(b[0],b[1],b[2],b[3],GREY,seed=sc.get("seed",3))
+    bl=BGSTYLES[SPEC.get("bg","plain")]["blob"]
+    if b and bl: g.blob(b[0],b[1],b[2],b[3],bl,seed=sc.get("seed",3))
 def scene(g,i,lt):
     sc=SPEC["scenes"][i]; Dd=D[i]
     bg(g,sc)
@@ -264,10 +317,12 @@ def scene(g,i,lt):
 def frame(fi):
     t=fi/FPS; boil=int(t*8)
     i=max(j for j in range(len(STARTS)) if STARTS[j]<=t)
-    img=Image.new("RGB",(W*K,H*K),WHITE); d=ImageDraw.Draw(img); g=Ink(d,boil); g.img=img
+    img=Image.new("RGB",(W*K,H*K),WHITE); d=ImageDraw.Draw(img); paint_bg(img,d,SPEC.get("bg","plain")); g=Ink(d,boil); g.img=img
+    if SPEC.get("bg")=="room": room_bg(g)
     scene(g,i,t-STARTS[i])
-    for ci,a,b,txt in CAPS:
-        if ci==i and a<=t<=b:
+    live=[c for c in CAPS if c[0]==i and c[1]<=t<=c[2]]
+    for ci,a,b,txt in live[-1:]:
+        if True:
             sz=SPEC.get("cap_sz",50); f=font(sz); bb=d.textbbox((0,0),txt,font=f); tw=(bb[2]-bb[0])/K
             while tw>W-90: sz-=2; f=font(sz); bb=d.textbbox((0,0),txt,font=f); tw=(bb[2]-bb[0])/K
             ph=int(sz*1.65); pw=tw+56; py=SPEC["cap_y"]

@@ -19,3 +19,8 @@ Characters are single poses cut from the asset sheets, animated like this:
 - **Hop:** cheering poses hop (see `HOP`), and any character can hop with `hop=True`.
 - **Hand-drawn wobble:** a small jitter is redrawn 8 times a second.
 - Options per character element: `enter="pop"` (no run-in), `poses=[...]` with `rate=` (frames per second) for fast loops, `period=` (seconds per pose), `sway=` (motion strength), `head=` (head tilt strength, default 1.0; the tilt is about 2 degrees).
+
+## Backgrounds
+Set `bg="..."` in a spec to change the whole video's background: `plain` (default), `cream`, `graph`, `bluegrid`, `dots`, `gradient`, `mint`, or `room`
+(an ink-style study room with window, shelf, clock and plant; the floor starts at y=640, so keep character feet below that line).
+Short #1 uses `room`. Backgrounds are set per video, so the other videos keep `plain`.
