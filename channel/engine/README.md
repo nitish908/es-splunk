@@ -10,3 +10,12 @@ Paths at the top of the file point to this session's folders; edit `ASSETS`, `OU
 
 A spec has `ori` ("p" = 9:16 Short, "l" = 16:9 long) and a list of scenes. Each scene has the words to say (`say`),
 an optional `title`, and `els`, the elements to draw (character poses, icons, boxes, packets, bars, text).
+
+## Character motion (v2)
+Characters are single poses cut from the asset sheets, animated like this:
+- **Run-in:** each character runs in from the nearest side using the running pose, then switches to its scene pose.
+- **Head and body:** the head is separated from the body automatically and nods and tilts, while the body breathes, sways and squashes.
+- **Gestures:** poses change during a scene (for example thinking, then lightbulb, then pointing; see `ALT` in `video_engine.py`). Set `gesture=False` on a character to keep one pose, e.g. when it holds a sign with text on it.
+- **Hop:** cheering poses hop (see `HOP`), and any character can hop with `hop=True`.
+- **Hand-drawn wobble:** a small jitter is redrawn 8 times a second.
+- Options per character element: `enter="pop"` (no run-in), `poses=[...]` with `rate=` (frames per second) for fast loops, `period=` (seconds per pose), `sway=` (motion strength).

@@ -3,6 +3,8 @@ sys.path.insert(0,"/tmp/claude-0/s/751393510594/scratchpad/ink")
 import lib
 from lib import Ink, INK, CHAR, RED, GREY, GREY2, WHITE, K, clamp, ease, font
 from PIL import Image, ImageDraw
+import numpy as np
+from scipy import ndimage as ndi
 from multiprocessing import Pool
 FPS=24
 ASSETS="/home/user/es-splunk/stickman-assets/"
@@ -32,6 +34,89 @@ def pathpos(pts,u):
         if d<=L[i]:
             f=(d-L[i-1])/max(1e-6,(L[i]-L[i-1])); return (pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f)
     return pts[-1]
+
+# ---------- character motion
+ALT={"sheet2_01":["sheet2_18"],"sheet2_18":["sheet2_19"],"sheet2_19":["sheet2_20"],"sheet2_20":["sheet2_00"],"sheet2_00":["sheet2_19"],
+     "sheet2_15":["sheet2_16"],"sheet2_16":["sheet2_18"],"sheet1_09":["sheet2_01"],"sheet2_02":["sheet1_11"],"sheet1_11":["sheet2_02"]}
+HOP={"sheet2_02","sheet1_11","sheet2_06","sheet2_33"}
+PARTS={}
+def parts(name,h):
+    key=(name,h)
+    if key in PARTS: return PARTS[key]
+    spr=sprite(name,h); a=np.array(spr); w0,h0=spr.size
+    white=(a[...,0]>235)&(a[...,1]>235)&(a[...,2]>235)&(a[...,3]>200)
+    white=ndi.binary_closing(white,iterations=max(2,int(h0*0.012))); lab,n=ndi.label(white); best=None
+    for i,sl in enumerate(ndi.find_objects(lab),1):
+        bh=sl[0].stop-sl[0].start; bw=sl[1].stop-sl[1].start; ar=int(ndi.binary_fill_holes(lab[sl]==i).sum())
+        if ar<0.01*w0*h0: continue
+        asp=min(bw,bh)/max(bw,bh); fill=ar/(bw*bh)
+        if asp>=0.8 and 0.65<=fill<=0.88 and (best is None or ar>best[0]): best=(ar,sl,i)
+    pad=int(0.3*max(w0,h0)); W2,H2=w0+2*pad,h0+2*pad
+    body=Image.new("RGBA",(W2,H2),(0,0,0,0)); body.paste(spr,(pad,pad))
+    if best is None:
+        PARTS[key]=(body,None,None,pad); return PARTS[key]
+    sl=best[1]; cy=(sl[0].start+sl[0].stop)/2; cx=(sl[1].start+sl[1].stop)/2; r0=max(sl[0].stop-sl[0].start,sl[1].stop-sl[1].start)/2
+    comp=np.zeros((h0,w0),bool); comp[sl]=ndi.binary_fill_holes(lab[sl]==best[2])
+    hm=ndi.binary_dilation(comp,iterations=int(r0*0.13)+2)&(a[...,3]>0)       # head interior + its ink outline
+    bm=ndi.binary_dilation(hm,iterations=2)
+    r=r0
+    ha=a.copy(); ha[~hm]=0; ba=a.copy(); ba[bm]=0
+    ha[...,3]=np.where(ha[...,3]<120,0,ha[...,3])
+    ba[...,3]=np.where(ba[...,3]<120,0,ba[...,3])
+    head=Image.new("RGBA",(W2,H2),(0,0,0,0)); head.paste(Image.fromarray(ha),(pad,pad))
+    body=Image.new("RGBA",(W2,H2),(0,0,0,0)); body.paste(Image.fromarray(ba),(pad,pad))
+    PARTS[key]=(body,head,(pad+cx,pad+cy+r0*0.95),pad); return PARTS[key]
+def char_frame(g,e,lt,t,Dd):
+    """Draw an animated character. t = time since the element appeared."""
+    x,base,h=e["x"],e["base"],e["h"]; sw=e.get("sway",1.0)
+    names=e.get("poses") or [e["pose"]]
+    if e.get("gesture",True) and len(names)==1 and names[0] in ALT: names=names+ALT[names[0]]
+    rate=e.get("rate",None)
+    ENT=0.75 if e.get("enter","run")=="run" else 0.0
+    side=-1 if x<W/2 else 1
+    entering=t<ENT
+    if entering:
+        u=clamp(t/ENT); nm="sheet2_05"; ex=(-120 if side<0 else W+120); px=ex+(x-ex)*ease(u)
+        hop=abs(math.sin(u*math.pi*5))*16; flip=side>0; dxo=0; sq=0; lean=-6*(1-u)*(-side)*0
+    else:
+        tt=t-ENT
+        if rate: idx=int(tt*rate)%len(names); since=(tt*rate)%1.0/rate
+        else:
+            per=e.get("period",2.0); idx=int(tt/per)%len(names); since=tt-int(tt/per)*per
+        nm=names[idx]; px=x; flip=e.get("flip",False)
+        sq=math.sin(math.pi*clamp(since/0.2))*0.14 if (len(names)>1 and since<0.2 and tt>0.1) or (tt<0.12) else 0
+        hop=(abs(math.sin(2*math.pi*1.15*tt))*(h*0.045) if (nm in HOP or e.get("hop")) else 0)
+        if nm in HOP and since<0.2: sq*=0.4
+    hh=h
+    body,head,piv,pad=parts(nm,hh)
+    boil=int(lt*8); rr=__import__("random").Random(hash((nm,boil,int(x)))&0xffff)
+    ang_head=(6*math.sin(2.3*t+x*0.01)+2.5*math.sin(5.3*t))*sw if not entering else 4*math.sin(t*20)
+    canvas=body.copy()
+    if head is not None:
+        hl=head.rotate(ang_head,center=piv,resample=Image.BICUBIC)
+        canvas.alpha_composite(hl)
+    else:
+        canvas=body
+    # body: breathing / squash & stretch, lean, boil jitter
+    br=0.018*math.sin(t*5.2)*sw
+    sy=1+br+sq*0.8-(0.0); sx=1-br*0.6-sq*0.5
+    if flip: canvas=canvas.transpose(Image.FLIP_LEFT_RIGHT)
+    cw,ch=canvas.size
+    canvas=canvas.resize((max(1,int(cw*sx)),max(1,int(ch*sy))),Image.BILINEAR)
+    lean=(math.sin(t*2.0+x*0.02)*1.6*sw if not entering else (-7 if side<0 else 7)*(1-clamp(t/ENT)))+rr.uniform(-0.5,0.5)
+    # rotate about the feet: bottom centre of the sprite content (canvas bottom minus pad)
+    fx=canvas.width/2; fy=canvas.height-pad*sy
+    canvas=canvas.rotate(-lean if not flip else lean,center=(fx,fy),resample=Image.BICUBIC)
+    jx,jy=rr.uniform(-1.2,1.2),rr.uniform(-1.2,1.2)
+    p=pop(t,0,0.3) if e.get("enter","run")!="run" else 1.0
+    if p<=0: return
+    if p!=1.0: canvas=canvas.resize((max(1,int(canvas.width*p)),max(1,int(canvas.height*p))),Image.BILINEAR); fy*=p; fx*=p
+    # shadow
+    sh=0.9-0.4*(hop/(h*0.1+1)) if hop else 0.9
+    wshadow=min(parts(nm,hh)[0].size[0]/K*0.3,140)*p*sh
+    g.ell(px,base+4,wshadow,11*p,GREY2)
+    g.img.paste(canvas,(int(px*K-fx+jx),int((base-hop)*K-fy+8*K+jy)),canvas)
+
 # ---------- drawing helpers
 def chamfer(x,y,w,h,c=10): return [(x-w/2+c,y-h/2),(x+w/2-c,y-h/2),(x+w/2,y-h/2+c),(x+w/2,y+h/2-c),(x+w/2-c,y+h/2),(x-w/2+c,y+h/2),(x-w/2,y+h/2-c),(x-w/2,y-h/2+c)]
 def chip(g,x,y,t,kind="d",sz=34,sc=1.0,seed=2):
@@ -86,16 +171,7 @@ def draw_elem(g,e,lt,Dd):
     if t<0: return
     k=e["t"]
     if k=="char":
-        names=e.get("poses") or [e["pose"]]
-        nm=names[int(t*e.get("rate",2.5))%len(names)] if len(names)>1 else names[0]
-        p=pop(t,0,0.45); h=e["h"]
-        spr=sprite(nm,h); w0,h0=spr.size; sw=e.get("sway",1.0)
-        bob=math.sin(lt*5.2)*0.018*sw
-        im=spr.resize((max(1,int(w0*p*(1-bob*0.6))),max(1,int(h0*p*(1+bob)))),Image.BILINEAR)
-        im=im.rotate(math.sin(lt*2.6)*1.6*sw,resample=Image.BICUBIC,expand=True)
-        if e.get("flip"): im=im.transpose(Image.FLIP_LEFT_RIGHT)
-        if e.get("shadow",True): g.ell(e["x"],e["base"]+4,min(w0/K*0.42,150)*p,12*p,GREY2)
-        g.img.paste(im,(int(e["x"]*K-im.width/2),int(e["base"]*K-im.height+8*K)),im)
+        char_frame(g,e,lt,t,Dd)
     elif k=="text":
         p=pop(t,0,0.3); 
         if p>0: g.txt(e["x"],e["y"],e["s"],max(6,int(e.get("sz",40)*p)),COL[e.get("c","ink")],e.get("anchor","mm"))
