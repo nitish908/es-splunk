@@ -8,7 +8,7 @@ from scipy import ndimage as ndi
 from multiprocessing import Pool
 FPS=24
 ASSETS="/home/user/es-splunk/stickman-assets/"
-OUTRO={"p":"/home/user/es-splunk/channel/outros/outro_subscribe_9x16.mp4","l":"/home/user/es-splunk/channel/outros/outro_subscribe_16x9.mp4"}
+OUTRO={"p":"/home/user/es-splunk/channel/outros/outro_3s_9x16.mp4","l":"/home/user/es-splunk/channel/outros/outro_3s_16x9.mp4"}
 SCRATCH="/tmp/claude-0/s/751393510594/scratchpad/"
 def load_spec(path):
     sp=importlib.util.spec_from_file_location("spec",path); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.SPEC

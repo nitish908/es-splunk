@@ -1,37 +1,37 @@
 # Week 1 upload pack (18-23 Dec 2026)
 
 Upload each file in YouTube Studio, choose **Schedule**, and set the date and time below (your local time zone).
-Settings for every video: Category *Science & Technology*, Audience *Not made for kids*, and the AI-disclosure
+Settings for every video (each ends with a 2.8-second Like / Share / Subscribe screen): Category *Science & Technology*, Audience *Not made for kids*, and the AI-disclosure
 question: this series uses a synthetic voice and AI-generated images, so answer it according to YouTube's
 current wording when you upload.
 
 | # | File | Schedule | Format | Length |
 |---|---|---|---|---|
-| 1 | `01_short_how_ai_works.mp4` | Fri 18 Dec, 6:30 PM | Short | 44 s |
+| 1 | `01_short_how_ai_works.mp4` | Fri 18 Dec, 6:30 PM | Short | 47 s |
 | 2 | `02_long_how_a_webpage_loads.mp4` | Sat 19 Dec, 10:00 AM | Long | 3:09 |
 | 3 | `03_short_how_wifi_works.mp4` | Sun 20 Dec, 6:30 PM | Short | 41 s |
 | 4 | `04_short_what_is_an_api.mp4` | Mon 21 Dec, 6:30 PM | Short | 39 s |
 | 5 | `05_short_why_ai_makes_things_up.mp4` | Wed 23 Dec, 6:30 PM | Short | 39 s |
 
 ---
-## 1. Short: How AI works
-**Title:** How AI Like ChatGPT Actually Works (in 40 seconds) #shorts
+## 1. Short: How ChatGPT thinks
+**Title:** How Does ChatGPT Actually Think? The Surprising Answer #shorts
 
 **Description:**
 ```
-AI chatbots don't think. They predict the next word, one piece at a time. Here's how it works in 40 seconds.
+ChatGPT doesn't think like a person. It predicts the next token, using patterns it learned during training. Here's how that works in 45 seconds.
 
 In this video:
-• How AI learns from huge amounts of text
+• How ChatGPT learned from a huge amount of text
 • Why it learns patterns instead of memorizing pages
 • What "tokens" are
-• How it builds an answer one piece at a time
+• How it predicts the next token, one at a time, to build an answer
 
 Follow TechStick for simple tech explained every week.
 
-#AI #ChatGPT #TechExplained #HowItWorks #ArtificialIntelligence #shorts
+#ChatGPT #AI #TechExplained #HowItWorks #ArtificialIntelligence #shorts
 ```
-**Tags:** AI explained, how ChatGPT works, how AI works, tokens, large language model, tech explained, beginners
+**Tags:** how ChatGPT works, how ChatGPT thinks, tokens, next token prediction, large language model, AI explained, tech explained, beginners
 **Pinned comment:** What should we explain next? 👇 WiFi, passwords, the cloud, or something else?
 
 ---
