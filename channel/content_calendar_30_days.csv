@@ -1,23 +1,23 @@
-date,weekday,time_local,format,title,topic,notes
-2026-12-18,Fri,6:30 PM,Short,How AI Like ChatGPT Actually Works (in 40 seconds),AI,READY (rendered)
-2026-12-19,Sat,10:00 AM,Long,How a Webpage Loads in 0.3 Seconds (Explained with Stickmen),Internet,4 min. Extend the webpage test script
-2026-12-20,Sun,6:30 PM,Short,How Does WiFi Actually Work?,Internet,Next to produce
-2026-12-21,Mon,6:30 PM,Short,What Is an API? (The Restaurant Waiter Explained),Software,Restaurant analogy
-2026-12-23,Wed,6:30 PM,Short,Why Does AI Make Things Up? (Hallucinations Explained),AI,Pairs with video 1
-2026-12-25,Fri,6:30 PM,Short,How Does GPS Know Where You Are?,Everyday tech,Christmas Day. Keep it light
-2026-12-26,Sat,10:00 AM,Long,How ChatGPT Works: The Full Explanation for Beginners,AI,5 min. Expands Short 1
-2026-12-27,Sun,6:30 PM,Short,What Is 'The Cloud'? (It's Just Someone Else's Computer),Software,Hook is the title
-2026-12-28,Mon,6:30 PM,Short,How Do Hackers Guess Your Password?,Security,Sets up long video on Jan 2
-2026-12-30,Wed,6:30 PM,Short,What Is a Prompt? 3 Tricks for Better AI Answers,AI,"Useful, shareable"
-2027-01-01,Fri,6:30 PM,Short,5 Tech Habits to Start in 2027,Security,New Year topic
-2027-01-02,Sat,10:00 AM,Long,How Hackers Steal Passwords (and How to Stop Them),Security,5 min
-2027-01-03,Sun,6:30 PM,Short,How Does Face ID Know It's You?,Everyday tech,Hook: twins question
-2027-01-04,Mon,6:30 PM,Short,How Does AI Turn Words into Images?,AI,Related to prompts
-2027-01-06,Wed,6:30 PM,Short,What Is Two-Factor Authentication (2FA)?,Security,Follows the password video
-2027-01-08,Fri,6:30 PM,Short,How Does Google Find Answers in 0.3 Seconds?,Internet,Ties to the webpage video
-2027-01-09,Sat,10:00 AM,Long,"How the Cloud Works: Netflix, Gmail and Your Photos",Software,5 min
-2027-01-10,Sun,6:30 PM,Short,What Is an IP Address?,Internet,Follows the webpage video
-2027-01-11,Mon,6:30 PM,Short,How Does Bluetooth Work?,Everyday tech,Quick explainer
-2027-01-13,Wed,6:30 PM,Short,What Is a VPN? Do You Need One?,Security,High search interest
-2027-01-15,Fri,6:30 PM,Short,How Do QR Codes Work?,Everyday tech,Easy to animate
-2027-01-16,Sat,10:00 AM,Long,AI Explained for Beginners: 10 Things Everyone Should Know,AI,6 min. Month-one finale
+date,weekday,time_local,post_window,format,length_range,title,topic,notes
+2026-12-18,Fri,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How AI Like ChatGPT Actually Works (in 40 seconds),AI,READY (rendered)
+2026-12-19,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,4:00-4:30 min (+5 s outro),How a Webpage Loads in 0.3 Seconds (Explained with Stickmen),Internet,4 min. Extend the webpage test script
+2026-12-20,Sun,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Does WiFi Actually Work?,Internet,Next to produce
+2026-12-21,Mon,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",What Is an API? (The Restaurant Waiter Explained),Software,Restaurant analogy
+2026-12-23,Wed,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",Why Does AI Make Things Up? (Hallucinations Explained),AI,Pairs with video 1
+2026-12-25,Fri,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Does GPS Know Where You Are?,Everyday tech,Christmas Day. Keep it light
+2026-12-26,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,5:00-6:00 min (+5 s outro),How ChatGPT Works: The Full Explanation for Beginners,AI,5 min. Expands Short 1
+2026-12-27,Sun,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",What Is 'The Cloud'? (It's Just Someone Else's Computer),Software,Hook is the title
+2026-12-28,Mon,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Do Hackers Guess Your Password?,Security,Sets up long video on Jan 2
+2026-12-30,Wed,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",What Is a Prompt? 3 Tricks for Better AI Answers,AI,"Useful, shareable"
+2027-01-01,Fri,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",5 Tech Habits to Start in 2027,Security,New Year topic
+2027-01-02,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,5:00-5:30 min (+5 s outro),How Hackers Steal Passwords (and How to Stop Them),Security,5 min
+2027-01-03,Sun,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Does Face ID Know It's You?,Everyday tech,Hook: twins question
+2027-01-04,Mon,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Does AI Turn Words into Images?,AI,Related to prompts
+2027-01-06,Wed,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",What Is Two-Factor Authentication (2FA)?,Security,Follows the password video
+2027-01-08,Fri,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Does Google Find Answers in 0.3 Seconds?,Internet,Ties to the webpage video
+2027-01-09,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,5:00-5:30 min (+5 s outro),"How the Cloud Works: Netflix, Gmail and Your Photos",Software,5 min
+2027-01-10,Sun,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",What Is an IP Address?,Internet,Follows the webpage video
+2027-01-11,Mon,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Does Bluetooth Work?,Everyday tech,Quick explainer
+2027-01-13,Wed,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",What Is a VPN? Do You Need One?,Security,High search interest
+2027-01-15,Fri,6:30 PM,6:00-7:00 PM (schedule 6:30 PM),Short,"35-45 s (+5 s outro, total under 60 s)",How Do QR Codes Work?,Everyday tech,Easy to animate
+2027-01-16,Sat,10:00 AM,9:30-10:30 AM (schedule 10:00 AM),Long,6:00-7:00 min (+5 s outro),AI Explained for Beginners: 10 Things Everyone Should Know,AI,6 min. Month-one finale
