@@ -35,3 +35,30 @@ Profile: the clay host character's face on a teal circle. Banner: clay Cleopatra
 ## Branding files (made with the same clay renderer)
 `branding/profile_photo_800.png` (800x800, Cleopatra with the golden sun halo), `branding/banner_2560x1440.jpg` (title kept inside the 1546x423 safe area; `banner_safe_area_preview.png` shows the safe area), `branding/profile_circle_preview.png`.
 Source: `clay3d/film/brand.tsx` and `RootBrand.tsx` (render with `npx remotion still src/RootBrand.tsx brand-profile out.png --frame=0`).
+
+## Description alternatives (v2)
+
+### A. Short and punchy
+Ancient history, retold in clay.
+
+Pharaohs, Greek myths and lost technology, one question per Short. Was the Trojan Horse real? Who built a 2,000-year-old machine that tracked the planets?
+
+Legend or evidence? We always tell you which.
+
+New Shorts every week. Subscribe and travel back in time.
+
+(Narrated with a synthetic voice. Animation made with a custom clay-style 3D pipeline.)
+
+### B. Storytelling
+Every ancient story has a twist and a question nobody can fully answer.
+
+Clay Antiquity retells the ancient world's biggest legends and strangest facts in handmade-style claymation: the wooden horse that ended a ten-year war, the queen who lived closer to the Moon landing than to the pyramids, the bronze machine that predicted eclipses.
+
+We separate what the evidence shows from what the stories say. New Shorts every week.
+
+(Narrated with a synthetic voice. Animation made with a custom clay-style 3D pipeline.)
+
+### C. Search-friendly
+Clay Antiquity: ancient history and mythology in claymation. Learn about ancient Egypt, ancient Greece, Greek mythology, ancient mysteries and lost technology in about a minute. Videos so far: the Trojan Horse, Cleopatra and the pyramids, the Antikythera Mechanism. Each video marks what is legend and what is evidence. New history Shorts every week. Subscribe for quick ancient history facts.
+
+(Narrated with a synthetic voice.)
