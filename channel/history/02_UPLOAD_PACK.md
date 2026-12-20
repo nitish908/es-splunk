@@ -1,5 +1,5 @@
 # Short 2: The Machine That Could Predict the Future (Antikythera Mechanism, claymation)
-File: `02_short_antikythera_mechanism_clay.mp4` (1080x1920, about 61 s, subscribe screen in the last 2.8 s). Over 60 s, so it posts as a regular vertical video; trim it under 60 s if you want it to count as a Short.
+File: `02_short_antikythera_mechanism_clay.mp4` (1080x1920, about 61 s, rebuilt with the new rig, word-synced actions and sound, cold-open hook, clay subscribe screen). Over 60 s: trim if you want it to count as a Short.
 
 **Title:** The 2,000-Year-Old Machine That Predicted the Planets #Shorts
 

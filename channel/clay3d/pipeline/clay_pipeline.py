@@ -27,8 +27,10 @@ LEAD, TAIL = 0.15, 0.45
 
 # name -> film file, root file, composition id, timeline module, optional sound-effects script, spec
 VIDEOS = {
-    "cleopatra":   dict(film="cleo-short.tsx", root="RootCleo.tsx", comp="cleo-short", timeline="timeline.ts", sfx=None, spec="cleopatra.py", out="01_short_cleopatra_vs_pyramid_clay.mp4"),
-    "antikythera": dict(film="anti-short.tsx", root="RootAnti.tsx", comp="anti-short", timeline="timeline_anti.ts", sfx="anti_sfx.py", spec="antikythera.py", out="02_short_antikythera_mechanism_clay.mp4"),
+    "cleopatra":   dict(film="cleo-v2.tsx", root="RootCleo2.tsx", comp="cleo-v2", timeline="timeline_cleo2.ts", sfx="cleo_sfx.py", spec="cleopatra2.py", out="01_short_cleopatra_vs_pyramid_clay.mp4"),
+    "cleopatra_v1": dict(film="cleo-short.tsx", root="RootCleo.tsx", comp="cleo-short", timeline="timeline.ts", sfx=None, spec="cleopatra.py", out="01_short_cleopatra_v1.mp4"),
+    "antikythera": dict(film="anti-v2.tsx", root="RootAnti2.tsx", comp="anti-v2", timeline="timeline_anti2.ts", sfx="anti_sfx.py", spec="antikythera2.py", out="02_short_antikythera_mechanism_clay.mp4"),
+    "antikythera_v1": dict(film="anti-short.tsx", root="RootAnti.tsx", comp="anti-short", timeline="timeline_anti.ts", sfx=None, spec="antikythera.py", out="02_short_antikythera_v1.mp4"),
     "trojan":      dict(film="trojan-short.tsx", root="RootTroy.tsx", comp="troy-short", timeline="timeline_trojan.ts", sfx="troy_sfx.py", spec="trojan.py", out="03_short_trojan_horse_clay.mp4"),
 }
 

@@ -1,5 +1,5 @@
 # Short 1: Cleopatra vs the Pyramid (claymation)
-File: `01_short_cleopatra_vs_pyramid_clay.mp4` (1080x1920, about 45 s, Like/Share/Subscribe in the last 2.8 s)
+File: `01_short_cleopatra_vs_pyramid_clay.mp4` (1080x1920, about 42 s, rebuilt with the Trojan-Horse-quality rig: word-synced actions, cold-open hook, foley sound, clay subscribe screen)
 
 **Title:** Cleopatra Lived Closer to the Moon Landing Than to the Pyramids #Shorts
 
