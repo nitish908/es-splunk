@@ -622,6 +622,27 @@ const brandStage = (kind: string): Stage => {
       dress(human({ outfit: "greek", hl: [-70, 250, 40], hr: [78, 270, 60], yaw: -6, mouth: 0.12, brow: 0.6, look: [0.2, 0.1] }), mul(T(0, 0, 200), Sc(1.3)), 1);
       return { items, cam: { target: [0, 505, 0], elev: 0, yaw: 0, dist: 2600, zoom: 3.3, focus: 2400 }, floor, wall, exposure: 1.0 };
     }
+    if (kind === "profile-mascot") {
+      const wreath: V3[] = []; for (let k = 0; k <= 40; k++) { const t = (k / 40) * 6.2832; wreath.push([Math.cos(t) * 47, 22 + Math.sin(t) * 6, Math.sin(t) * 47 - 3]); }
+      dress(human({ outfit: "host", hl: [-70, 250, 40], hr: [78, 270, 60], yaw: -4, mouth: 0.16, brow: 0.8, look: [0.2, 0.1] }), mul(T(0, 0, 200), Sc(1.3)), 1);
+      items.push({ mesh: once("wreathT", () => tube(wreath, () => 5, 8, false)), m: mul(T(0, 380 * 1.3 + 0, 200), mul(Sc(1.3), T(0, 0, 0))), mat: 10, noCast: true });
+      for (let k = 0; k < 18; k++) { const t = (k / 18) * 6.2832; items.push({ mesh: once("leafT", () => sphere(9, 8, 5)), m: mul(T(Math.cos(t) * 47 * 1.3, 380 * 1.3 + 28 + Math.sin(t) * 6 * 1.3, 200 + (Math.sin(t) * 47 - 3) * 1.3), Sc(1.6 * 1.3, 0.7 * 1.3, 0.9 * 1.3)), mat: k % 2 ? 36 : 10, noCast: true }); }
+      return { items, cam: { target: [0, 505, 0], elev: 0, yaw: 0, dist: 2600, zoom: 3.5, focus: 2400 }, floor, wall, exposure: 1.0 };
+    }
+    if (kind === "profile-coin") {
+      items.push({ mesh: boil(once("coinB", () => lathe([[0, 0], [380, 0], [398, 16], [398, 44], [380, 60], [0, 60]], 64, 40)), seed, 3, 0.02), m: mul(T(0, 470, 120), [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]), mat: 20 });
+      items.push({ mesh: boil(once("coinI", () => lathe([[0, 0], [322, 0], [334, 14], [334, 22], [322, 30], [0, 30]], 64, 40)), seed + 1, 2, 0.02), m: mul(T(0, 470, 190), [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]), mat: 24 });
+      return { items, cam: { target: [0, 470, 0], elev: 0, yaw: 0, dist: 2600, zoom: 1.28, focus: 2480 }, floor, wall, exposure: 1.0 };
+    }
+    if (kind === "profile-temple") {
+      sunD();
+      const col = (x: number) => items.push({ mesh: boil(once("colT", () => lathe([[0, 0], [60, 0], [52, 30], [46, 60], [42, 420], [54, 440], [62, 460], [0, 466]], 24, 50)), seed, 5, 0.02), m: T(x, 40, 60), mat: 30 });
+      [-330, -110, 110, 330].forEach(col);
+      items.push({ mesh: boil(once("stepsT", () => box(-460, 0, -130, 460, 40, 190)), seed, 4, 0.02), m: T(0, 0, 0), mat: 30 });
+      items.push({ mesh: boil(once("archT", () => box(-440, 0, -90, 440, 70, 130)), seed + 1, 4, 0.02), m: T(0, 506, 0), mat: 30 });
+      items.push({ mesh: boil(once("pedT", () => lathe([[0, 0], [470, 0], [0, 190]], 4, 10)), seed + 2, 4, 0.02), m: mul(T(0, 576, 20), Sc(0.9, 1, 0.25)), mat: 7 });
+      return { items, cam: { target: [0, 360, 0], elev: 2, yaw: 0, dist: 2600, zoom: 1.2, focus: 2540 }, floor, wall, exposure: 1.0 };
+    }
     // profile-gear: a big bronze gear with a smaller one, in front of the sun
     sunD();
     gearItem(items, seed, -60, 360, 150, 260, 26, 6, 20, 70); gearItem(items, seed, 300, 120, 200, 140, 15, 12, 24, 70); gearItem(items, seed, -330, 640, 100, 110, 12, 5, 20, 60);
@@ -935,6 +956,7 @@ const BrandHost: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <canvas ref={ref} width={cfg.width} height={cfg.height} style={{ width: cfg.width, height: cfg.height, position: "absolute", left: 0, top: 0 }} />
+      {kind === "profile-coin" ? (<AbsoluteFill style={{ alignItems: "center", justifyContent: "center", fontFamily: "'DejaVu Sans', Arial, sans-serif", fontWeight: 900 }}><div style={{ fontSize: 330, lineHeight: 1, color: "#7a4a14", WebkitTextStroke: "0px", textShadow: "0 8px 0 #ffe9a8, 0 -4px 0 #5a3408", marginTop: -20 }}>CA</div></AbsoluteFill>) : null}
       {kind === "banner" ? (
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: "'DejaVu Sans', Arial, sans-serif", fontWeight: 900 }}>
           <div style={{ marginTop: -40, fontSize: 150, lineHeight: 1, color: "#fff", letterSpacing: 4, WebkitTextStroke: "22px #17110c", paintOrder: "stroke fill" }}>CLAY <span style={{ color: "#ffd36b" }}>ANTIQUITY</span></div>
