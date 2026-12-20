@@ -556,6 +556,7 @@ export const TroyShort = Host;
 
 /* ---------- clay outro: host waves, clay Like / Share / Subscribe buttons ---------- */
 const back = (x: number) => { const k = clamp01(x), c1 = 1.9, c3 = c1 + 1; return k === 0 ? 0 : 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const OT = { like: 0.4, share: 0.6, sub: 1.08, done: 1.75 };   // button times, matched to the spoken words
 const BTN = { like: { x: -230, y: 1050, w: 250, h: 120 }, share: { x: 230, y: 1050, w: 250, h: 120 }, sub: { x: 0, y: 840, w: 520, h: 140 } };
 const outroStage = (sec: number): Stage => {
   const f = Math.round(sec * 30), seed = Math.floor(f / 3);
@@ -569,38 +570,38 @@ const outroStage = (sec: number): Stage => {
     const sy = s * (1 - 0.25 * press);
     items.push({ mesh: boil(once(`btn${key}`, () => box(-b.w / 2, -b.h / 2, -30, b.w / 2, b.h / 2, 30)), seed + key.length, 4, 0.02), m: mul(T(b.x, b.y - (1 - sy) * b.h * 0.5, 0), Sc(s, sy, s)), mat });
   };
-  const pressLike = sec > 1.35 && sec < 1.7 ? Math.sin((sec - 1.35) / 0.35 * Math.PI) : 0;
-  const subbed = sec > 2.0;
-  btn(BTN.like, 0.25, 14, pressLike, "like"); btn(BTN.share, 0.5, 28, 0, "share"); btn(BTN.sub, 0.75, subbed ? 35 : 14, sec > 1.95 && sec < 2.15 ? 1 : 0, "sub");
+  const pressLike = sec > OT.like + 0.1 && sec < OT.like + 0.45 ? Math.sin((sec - OT.like - 0.1) / 0.35 * Math.PI) : 0;
+  const subbed = sec > OT.done;
+  btn(BTN.like, OT.like, 14, pressLike, "like"); btn(BTN.share, OT.share, 28, 0, "share"); btn(BTN.sub, OT.sub, subbed ? 35 : 14, sec > OT.done - 0.05 && sec < OT.done + 0.15 ? 1 : 0, "sub");
   if (subbed) {
-    const s = back((sec - 2.05) / 0.3);
+    const s = back((sec - OT.done - 0.05) / 0.3);
     items.push({ mesh: once("bellB", () => sphere(40, 14, 8)), m: mul(T(BTN.sub.x + 340, BTN.sub.y + 10 + Math.sin(sec * 20) * 6, 20), Sc(s * 0.9, s * 1.1, s * 0.9)), mat: 24 });
   }
   // confetti burst from the subscribe button
-  if (sec > 2.0) for (let k = 0; k < 26; k++) {
-    const tt = sec - 2.0, a = (k / 26) * 6.2832 + k, sp = 260 + (k % 5) * 90;
+  if (sec > OT.done) for (let k = 0; k < 26; k++) {
+    const tt = sec - OT.done, a = (k / 26) * 6.2832 + k, sp = 260 + (k % 5) * 90;
     items.push({ mesh: once("conf", () => sphere(14, 8, 5)), m: T(BTN.sub.x + Math.cos(a) * sp * tt, BTN.sub.y + Math.sin(a) * sp * tt * 0.9 + 320 * tt - 520 * tt * tt, 60), mat: [14, 24, 28, 10, 20][k % 5], noCast: true });
   }
-  const hop = sec > 1.9 ? Math.abs(Math.sin((sec - 1.9) * 11)) * 40 : 0;
+  const hop = sec > OT.done - 0.1 ? Math.abs(Math.sin((sec - OT.done + 0.1) * 11)) * 40 : 0;
   const waveY = 360 + Math.sin(sec * 14) * 40;
   const enter = clamp01(sec / 0.4);
-  const parts = human({ outfit: "host", ph: sec * 8, walk: enter < 1 ? 1 : 0, hop, yaw: Math.sin(sec * 3) * 10, hl: [-70, 250, 40], hr: [100, waveY + 30 + (sec > 1.9 ? 100 : 0), 40], mouth: Math.abs(Math.sin(sec * 13)) * 0.8, brow: 1, blink: 0 });
+  const parts = human({ outfit: "host", ph: sec * 8, walk: enter < 1 ? 1 : 0, hop, yaw: Math.sin(sec * 3) * 10, hl: [-70, 250, 40], hr: [100, waveY + 30 + (sec > OT.done - 0.1 ? 100 : 0), 40], mouth: sec > 0.35 && sec < 2.25 ? Math.abs(Math.sin(sec * 13)) * 0.8 : 0.1, brow: 1, blink: 0 });
   items.push(...place(parts, mul(T(mix(-700, 0, 1 - Math.pow(1 - enter, 3)), 0, 200), Sc(1.5))).map((it, i) => ({ ...it, mesh: [3, 28, 4].includes(it.mat) && i % 2 === 0 ? boil(it.mesh, seed + 900 + i, 4, 0.03) : it.mesh })));
   return { items, cam: { target: [0, 590, 0], elev: 0, yaw: 0, dist: 2500 }, floor: hex("#e3c78a"), wall: hex("#4fa3a5"), exposure: 1.0 };
 };
 const OutroOverlay: React.FC = () => {
   const f10 = useCurrentFrame();
   const sec = f10 / 10;
-  const subbed = sec > 2.0;
+  const subbed = sec > OT.done;
   const at = (b: { x: number; y: number }) => ({ left: 540 + b.x - 300, top: 960 - (b.y - 590) - 40, width: 600, textAlign: "center" as const });
   const pop = (t0: number) => ({ opacity: clamp01((sec - t0) / 0.15), transform: `scale(${back((sec - t0) / 0.35)})` });
   const style = { position: "absolute" as const, fontFamily: FONT, fontWeight: 900, color: "#fff", textShadow: "0 4px 0 rgba(0,0,0,0.35)", fontSize: 52 };
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 84, color: "#fff", textShadow: "0 5px 0 rgba(0,0,0,0.35)", ...pop(0.05) }}>Enjoyed the video?</div>
-      <div style={{ ...style, ...at(BTN.like), width: 500, left: 540 + BTN.like.x - 250, ...pop(0.25) }}>LIKE</div>
-      <div style={{ ...style, ...at(BTN.share), width: 500, left: 540 + BTN.share.x - 250, ...pop(0.5) }}>SHARE</div>
-      <div style={{ ...style, ...at(BTN.sub), fontSize: 56, ...pop(0.75) }}>{subbed ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
+      <div style={{ ...style, ...at(BTN.like), width: 500, left: 540 + BTN.like.x - 250, ...pop(OT.like) }}>LIKE</div>
+      <div style={{ ...style, ...at(BTN.share), width: 500, left: 540 + BTN.share.x - 250, ...pop(OT.share) }}>SHARE</div>
+      <div style={{ ...style, ...at(BTN.sub), fontSize: 56, ...pop(OT.sub) }}>{subbed ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 190, display: "flex", justifyContent: "center" }}>
         <div style={{ background: "rgba(20,18,24,0.88)", color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 58, padding: "16px 36px", borderRadius: 40 }}>Like, share and subscribe!</div>
       </div>
