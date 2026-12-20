@@ -1,5 +1,5 @@
 # Short 3: The Trojan Horse (cinematic cut, v3)
-File: `03_short_trojan_horse_clay.mp4` (1080x1920, 59 s, last 2.8 s is the clay subscribe screen with the spoken "Like, share and subscribe!")
+File: `03_short_trojan_horse_clay.mp4` (1080x1920, 59 s; the last 2.8 s is a subscribe screen in the same Troy diorama, with the spoken "Like, share and subscribe!")
 
 **Title:** The Trojan Horse Was a TRICK (What Really Happened) #Shorts
 
@@ -19,3 +19,6 @@ Fact note: the video opens with an on-screen "AN ANCIENT LEGEND" tag so the lege
 - Story kept; added suspense beats (they circle and touch it, night falls, only the horse stays awake), and the soldiers climb out of a trapdoor in the belly at about 42 s.
 - Captions are phrase-based, large, with TRICK, HIDDEN, DESTRUCTION, HORSE, GIFT highlighted, placed above the YouTube Shorts interface area.
 - New synthesized score (drone, flute, frame drum that speeds up, rising strings, war horn) ducked under the narration, plus footsteps, wood creaks, rope, hatch, gates and fire.
+
+## Final editing pass (v3.1)
+Hook headline shown from the first frame (words light up as they are spoken); brick-course stone walls and plank lines on the horse; soft dissolves between scenes (not inside the continuous night sequence); soldiers walk around the horse and on to the city gates; lighting runs day, golden afternoon, night, burning dawn; the subscribe screen now uses the same Troy gate, torches, horse, Trojan and Greek soldier, with wooden plaques instead of buttons.

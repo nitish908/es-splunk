@@ -248,7 +248,7 @@ const ship = (items: Item[], seed: number, x: number, z: number, sc: number) => 
 
 
 /* ---------- v3: bigger walls, torches, interior square, sleepers, belly hatch ---------- */
-COL[43] = hex("#fff3c8"); COL[45] = hex("#6f6a6c"); COL[40] = hex("#ff8a2a"); COL[41] = hex("#ffd34a"); COL[42] = hex("#4d4640");
+COL[43] = hex("#fff3c8"); COL[46] = hex("#d6c49b"); COL[45] = hex("#6f6a6c"); COL[40] = hex("#ff8a2a"); COL[41] = hex("#ffd34a"); COL[42] = hex("#4d4640");
 const flame3 = (items: Item[], x: number, y: number, z: number, f: number, k: number, sc = 1) => {
   const fl = Math.sin(f * 0.7 + k * 2.3) * 0.25 + 1;
   items.push({ mesh: once("flm3", () => sphere(30, 12, 6)), m: mul(T(x + Math.sin(f * 0.5 + k) * 4, y + 34 * fl * sc, z), Sc(0.8 * sc, 1.7 * fl * sc, 0.8 * sc)), mat: 40, noCast: true });
@@ -262,16 +262,16 @@ const torch = (items: Item[], x: number, z: number, f: number, k: number, h = 19
 const EXT_WALL_Z = -620;
 const troy3 = (items: Item[], seed: number, gate: number, zw = EXT_WALL_Z, city = true) => {
   const H = 700, GX0 = -600, GX1 = -200, GH = 620;
-  const W = (x0: number, x1: number, y0: number, y1: number, k: number) => items.push({ mesh: boil(box(x0, y0, -60, x1, y1, 60), seed + k, 6, 0.012), m: T(0, 0, zw), mat: 7 });
+  const W = (x0: number, x1: number, y0: number, y1: number, k: number) => items.push({ mesh: boil(box(x0, y0, -60, x1, y1, 60), seed + k, 6, 0.012), m: T(0, 0, zw), mat: 46 });
   W(-2000, GX0, 0, H, 0); W(GX1, 2000, 0, H, 1); W(GX0, GX1, GH, H, 2);
-  for (let x = -1900; x <= 1900; x += 200) { if (x > GX0 - 60 && x < GX1 + 60) continue; items.push({ mesh: once("merl3", () => box(-34, H, -50, 34, H + 70, 50)), m: T(x, 0, zw), mat: 7 }); }
-  for (const tx of [-820, 700]) items.push({ mesh: boil(once("tower3", () => lathe([[0, 0], [130, 0], [120, 800], [150, 812], [150, 880], [0, 880]], 24, 40)), seed + 3, 6, 0.012), m: T(tx, 0, zw), mat: 7 });
-  items.push({ mesh: once("gateArch", () => box(GX0 - 30, 0, -70, GX0 + 6, GH, 70)), m: T(0, 0, zw), mat: 7 }, { mesh: once("gateArch2", () => box(GX1 - 6, 0, -70, GX1 + 30, GH, 70)), m: T(0, 0, zw), mat: 7 });
+  for (let x = -1900; x <= 1900; x += 200) { if (x > GX0 - 60 && x < GX1 + 60) continue; items.push({ mesh: once("merl3", () => box(-34, H, -50, 34, H + 70, 50)), m: T(x, 0, zw), mat: 46 }); }
+  for (const tx of [-820, 700]) items.push({ mesh: boil(once("tower3", () => lathe([[0, 0], [130, 0], [120, 800], [150, 812], [150, 880], [0, 880]], 24, 40)), seed + 3, 6, 0.012), m: T(tx, 0, zw), mat: 46 });
+  items.push({ mesh: once("gateArch", () => box(GX0 - 30, 0, -70, GX0 + 6, GH, 70)), m: T(0, 0, zw), mat: 46 }, { mesh: once("gateArch2", () => box(GX1 - 6, 0, -70, GX1 + 30, GH, 70)), m: T(0, 0, zw), mat: 46 });
   const ang = gate * 100;
   items.push({ mesh: boil(once("doorL", () => box(0, 0, -16, 200, GH - 4, 16)), seed + 4, 3, 0.02), m: mul(T(GX0, 0, zw), RY(ang)), mat: 25 });
   items.push({ mesh: boil(once("doorR", () => box(-200, 0, -16, 0, GH - 4, 16)), seed + 5, 3, 0.02), m: mul(T(GX1, 0, zw), RY(-ang)), mat: 25 });
   if (city) [[-300, 500, 260], [150, 760, 300], [560, 560, 240], [-800, 800, 280], [900, 760, 300]].forEach(([x, z, h], i) => {
-    items.push({ mesh: boil(box(-130, 0, -100, 130, h, 100), seed + 6 + i, 5, 0.012), m: T(x, 0, zw - z), mat: 7 });
+    items.push({ mesh: boil(box(-130, 0, -100, 130, h, 100), seed + 6 + i, 5, 0.012), m: T(x, 0, zw - z), mat: 46 });
     items.push({ mesh: once("roof3", () => lathe([[0, 0], [180, 0], [0, 90]], 4, 10)), m: mul(T(x, h, zw - z), RY(45)), mat: 16 });
   });
 };
@@ -315,7 +315,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
   void night;
   // -------------------------------------------------------------- 0 hook
   if (i === 0) {
-    wall = hex("#7e6aa0"); floor = hex("#b99a64"); exposure = 0.95;
+    wall = hex("#8fb6cf"); floor = hex("#d2b274"); exposure = 0.97;
     const pull = ease(prog(sec, 0.0, TL.starts[1] - 0.2));
     troy3(items, seed, 0);
     torch(items, -700, -520, f, 1); torch(items, -100, -520, f, 2);
@@ -491,12 +491,17 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
       cam = { target: [HX, mix(205, 150, push), HZ + 6], elev: mix(-24, -17, push), yaw: mix(-18, 16, push), dist: mix(470, 520, push), zoom: mix(2.6, 2.2, push), focus: mix(470, 520, push) };
     } else {
       const u = clamp01((sec - outT) / (TL.starts[10] - outT));
+      const path = (k: number): [number, number, number] => {                    // x, z, facing
+        const v = clamp01(u * 1.1 - k * 0.07);
+        if (v < 0.4) { const q = v / 0.4; return [mix(HX - 70 + k * 30, GX - 90, q), HZ + 190 + k * 20, mix(-90, -90, q)]; }
+        const q = (v - 0.4) / 0.6; return [mix(GX - 90 + k * 40, GX + (k - 1) * 70, q), mix(HZ + 190 + k * 20, -1330, q), mix(-90, 180, Math.min(1, q * 3))];
+      };
       [0, 1, 2].forEach((k) => {
-        const lx = HX - 200 - k * 230 + u * -300, lz = HZ + 330 + (k % 2) * 140 + u * 110;
-        soldier(lx, lz, { ph: sec * 5 + k * 1.3, walk: 0.65, pitch: 24, brow: 1, mouth: 0, look: [-1, 0], hr: [62, 250, 40], hl: [-62, 250, 40] }, -95 + k * 6, k + 25, 0.9);
+        const [lx, lz, fy] = path(k);
+        soldier(lx, lz, { ph: sec * 8 + k * 1.3, walk: 0.75, pitch: 22, brow: 1, mouth: 0, look: [0, 0], hr: [62, 250, 40], hl: [-62, 250, 40], spear: k !== 1 }, fy, k + 25, 0.9);
       });
-      cam = { target: [HX - 430 - u * 160, 300, HZ + 340], elev: 3, yaw: mix(14, -4, u), dist: 2000, zoom: mix(1.35, 1.15, u), focus: 2000 - 260 };
-      // the horse, hatch open, in the background
+      const [cx0, cz0] = path(1);
+      cam = { target: [cx0 + (u < 0.4 ? -60 : 0), 300, cz0 + 40], elev: mix(3, 7, u), yaw: mix(10, 4, u), dist: mix(1500, 1700, u), zoom: mix(1.35, 1.1, u), focus: mix(1500, 1700, u) - 40 };
     }
     return { items, cam, floor, wall, exposure, tint: nightTint };
   }
@@ -544,7 +549,7 @@ export const drawFrame: Draw = (f10, t, ctx) => {
   for (let i = 0; i < TL.starts.length; i++) if (sec >= TL.starts[i]) scene = i;
   const lt = sec - TL.starts[scene];
   const { w, h, ss, fb, g } = t;
-  const S = OUTRO_MODE ? outroStage(f10 / 10) : stage(scene, lt, f, TL.d[scene]);
+  const shade = (S: Stage) => {
   const { items } = S;
   COL[0] = S.floor; COL[1] = S.wall;
   const cam = lookCam(w, h, ss, S.cam.target, S.cam.elev, S.cam.yaw, S.cam.dist, S.cam.zoom ?? 1);
@@ -600,7 +605,15 @@ export const drawFrame: Draw = (f10, t, ctx) => {
       Nx *= ln; Ny *= ln; Nz *= ln;
       const c0 = COL[mat];
       if (mat >= 40 && mat <= 43 && mat !== 42) { fb[q] = c0[0] * 1.6; fb[q + 1] = c0[1] * 1.6; fb[q + 2] = c0[2] * 1.6; continue; }
-      const tint = 0.95 + (n0 - 0.5) * 0.25 + h0 * 0.02;
+      let tint = 0.95 + (n0 - 0.5) * 0.25 + h0 * 0.02;
+      if (mat === 46) {                                   // brick courses with mortar lines, like a built miniature wall
+        const row = Math.floor(Y / 34), crd = Math.abs(Nx) > 0.7 ? Z : X, bx = crd + (row & 1) * 46, bi = Math.floor(bx / 92);
+        const my = Y / 34 - row, mx = bx / 92 - bi;
+        const hs = Math.sin(row * 12.9898 + bi * 78.233) * 43758.5453, fr = hs - Math.floor(hs);
+        tint *= (my < 0.1 || mx < 0.045) ? 0.6 : 0.93 + 0.14 * fr;
+      } else if (mat === 33) {                            // horizontal planks on the horse
+        const gy = Y / 30 - Math.floor(Y / 30); if (gy < 0.07) tint *= 0.66;
+      }
       const jit = ign(xx, yy);
       const lit = mat <= 1 && Y < 1 ? ft.at(X, Z) : sm.soft(X + Nx * 4, Y + Ny * 4, Z + Nz * 4, 8, 6, jit);
       let occ = 0;
@@ -648,6 +661,22 @@ export const drawFrame: Draw = (f10, t, ctx) => {
     }
     bloom(t, 0.85, 0.12, 6);
   }
+  };
+  let S: Stage;
+  if (OUTRO_MODE) { S = outroStage(f10 / 10); shade(S); }
+  else {
+    S = stage(scene, lt, f, TL.d[scene]);
+    const DIS = 0.3;                                         // soft dissolve into each new scene (not inside the continuous night sequence)
+    if (scene >= 1 && scene !== 8 && scene !== 9 && lt < DIS) {
+      const So = stage(scene - 1, sec - TL.starts[scene - 1], f, TL.d[scene - 1]);
+      shade(So); const keep = fb.slice();
+      shade(S);
+      const a = ease(lt / DIS);
+      for (let k = 0; k < fb.length; k++) fb[k] = keep[k] * (1 - a) + fb[k] * a;
+      const A = So.tint ?? [1, 1, 1], B2 = S.tint ?? [1, 1, 1];
+      S = { ...S, exposure: mix(So.exposure, S.exposure, a), tint: (So.tint || S.tint) ? [mix(A[0], B2[0], a), mix(A[1], B2[1], a), mix(A[2], B2[2], a)] as V3 : undefined };
+    } else shade(S);
+  }
   present(ctx, t, { tint: S.tint, exposure: S.exposure, tone: "aces", sat: 1.06, vignette: 0.22 });
 };
 const FONT = "'DejaVu Sans', Arial, sans-serif";
@@ -680,7 +709,7 @@ const SlamLine: React.FC<{ sec: number; t0: number; t1?: number; top: number; si
   const out = 1 - Math.max(0, Math.min(1, (sec - t1) / 0.25));
   return <div style={{ position: "absolute", top, width: "100%", textAlign: "center", fontFamily: SLAMFONT, fontWeight: 900, fontSize: size, color, whiteSpace: "nowrap", WebkitTextStroke: "8px #1b1410", paintOrder: "stroke fill", ...slamStyle(sec, t0), opacity: slamStyle(sec, t0).opacity * out }}>{children}</div>;
 };
-const GOLD = new Set(["horse", "trojan", "gift", "hollow", "hidden", "army", "creak", "dark", "wooden", "troy", "wrong"]);
+const GOLD = new Set(["subscribe", "like", "share", "horse", "trojan", "gift", "hollow", "hidden", "army", "creak", "dark", "wooden", "troy", "wrong"]);
 const RED = new Set(["destruction", "trick", "burned", "weak"]);
 const Caption: React.FC<{ text: string; age: number }> = ({ text, age }) => {
   const k = Math.max(0, Math.min(1, age / 0.14));
@@ -697,6 +726,27 @@ const Caption: React.FC<{ text: string; age: number }> = ({ text, age }) => {
     </div>
   );
 };
+const HookHeadline: React.FC<{ sec: number }> = ({ sec }) => {
+  const ws = TL.words[0] as unknown as { w: string; a: number }[];
+  const lines = [["WHAT", "IF", "THE", "GREATEST", "GIFT"], ["TROY", "EVER", "RECEIVED", "WAS"], ["ACTUALLY", "ITS", "DESTRUCTION?"]];
+  const out = 1 - Math.max(0, Math.min(1, (sec - (TL.starts[1] - 0.35)) / 0.3));
+  let idx = 0;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 150, opacity: out, textAlign: "center", fontFamily: SLAMFONT, fontWeight: 900 }}>
+      <div style={{ fontSize: 32, letterSpacing: 9, color: "#fff", marginBottom: 18, WebkitTextStroke: "6px #1b1410", paintOrder: "stroke fill" }}>AN ANCIENT LEGEND</div>
+      {lines.map((ln, li) => (
+        <div key={li} style={{ fontSize: 56, lineHeight: 1.16, whiteSpace: "nowrap" }}>
+          {ln.map((w, wi) => {
+            const a = ws[idx]?.a ?? 0; idx++;
+            const spoken = sec >= a - 0.02, key = w.replace(/[^A-Z]/g, "");
+            const color = key === "DESTRUCTION" ? "#ff6a4d" : key === "GIFT" ? "#ffd36b" : "#ffffff";
+            return <span key={wi} style={{ display: "inline-block", marginRight: 18, color, opacity: spoken ? 1 : 0.4, transform: spoken ? "scale(1)" : "scale(0.96)", WebkitTextStroke: "10px #1b1410", paintOrder: "stroke fill" }}>{w}</span>;
+          })}
+        </div>
+      ))}
+    </div>
+  );
+};
 const wordT = (s: number, w: string, occ = 0): number => { const h = (TL.words[s] as unknown as { w: string; a: number }[]).filter((x) => x.w === w); return h.length > occ ? h[occ].a : 1e9; };
 const Overlay: React.FC = () => {
   const f10 = useCurrentFrame();
@@ -707,14 +757,14 @@ const Overlay: React.FC = () => {
   const fade = (a: number, b: number) => Math.max(0, Math.min(1, (sec - a) / 0.4)) * (1 - Math.max(0, Math.min(1, (sec - b) / 0.4)));
   return (
     <AbsoluteFill>
-      {scene === 0 ? <><div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", fontFamily: SLAMFONT, fontWeight: 900, fontSize: 40, letterSpacing: 10, color: "#fff", opacity: fade(0.3, 3.8), WebkitTextStroke: "6px #1b1410", paintOrder: "stroke fill" }}>AN ANCIENT LEGEND</div>
-        <SlamLine sec={sec} t0={0.5} t1={4.2} top={215} size={70} color="#ffd36b">THE TROJAN HORSE</SlamLine></> : null}
-      {scene === 2 ? <SlamLine sec={sec} t0={wordT(2, "trick") - 0.15} top={170} size={130} color="#ff6a4d">A TRICK!</SlamLine> : null}
+      {scene === 0 ? <HookHeadline sec={sec} /> : null}
+      {scene === 2 ? <SlamLine sec={sec} t0={wordT(2, "giant") - 0.1} t1={wordT(2, "sail")} top={170} size={92} color="#ffd36b">THE TROJAN HORSE</SlamLine> : null}
+      {scene === 2 ? <SlamLine sec={sec} t0={wordT(2, "trick") - 0.15} top={300} size={130} color="#ff6a4d">A TRICK!</SlamLine> : null}
       {scene === 8 ? <SlamLine sec={sec} t0={wordT(8, "hidden") - 0.2} top={170} size={120} color="#ffd36b">HIDDEN</SlamLine> : null}
       {scene === 10 ? <SlamLine sec={sec} t0={wordT(10, "army") - 0.5} top={170} size={96} color="#ffd36b">THE GATES OPEN</SlamLine> : null}
       {scene === 11 ? <><SlamLine sec={sec} t0={wordT(11, "burned") - 0.2} t1={wordT(11, "didn't") + 0.3} top={170} size={120} color="#ff6a4d">TROY BURNS</SlamLine>
         <SlamLine sec={sec} t0={wordT(11, "wrong") - 0.35} top={170} size={78} color="#ffd36b">THE WRONG GIFT</SlamLine></> : null}
-      {cap ? <Caption text={cap.t} age={sec - cap.a} /> : null}
+      {cap && scene !== 0 ? <Caption text={cap.t} age={sec - cap.a} /> : null}
     </AbsoluteFill>
   );
 };
@@ -740,54 +790,60 @@ export const TroyV3 = Host;
 /* ---------- clay outro: host waves, clay Like / Share / Subscribe buttons ---------- */
 const back = (x: number) => { const k = clamp01(x), c1 = 1.9, c3 = c1 + 1; return k === 0 ? 0 : 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
 const OT = { like: 0.4, share: 0.6, sub: 1.08, done: 1.75 };   // button times, matched to the spoken words
-const BTN = { like: { x: -230, y: 1050, w: 250, h: 120 }, share: { x: 230, y: 1050, w: 250, h: 120 }, sub: { x: 0, y: 840, w: 520, h: 140 } };
+const BTN = { like: { x: -230, y: 1130, w: 300, h: 150 }, share: { x: 230, y: 1130, w: 300, h: 150 }, sub: { x: 0, y: 900, w: 560, h: 160 } };
 const outroStage = (sec: number): Stage => {
+  // same miniature as the story: Troy's gate, torches, the horse, a Trojan and a Greek soldier; the buttons are wooden plaques
   const f = Math.round(sec * 30), seed = Math.floor(f / 3);
   const items: Item[] = [
-    { mesh: once("flC", () => plane(-3000, -1800, 3000, 2000, 0, 20, 20)), mat: 0, noCast: true },
-    { mesh: once("wlC", () => plane(-3000, -1900, 3000, 1900, 0, 12, 12)), m: mul(T(0, 1700, -1800), [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]), mat: 1, noCast: true },
+    { mesh: once("flC", () => plane(-4200, -2400, 4200, 2200, 0, 28, 24)), mat: 0, noCast: true },
+    { mesh: once("wlC", () => plane(-4600, -1900, 4600, 1900, 0, 16, 12)), m: mul(T(0, 1700, -2300), [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]), mat: 1, noCast: true },
   ];
-  const btn = (b: { x: number; y: number; w: number; h: number }, t0: number, mat: number, press = 0, key: string) => {
+  troy3(items, seed, 0);
+  torch(items, -560, 120, f, 1); torch(items, 560, 120, f, 2);
+  horseParts(items, seed, -560, -260, 8, 0.8, 0, f, 0, false);
+  const plaque = (b: { x: number; y: number; w: number; h: number }, t0: number, mat: number, press: number, key: string) => {
     const s = back((sec - t0) / 0.35);
     if (s <= 0.01) return;
-    const sy = s * (1 - 0.25 * press);
-    items.push({ mesh: boil(once(`btn${key}`, () => box(-b.w / 2, -b.h / 2, -30, b.w / 2, b.h / 2, 30)), seed + key.length, 4, 0.02), m: mul(T(b.x, b.y - (1 - sy) * b.h * 0.5, 0), Sc(s, sy, s)), mat });
+    const sy = s * (1 - 0.22 * press);
+    const M2: M34 = mul(T(b.x, b.y - (1 - sy) * b.h * 0.5, 0), Sc(s, sy, s));
+    items.push({ mesh: boil(once(`plk${key}`, () => box(-b.w / 2, -b.h / 2, -26, b.w / 2, b.h / 2, 26)), seed + key.length, 4, 0.02), m: M2, mat: 25 });
+    items.push({ mesh: boil(once(`pfc${key}`, () => box(-b.w / 2 + 16, -b.h / 2 + 16, 26, b.w / 2 - 16, b.h / 2 - 16, 40)), seed + key.length + 3, 3, 0.02), m: M2, mat });
   };
   const pressLike = sec > OT.like + 0.1 && sec < OT.like + 0.45 ? Math.sin((sec - OT.like - 0.1) / 0.35 * Math.PI) : 0;
   const subbed = sec > OT.done;
-  btn(BTN.like, OT.like, 14, pressLike, "like"); btn(BTN.share, OT.share, 28, 0, "share"); btn(BTN.sub, OT.sub, subbed ? 35 : 14, sec > OT.done - 0.05 && sec < OT.done + 0.15 ? 1 : 0, "sub");
+  plaque(BTN.like, OT.like, 14, pressLike, "like"); plaque(BTN.share, OT.share, 28, 0, "share"); plaque(BTN.sub, OT.sub, subbed ? 10 : 20, sec > OT.done - 0.05 && sec < OT.done + 0.15 ? 1 : 0, "sub");
   if (subbed) {
     const s = back((sec - OT.done - 0.05) / 0.3);
     items.push({ mesh: once("bellB", () => sphere(40, 14, 8)), m: mul(T(BTN.sub.x + 340, BTN.sub.y + 10 + Math.sin(sec * 20) * 6, 20), Sc(s * 0.9, s * 1.1, s * 0.9)), mat: 24 });
   }
-  // confetti burst from the subscribe button
   if (sec > OT.done) for (let k = 0; k < 26; k++) {
     const tt = sec - OT.done, a = (k / 26) * 6.2832 + k, sp = 260 + (k % 5) * 90;
     items.push({ mesh: once("conf", () => sphere(14, 8, 5)), m: T(BTN.sub.x + Math.cos(a) * sp * tt, BTN.sub.y + Math.sin(a) * sp * tt * 0.9 + 320 * tt - 520 * tt * tt, 60), mat: [14, 24, 28, 10, 20][k % 5], noCast: true });
   }
-  const hop = sec > OT.done - 0.1 ? Math.abs(Math.sin((sec - OT.done + 0.1) * 11)) * 40 : 0;
+  const cheer = sec > OT.done - 0.1 ? Math.abs(Math.sin((sec - OT.done + 0.1) * 11)) * 38 : 0;
+  const enter = clamp01(sec / 0.4), ex = 1 - Math.pow(1 - enter, 3);
   const waveY = 360 + Math.sin(sec * 14) * 40;
-  const enter = clamp01(sec / 0.4);
-  const parts = human({ outfit: "host", ph: sec * 8, walk: enter < 1 ? 1 : 0, hop, yaw: Math.sin(sec * 3) * 10, hl: [-70, 250, 40], hr: [100, waveY + 30 + (sec > OT.done - 0.1 ? 100 : 0), 40], mouth: sec > 0.35 && sec < 2.25 ? Math.abs(Math.sin(sec * 13)) * 0.8 : 0.1, brow: 1, blink: 0 });
-  items.push(...place(parts, mul(T(mix(-700, 0, 1 - Math.pow(1 - enter, 3)), 0, 200), Sc(1.5))).map((it, i) => ({ ...it, mesh: [3, 28, 4].includes(it.mat) && i % 2 === 0 ? boil(it.mesh, seed + 900 + i, 4, 0.03) : it.mesh })));
-  return { items, cam: { target: [0, 590, 0], elev: 0, yaw: 0, dist: 2500 }, floor: hex("#e3c78a"), wall: hex("#4fa3a5"), exposure: 1.0 };
+  const trojan = human({ outfit: "trojan", ph: sec * 8, walk: enter < 1 ? 1 : 0, hop: cheer, yaw: Math.sin(sec * 3) * 10, hl: [-70, 250, 40], hr: [100, waveY + 30 + (sec > OT.done - 0.1 ? 100 : 0), 40], mouth: sec > 0.35 && sec < 2.25 ? Math.abs(Math.sin(sec * 13)) * 0.8 : 0.1, brow: 1, blink: 0 });
+  const greek = human({ outfit: "soldier", ph: sec * 8, walk: enter < 1 ? 1 : 0, hop: cheer * 0.8, yaw: -12, hl: [-62, 250, 40], hr: [62, 330, 40], mouth: sec > 0.35 && sec < 2.25 ? Math.abs(Math.sin(sec * 12 + 1)) * 0.6 : 0.1, brow: 1, shield: true, spear: true, blink: 0 });
+  const dress = (parts: Part[], M: M34, k: number) => items.push(...place(parts, M).map((it, i) => ({ ...it, mesh: [3, 28, 14, 4].includes(it.mat) && i % 2 === 0 ? boil(it.mesh, seed + 900 + k * 5 + i, 4, 0.03) : it.mesh })));
+  dress(trojan, mul(T(mix(-760, -170, ex), 0, 250), Sc(1.45)), 1);
+  dress(greek, mul(T(mix(760, 260, ex), 0, 290), mul(RY(-14), Sc(1.35))), 2);
+  return { items, cam: { target: [0, 470, 0], elev: 0, yaw: 0, dist: 2500, focus: 2480 }, floor: hex("#d2b274"), wall: hex("#8fb6cf"), exposure: 0.98 };
 };
 const OutroOverlay: React.FC = () => {
   const f10 = useCurrentFrame();
   const sec = f10 / 10;
   const subbed = sec > OT.done;
-  const at = (b: { x: number; y: number }) => ({ left: 540 + b.x - 300, top: 960 - (b.y - 590) - 40, width: 600, textAlign: "center" as const });
-  const pop = (t0: number) => ({ opacity: clamp01((sec - t0) / 0.15), transform: `scale(${back((sec - t0) / 0.35)})` });
-  const style = { position: "absolute" as const, fontFamily: FONT, fontWeight: 900, color: "#fff", textShadow: "0 4px 0 rgba(0,0,0,0.35)", fontSize: 52 };
+  const at = (b: { x: number; y: number }) => ({ left: 540 + b.x - 250, top: 960 - (b.y - 470) - 40, width: 500, textAlign: "center" as const });
+  const pop = (t0: number) => ({ opacity: Math.max(0, Math.min(1, (sec - t0) / 0.15)), transform: `scale(${back((sec - t0) / 0.35)})` });
+  const style = { position: "absolute" as const, fontFamily: SLAMFONT, fontWeight: 900, color: "#fff", WebkitTextStroke: "9px #1b1410", paintOrder: "stroke fill" as const, fontSize: 52 };
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 84, color: "#fff", textShadow: "0 5px 0 rgba(0,0,0,0.35)", ...pop(0.05) }}>Enjoyed the video?</div>
-      <div style={{ ...style, ...at(BTN.like), width: 500, left: 540 + BTN.like.x - 250, ...pop(OT.like) }}>LIKE</div>
-      <div style={{ ...style, ...at(BTN.share), width: 500, left: 540 + BTN.share.x - 250, ...pop(OT.share) }}>SHARE</div>
-      <div style={{ ...style, ...at(BTN.sub), fontSize: 56, ...pop(OT.sub) }}>{subbed ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 190, display: "flex", justifyContent: "center" }}>
-        <div style={{ background: "rgba(20,18,24,0.88)", color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 58, padding: "16px 36px", borderRadius: 40 }}>Like, share and subscribe!</div>
-      </div>
+      <div style={{ ...style, left: 0, right: 0, top: 160, textAlign: "center", fontSize: 76, ...pop(0.05) }}>ENJOYED THE VIDEO?</div>
+      <div style={{ ...style, ...at(BTN.like), ...pop(OT.like) }}>LIKE</div>
+      <div style={{ ...style, ...at(BTN.share), ...pop(OT.share) }}>SHARE</div>
+      <div style={{ ...style, ...at(BTN.sub), fontSize: 50, left: 540 - 300, width: 600, ...pop(OT.sub) }}>{subbed ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
+      <Caption text="Like, share and subscribe!" age={Math.max(0, sec - 0.35)} />
     </AbsoluteFill>
   );
 };

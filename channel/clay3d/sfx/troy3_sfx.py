@@ -126,7 +126,7 @@ t0=(cw(9,"one") or ST[9]+2.5)-0.1
 for k,t_k in enumerate((t0,t0+0.3,t0+0.6)):
     add(t_k,rope(0.8,1.0),0.28); add(t_k+0.78,thud(1.1),0.32); add(t_k+0.8,clink(0.8),0.2)
 outT=(cw(9,"out") or ST[9]+4)-0.02
-steps(outT,ST[10]-0.1,5.0,[0,1.3,2.4],0.4,True)
+steps(outT,ST[10]-0.1,8.0,[0,1.3,2.4],0.4,True)
 add(outT,drum(55,0.8),0.4)
 # 10 the gates: sneaking steps, bar lifted, doors groan, war horn, the army pours in
 bed(ST[10],ST[11],"night",0.05); steps(ST[10]+0.05,ST[10]+1.6,6.0,[0,1.2],0.35,True)

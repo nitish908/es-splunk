@@ -31,7 +31,7 @@ VIDEOS = {
     "cleopatra_v1": dict(film="cleo-short.tsx", root="RootCleo.tsx", comp="cleo-short", timeline="timeline.ts", sfx=None, spec="cleopatra.py", out="01_short_cleopatra_v1.mp4"),
     "antikythera": dict(film="anti-v2.tsx", root="RootAnti2.tsx", comp="anti-v2", timeline="timeline_anti2.ts", sfx="anti_sfx.py", spec="antikythera2.py", out="02_short_antikythera_mechanism_clay.mp4"),
     "antikythera_v1": dict(film="anti-short.tsx", root="RootAnti.tsx", comp="anti-short", timeline="timeline_anti.ts", sfx=None, spec="antikythera.py", out="02_short_antikythera_v1.mp4"),
-    "trojan3":     dict(film="trojan-v3.tsx", root="RootTroy3.tsx", comp="troy-v3", timeline="timeline_trojan3.ts", sfx="troy3_sfx.py", music="troy3_music.py", music_gain=1.0, spec="trojan3.py", out="03_short_trojan_horse_clay_v3.mp4"),
+    "trojan3":     dict(film="trojan-v3.tsx", root="RootTroy3.tsx", comp="troy-v3", timeline="timeline_trojan3.ts", sfx="troy3_sfx.py", music="troy3_music.py", music_gain=1.0, spec="trojan3.py", out="03_short_trojan_horse_clay_v3.mp4", outro="outro_troy_2_8s_9x16.mp4"),
     "trojan":      dict(film="trojan-short.tsx", root="RootTroy.tsx", comp="troy-short", timeline="timeline_trojan.ts", sfx="troy_sfx.py", spec="trojan.py", out="03_short_trojan_horse_clay.mp4"),
 }
 
@@ -275,7 +275,7 @@ def final_mux(name, tl, work, seq, mix_m4a):
          "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", main])
     OUT.mkdir(parents=True, exist_ok=True)
     final = OUT / VIDEOS[name]["out"]
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", main, "-i", OUTRO, "-filter_complex",
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", main, "-i", (CLAY.parent / "outros" / VIDEOS[name]["outro"]) if VIDEOS[name].get("outro") else OUTRO, "-filter_complex",
          "[0:a]aformat=sample_rates=44100:channel_layouts=mono[a0];[1:a]aformat=sample_rates=44100:channel_layouts=mono[a1];"
          "[0:v][a0][1:v][a1]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final])
