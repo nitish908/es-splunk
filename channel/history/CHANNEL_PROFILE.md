@@ -62,3 +62,25 @@ We separate what the evidence shows from what the stories say. New Shorts every 
 Clay Antiquity: ancient history and mythology in claymation. Learn about ancient Egypt, ancient Greece, Greek mythology, ancient mysteries and lost technology in about a minute. Videos so far: the Trojan Horse, Cleopatra and the pyramids, the Antikythera Mechanism. Each video marks what is legend and what is evidence. New history Shorts every week. Subscribe for quick ancient history facts.
 
 (Narrated with a synthetic voice.)
+
+## Description options (rewritten)
+Each is under YouTube's 1000-character limit. Pick one, then paste it into Studio, Customization, Basic info.
+
+### Option A: punchy
+Ancient history, but make it clay. 🏺
+Bite-sized claymation stories from Egypt, Greece, Rome and beyond: the myths you thought you knew, the facts that sound fake, and the mysteries nobody has solved.
+Did the Trojan Horse exist? Why did Cleopatra live closer to the Moon landing than to the pyramids? Who built a 2,000-year-old computer?
+New Shorts every week. Hit subscribe and never look at the past the same way again.
+(Synthetic narration, clay-style 3D animation.)
+
+### Option B: credible and educational
+Clay Antiquity tells the stories of the ancient world in short claymation films. Every video separates what ancient writers claimed from what archaeology has actually found, so you know which parts are legend, which are evidence, and which are still debated.
+Topics: Egypt, Greece, Rome, ancient technology, myths and historical mysteries.
+New Shorts every week.
+(Synthetic narration, clay-style 3D animation.)
+
+### Option C: dramatic storyteller
+Long before cameras, the ancient world was full of tricks, treasures, gods and lost machines. Clay Antiquity brings those moments back to life in short claymation stories, one question at a time.
+A wooden horse. A queen. A bronze machine that predicted the stars. Which parts are true, and which are legend?
+Subscribe and join us in the past. New Shorts every week.
+(Synthetic narration, clay-style 3D animation.)
