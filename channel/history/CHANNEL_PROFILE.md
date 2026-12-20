@@ -31,3 +31,7 @@ ancient history, mythology, greek mythology, ancient egypt, ancient greece, hist
 
 ## Profile photo and banner (to make)
 Profile: the clay host character's face on a teal circle. Banner: clay Cleopatra, the horse and the gear machine over a pyramid skyline, with the tagline above.
+
+## Branding files (made with the same clay renderer)
+`branding/profile_photo_800.png` (800x800, Cleopatra with the golden sun halo), `branding/banner_2560x1440.jpg` (title kept inside the 1546x423 safe area; `banner_safe_area_preview.png` shows the safe area), `branding/profile_circle_preview.png`.
+Source: `clay3d/film/brand.tsx` and `RootBrand.tsx` (render with `npx remotion still src/RootBrand.tsx brand-profile out.png --frame=0`).
