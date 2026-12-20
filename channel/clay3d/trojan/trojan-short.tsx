@@ -247,7 +247,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
   }
   if (scene === 0) {
     troy(items, seed, 0);
-    const charge = prog(sec, 0.3, 2.4), stop = cue(0, "break") - 0.1;
+    const charge = prog(sec, TL.starts[1] + 0.3, 2.4), stop = cue(0, "break") - 0.1;
     const halt = sec > stop ? ease((sec - stop) / 0.5) : 0;
     [0, 1, 2].forEach((k) => {
       const x = mix(-980 + k * 250, -330 + k * 250, charge) - halt * 160;

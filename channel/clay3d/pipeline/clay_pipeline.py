@@ -179,10 +179,7 @@ def make_audio(name, spec, tl, tl_path, work):
     for i, sc in enumerate(spec["scenes"]):
         v = decode_mono(sc["_mp3"]); s0 = int((tl["starts"][i] + LEAD) * sr); j = min(n, s0 + len(v)); voice_track[s0:j] += v[: j - s0]
     mix += voice_track
-    # scene-change pops
-    for st in tl["starts"]:
-        tt = np.arange(int(0.12 * sr)) / sr; i = int(st * sr); pop = 0.09 * np.sin(2 * np.pi * 700 * tt) * (1 - tt / 0.12)
-        j = min(n, i + len(pop)); mix[i:j] += pop[: j - i]
+    # (scene cuts are marked by each video's own sound-effects script)
     # optional per-video sound effects (booms, ticks, gate creaks...)
     sfx = VIDEOS[name]["sfx"]
     if sfx:
