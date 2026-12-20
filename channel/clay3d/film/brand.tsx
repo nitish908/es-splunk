@@ -603,6 +603,30 @@ const brandStage = (kind: string): Stage => {
     dress(human({ outfit: "cleo", prop: "none", hl: [-70, 250, 40], hr: [78, 270, 60], yaw: -7, mouth: 0.1, brow: 0.5, look: [0.3, 0.1] }), mul(T(0, 0, 200), Sc(1.3)), 1);
     return { items, cam: { target: [0, 520, 0], elev: 0, yaw: 0, dist: 2600, zoom: 3.1, focus: 2400 }, floor, wall, exposure: 1.0 };
   }
+  if (kind.startsWith("profile-")) {
+    const sunD = () => { items.push({ mesh: once("sunP", () => sphere(300, 40, 20)), m: mul(T(40, 500, -330), Sc(1.05, 1.05, 0.2)), mat: 41, noCast: true }); };
+    if (kind === "profile-horse") {
+      sunD();
+      horseParts(items, seed, 20, 0, -8, 1.0, 0, f, 0, false);
+      return { items, cam: { target: [60, 355, 0], elev: 3, yaw: 8, dist: 2600, zoom: 1.16, focus: 2600 }, floor, wall, exposure: 1.0 };
+    }
+    if (kind === "profile-pyramid") {
+      items.push({ mesh: once("sunP", () => sphere(300, 40, 20)), m: mul(T(0, 640, -560), Sc(0.95, 0.95, 0.2)), mat: 41, noCast: true });
+      pyrB(items, seed, 0, -200, 0.95);
+      pyrB(items, seed + 1, -560, -500, 0.6, 40); pyrB(items, seed + 2, 560, -520, 0.55, 50);
+      gearItem(items, seed, -250, 120, 420, 120, 22, 14, 20, 44); gearItem(items, seed, 180, 90, 470, 90, 16, 3, 24, 44);
+      return { items, cam: { target: [0, 330, 0], elev: 4, yaw: 0, dist: 2600, zoom: 1.4, focus: 2450 }, floor, wall, exposure: 1.0 };
+    }
+    if (kind === "profile-greek") {
+      sunD();
+      dress(human({ outfit: "greek", hl: [-70, 250, 40], hr: [78, 270, 60], yaw: -6, mouth: 0.12, brow: 0.6, look: [0.2, 0.1] }), mul(T(0, 0, 200), Sc(1.3)), 1);
+      return { items, cam: { target: [0, 505, 0], elev: 0, yaw: 0, dist: 2600, zoom: 3.3, focus: 2400 }, floor, wall, exposure: 1.0 };
+    }
+    // profile-gear: a big bronze gear with a smaller one, in front of the sun
+    sunD();
+    gearItem(items, seed, -60, 360, 150, 260, 26, 6, 20, 70); gearItem(items, seed, 300, 120, 200, 140, 15, 12, 24, 70); gearItem(items, seed, -330, 640, 100, 110, 12, 5, 20, 60);
+    return { items, cam: { target: [0, 380, 0], elev: 0, yaw: 0, dist: 2600, zoom: 1.5, focus: 2500 }, floor, wall, exposure: 1.0 };
+  }
   // banner: pyramid in the middle, Cleopatra on the left, the horse on the right; the title sits over the middle
   items.push({ mesh: once("sunB", () => sphere(260, 40, 20)), m: T(0, 760, -1900), mat: 24, noCast: true });
   pyrB(items, seed, 0, -1100, 1.7);
@@ -901,7 +925,7 @@ export const ClayOutro = OutroHost;
 const BrandHost: React.FC = () => {
   const cfg = useVideoConfig();
   const ref = React.useRef<HTMLCanvasElement>(null);
-  const kind = cfg.id === "brand-profile" ? "profile" : "banner";
+  const kind = cfg.id === "brand-banner" ? "banner" : cfg.id.replace("brand-", "");
   useLayoutEffect(() => {
     setBrand(kind);
     const c = ref.current; if (!c) return;
