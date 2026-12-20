@@ -1,5 +1,5 @@
 # Short 3: The Trojan Horse, myth or history? (claymation, rig v2)
-File: `03_short_trojan_horse_clay.mp4` (1080x1920, about 53 s, subscribe screen in the last 2.8 s)
+File: `03_short_trojan_horse_clay.mp4` (1080x1920, about 58 s, new cold-open hook, clay subscribe screen in the last 2.8 s)
 
 **Title:** The Trojan Horse: Did It Really Happen? #Shorts
 

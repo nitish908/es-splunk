@@ -85,9 +85,9 @@ COL[20] = hex("#c58b3a"); COL[21] = hex("#5f8f6b"); COL[22] = hex("#7d7a6a"); CO
 COL[25] = hex("#6a5a4a"); COL[28] = hex("#4a6a8a"); COL[29] = hex("#2a2a30"); COL[30] = hex("#efe8d6");
 COL[31] = hex("#7a4a9a"); COL[32] = hex("#b8a46a"); COL[33] = hex("#c9955a"); COL[34] = hex("#e8742a"); COL[35] = hex("#6e6a66");
 const RX = (deg: number): M34 => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0]; };
-const wordsOf = (scene: number) => TL.words[scene] as unknown as { w: string; a: number; b: number }[];
+const wordsOf = (scene: number) => TL.words[scene + 1] as unknown as { w: string; a: number; b: number }[];
 const cue = (scene: number, w: string, occ = 0): number => {
-  const hits = wordsOf(scene).filter((x) => x.w === w);
+  const hits = (scene < 0 ? (TL.words[0] as unknown as { w: string; a: number; b: number }[]) : wordsOf(scene)).filter((x) => x.w === w);
   return hits.length > occ ? hits[occ].a : 1e9;
 };
 const prog = (sec: number, t0: number, d: number) => clamp01((sec - t0) / d);
@@ -101,13 +101,13 @@ const limbD = (a: V3, k: V3, c: V3, r0: number, r1: number, mat: number): Part =
   }
   return [tube(path, (t) => mix(r0, r1, t), 8), undefined, mat];
 };
-type Outfit = "soldier" | "trojan" | "priest" | "archaeo";
+type Outfit = "soldier" | "trojan" | "priest" | "archaeo" | "host";
 type HOpt = { outfit: Outfit; ph?: number; walk?: number; hl: V3; hr: V3; yaw?: number; pitch?: number; mouth?: number; blink?: number; brow?: number; hop?: number; look?: [number, number]; shield?: boolean; spear?: boolean };
 const human = (o: HOpt): Part[] => {
   const ph = o.ph ?? 0, w = o.walk ?? 0, hop = o.hop ?? 0;
   const bob = Math.abs(Math.sin(ph)) * 7 * w + hop;
   const outfit = o.outfit;
-  const tunicMat = outfit === "soldier" ? 14 : outfit === "trojan" ? 28 : outfit === "priest" ? 30 : 32;
+  const tunicMat = outfit === "soldier" ? 14 : outfit === "trojan" || outfit === "host" ? 28 : outfit === "priest" ? 30 : 32;
   const long = outfit === "priest";
   const P: Part[] = [];
   // legs
@@ -147,6 +147,8 @@ const human = (o: HOpt): Part[] => {
   if (outfit === "soldier") {
     P.push([once("helm", () => lathe([[44, -4], [48, 14], [42, 36], [22, 52], [0, 56]], 24, 50)), mul(H, T(0, 6, -2)), 20],
       [once("crest", () => tube([[0, 52, -42], [0, 80, -12], [0, 82, 22], [0, 62, 46]], () => 8, 8, false)), H, 14]);
+  } else if (outfit === "host") {
+    P.push(hp(42, 4, 0, 10, -8, 1, 0.95, 1));
   } else if (outfit === "trojan") {
     P.push([once("cap", () => lathe([[42, 6], [42, 26], [24, 52], [0, 66]], 24, 50)), mul(H, mul(T(0, 8, 0), RX(18))), 14]);
   } else if (outfit === "priest") {
@@ -205,10 +207,11 @@ const ship = (items: Item[], seed: number, x: number, z: number, sc: number) => 
   items.push({ mesh: once("sailT", () => box(-6, 250, -160, 6, 620, 160)), m: mul(M, T(8, -100, 0)), mat: 30 });
 };
 
-type Cam = { target: V3; elev: number; yaw: number; dist: number };
+type Cam = { target: V3; elev: number; yaw: number; dist: number; zoom?: number };
 type Stage = { items: Item[]; cam: Cam; floor: V3; wall: V3; exposure: number };
 const GATE = -400;
 const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
+  const sceneIdx = scene;
   const seed = Math.floor(f / 3);
   const sec = f / 30;
   const p = clamp01(lt / dur);
@@ -220,7 +223,28 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
   let cam: Cam = { target: [0, 420, 0], elev: 9, yaw: 0, dist: 2500 };
   let floor = SAND, wall = SKY, exposure = 0.95;
   const blink = (k: number) => (((sec * 1.0 + k * 0.37) % 3.1) < 0.14 ? 1 : 0);
+  const hookScene = scene === 0;
+  scene = scene - 1;
   const dress = (parts: Part[], M: M34, k: number) => items.push(...place(parts, M).map((it, i) => ({ ...it, mesh: [3, 14, 28, 30, 32, 15, 20].includes(it.mat) && i % 2 === 0 ? boil(it.mesh, seed + 100 + k * 7 + i, 4, 0.03) : it.mesh })));
+  if (hookScene) {
+    // Cold open: eyes glowing in the dark hatch, then a violent pull-back to the horse at the gates
+    const pull = ease(prog(sec, 0.35, 3.3));
+    wall = hex("#05060e"); floor = hex("#14182a"); exposure = 0.85;
+    troy(items, seed, 0);
+    horseParts(items, seed, 0, 0, 0, 1.0, 1, f);
+    const eyes = [[-40, 340], [10, 340], [-12, 390], [42, 392]] as [number, number][];
+    eyes.forEach(([ex, ey], k) => {
+      const bl = ((sec * 1 + k * 0.7) % 2.4) < 0.12 ? 0.1 : 1;
+      for (const dx of [-10, 10]) {
+        items.push({ mesh: once("eyeW", () => sphere(9, 10, 6)), m: mul(T(ex + dx, ey, 122), Sc(1.3, bl, 0.5)), mat: 13 });
+        items.push({ mesh: once("eyeP", () => sphere(4.5, 8, 5)), m: T(ex + dx + Math.sin(sec * 1.2 + k) * 3, ey, 126), mat: 12 });
+      }
+    });
+    items.push({ mesh: once("moonN", () => sphere(120, 30, 14)), m: T(560, 1300, -1500), mat: 8, noCast: true });
+    const shake = Math.max(0, 1 - (sec - cue(-1, "exist")) * 2) * (sec >= cue(-1, "exist") ? 1 : 0) * 18;
+    cam = { target: [Math.sin(f * 1.1) * shake + mix(8, 0, pull), mix(372, 430, pull), 0], elev: mix(1, 8, pull), yaw: mix(-3, 12, pull), dist: 2700, zoom: mix(3.6, 1, pull * pull * (3 - 2 * pull)) };
+    return { items, cam, floor, wall, exposure };
+  }
   if (scene === 0) {
     troy(items, seed, 0);
     const charge = prog(sec, 0.3, 2.4), stop = cue(0, "break") - 0.1;
@@ -255,7 +279,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
     troy(items, seed, 1);
     items.push({ mesh: once("sea", () => plane(-3000, -1700, 3000, -1000, 3)), mat: 28, noCast: true });
     horseParts(items, seed, 520, 60, 0, 0.9, 0, f);
-    const arrive = prog(sec, TL.starts[2] + 0.1, 3.0), gift = ease(prog(sec, cue(2, "gift") - 0.1, 0.5)), vic = prog(sec, cue(2, "victory") - 0.15, 0.4);
+    const arrive = prog(sec, TL.starts[3] + 0.1, 3.0), gift = ease(prog(sec, cue(2, "gift") - 0.1, 0.5)), vic = prog(sec, cue(2, "victory") - 0.15, 0.4);
     [0, 1, 2].forEach((k) => {
       const x = mix(GATE + 40 - k * 90, -240 + k * 230, ease(arrive));
       const walking = arrive < 1 ? 1 : 0;
@@ -267,7 +291,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
   } else if (scene === 3) {
     troy(items, seed, 1);
     horseParts(items, seed, 480, -20, 0, 0.85, 0, f);
-    const run = ease(prog(sec, TL.starts[3] + 0.1, 1.4)), beg = sec > cue(3, "begged") - 0.1 ? 1 : 0;
+    const run = ease(prog(sec, TL.starts[4] + 0.1, 1.4)), beg = sec > cue(3, "begged") - 0.1 ? 1 : 0;
     const shake = sec > cue(3, "not") - 0.1 ? Math.sin(sec * 10) * 38 : 0;
     const x = mix(-760, 0, run);
     dress(human({ outfit: "priest", ph: sec * 7, walk: run < 1 ? 1 : 0, yaw: shake, pitch: -4, hl: [-84, 330 + beg * 60 + Math.sin(sec * 8) * 10 * beg, 90 + beg * 20], hr: [84, 330 + beg * 60 + Math.cos(sec * 8) * 10 * beg, 90 + beg * 20], mouth: beg * Math.abs(Math.sin(sec * 11)), brow: beg, blink: blink(1) }), mul(T(x, 0, 260), mul(RY(mix(90, 0, run)), Sc(1.15))), 20);
@@ -276,10 +300,10 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
     cam = { target: [0, 460, 0], elev: 8, yaw: mix(10, -8, ease(p)), dist: mix(2100, 1650, ease(p)) };
     void beg;
   } else if (scene === 4) {
-    const dusk = ease(prog(sec, TL.starts[4] + 2, 3.5));
+    const dusk = ease(prog(sec, TL.starts[5] + 2, 3.5));
     wall = mix3(SKY, DUSK, dusk); floor = mix3(SAND, NIGHTF, dusk); exposure = mix(0.95, 0.8, dusk);
     troy(items, seed, 1);
-    const pull = ease(prog(sec, TL.starts[4] + 0.2, 2.9));
+    const pull = ease(prog(sec, TL.starts[5] + 0.2, 2.9));
     const hx = mix(560, GATE + 20, pull);
     horseParts(items, seed, hx, -40, 180, 0.85, 0, f, -pull * 700);
     [0, 1, 2].forEach((k) => {
@@ -323,7 +347,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
     items.push({ mesh: once("moonN", () => sphere(120, 30, 14)), m: T(560, 1300, -1500), mat: 8, noCast: true });
     cam = { target: [-200, 400, 0], elev: 7, yaw: mix(16, -12, ease(p)), dist: mix(2300, 2800, ease(p)) };
   } else if (scene === 7) {
-    const dawn = ease(prog(sec, TL.starts[7] + 1.4, 2.0));
+    const dawn = ease(prog(sec, TL.starts[8] + 1.4, 2.0));
     wall = mix3(hex("#40201c"), hex("#e8883a"), dawn); floor = mix3(hex("#3a2a2a"), hex("#c08a58"), dawn); exposure = 1.0;
     troy(items, seed, 1);
     [[-300, 160], [0, 210], [400, 180], [-700, 200], [700, 220]].forEach(([x, h], i) => { const z = [-1100, -1330, -1180, -1240, -1260][i]; [0, 1].forEach((k) => flame(items, x + k * 60 - 30, h + 60, z + 120, f, i + k, 1.7)); smoke(items, x, h + 200, z, f, i); });
@@ -353,6 +377,8 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
 };
 function mix3(a: V3, b: V3, t: number): V3 { return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
 
+export let OUTRO_MODE = false;
+export const setOutro = (v: boolean) => { OUTRO_MODE = v; };
 export const drawFrame: Draw = (f10, t, ctx) => {
   const f = f10 * 3;
   const sec = f / 30;
@@ -360,10 +386,10 @@ export const drawFrame: Draw = (f10, t, ctx) => {
   for (let i = 0; i < TL.starts.length; i++) if (sec >= TL.starts[i]) scene = i;
   const lt = sec - TL.starts[scene];
   const { w, h, ss, fb, g } = t;
-  const S = stage(scene, lt, f, TL.d[scene]);
+  const S = OUTRO_MODE ? outroStage(f10 / 10) : stage(scene, lt, f, TL.d[scene]);
   const { items } = S;
   COL[0] = S.floor; COL[1] = S.wall;
-  const cam = lookCam(w, h, ss, S.cam.target, S.cam.elev, S.cam.yaw, S.cam.dist, 1);
+  const cam = lookCam(w, h, ss, S.cam.target, S.cam.elev, S.cam.yaw, S.cam.dist, S.cam.zoom ?? 1);
   const seed = Math.floor(f / 3);
   rasterize(g, cam, items);
   const sm = once("shC", () => new Shadow(1900, L62, [0, 300, -200], 2200));
@@ -471,16 +497,31 @@ const Bar: React.FC<{ label: string; val: number; frac: number; color: string; t
 
 
 
+const HookText: React.FC<{ sec: number }> = ({ sec }) => {
+  const hw = TL.words[0] as unknown as { w: string; a: number }[];
+  const t1 = hw.find((x) => x.w === "ended")?.a ?? 1.4, t2 = hw.find((x) => x.w === "exist")?.a ?? 3;
+  const slam = (t0: number) => { const k = Math.max(0, Math.min(1, (sec - t0) / 0.18)); return { opacity: k, transform: `scale(${1.5 - 0.5 * k})` }; };
+  return (
+    <AbsoluteFill style={{ fontFamily: "'DejaVu Sans', Arial, sans-serif", fontWeight: 900, textAlign: "center", color: "#fff", textShadow: "0 6px 0 rgba(0,0,0,0.6)" }}>
+      <div style={{ position: "absolute", top: 150, width: "100%", fontSize: 76, whiteSpace: "nowrap", ...slam(0.05) }}>ONE WOODEN HORSE</div>
+      <div style={{ position: "absolute", top: 275, width: "100%", fontSize: 66, whiteSpace: "nowrap", color: "#ffd36b", ...slam(t1 - 0.1) }}>ENDED A 10-YEAR WAR</div>
+      <div style={{ position: "absolute", top: 380, width: "100%", fontSize: 86, whiteSpace: "nowrap", color: "#ff5a4a", ...slam(t2 - 0.15) }}>BUT DID IT EXIST?</div>
+    </AbsoluteFill>
+  );
+};
 const Overlay: React.FC = () => {
   const f10 = useCurrentFrame();
   const sec = (f10 * 3) / 30;
   let scene = 0;
   for (let i = 0; i < TL.starts.length; i++) if (sec >= TL.starts[i]) scene = i;
+  const hook = scene === 0;
+  scene = scene - 1;
   const cap = TL.caps.filter((c) => c.a <= sec && sec <= c.b).slice(-1)[0];
-  const at = (s: number, w: string, occ = 0) => { const h = (TL.words[s] as unknown as { w: string; a: number }[]).filter((x) => x.w === w); return h.length > occ ? h[occ].a : 1e9; };
+  const at = (s: number, w: string, occ = 0) => { const h = (TL.words[s + 1] as unknown as { w: string; a: number }[]).filter((x) => x.w === w); return h.length > occ ? h[occ].a : 1e9; };
   const show = (t0: number, t1 = 1e9) => Math.max(0, Math.min(1, (sec - t0) / 0.3)) * (1 - Math.max(0, Math.min(1, (sec - t1) / 0.3)));
   return (
     <AbsoluteFill>
+      {hook ? <HookText sec={sec} /> : null}
       {scene === 0 ? <div style={{ opacity: show(0.2, 4.0) }}><Label big="10 years of war" size={96} top={150} /></div> : null}
       {scene === 1 ? <div style={{ opacity: show(at(1, "giant") - 0.2) }}><Label big="A giant wooden horse" size={84} top={150} /></div> : null}
       {scene === 2 ? <div style={{ opacity: show(at(2, "gift") - 0.2) }}><Label big="A gift?" size={120} top={150} /></div> : null}
@@ -512,3 +553,74 @@ const Host: React.FC = () => {
   );
 };
 export const TroyShort = Host;
+
+/* ---------- clay outro: host waves, clay Like / Share / Subscribe buttons ---------- */
+const back = (x: number) => { const k = clamp01(x), c1 = 1.9, c3 = c1 + 1; return k === 0 ? 0 : 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const BTN = { like: { x: -230, y: 1050, w: 250, h: 120 }, share: { x: 230, y: 1050, w: 250, h: 120 }, sub: { x: 0, y: 840, w: 520, h: 140 } };
+const outroStage = (sec: number): Stage => {
+  const f = Math.round(sec * 30), seed = Math.floor(f / 3);
+  const items: Item[] = [
+    { mesh: once("flC", () => plane(-3000, -1800, 3000, 2000, 0, 20, 20)), mat: 0, noCast: true },
+    { mesh: once("wlC", () => plane(-3000, -1900, 3000, 1900, 0, 12, 12)), m: mul(T(0, 1700, -1800), [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]), mat: 1, noCast: true },
+  ];
+  const btn = (b: { x: number; y: number; w: number; h: number }, t0: number, mat: number, press = 0, key: string) => {
+    const s = back((sec - t0) / 0.35);
+    if (s <= 0.01) return;
+    const sy = s * (1 - 0.25 * press);
+    items.push({ mesh: boil(once(`btn${key}`, () => box(-b.w / 2, -b.h / 2, -30, b.w / 2, b.h / 2, 30)), seed + key.length, 4, 0.02), m: mul(T(b.x, b.y - (1 - sy) * b.h * 0.5, 0), Sc(s, sy, s)), mat });
+  };
+  const pressLike = sec > 1.35 && sec < 1.7 ? Math.sin((sec - 1.35) / 0.35 * Math.PI) : 0;
+  const subbed = sec > 2.0;
+  btn(BTN.like, 0.25, 14, pressLike, "like"); btn(BTN.share, 0.5, 28, 0, "share"); btn(BTN.sub, 0.75, subbed ? 35 : 14, sec > 1.95 && sec < 2.15 ? 1 : 0, "sub");
+  if (subbed) {
+    const s = back((sec - 2.05) / 0.3);
+    items.push({ mesh: once("bellB", () => sphere(40, 14, 8)), m: mul(T(BTN.sub.x + 340, BTN.sub.y + 10 + Math.sin(sec * 20) * 6, 20), Sc(s * 0.9, s * 1.1, s * 0.9)), mat: 24 });
+  }
+  // confetti burst from the subscribe button
+  if (sec > 2.0) for (let k = 0; k < 26; k++) {
+    const tt = sec - 2.0, a = (k / 26) * 6.2832 + k, sp = 260 + (k % 5) * 90;
+    items.push({ mesh: once("conf", () => sphere(14, 8, 5)), m: T(BTN.sub.x + Math.cos(a) * sp * tt, BTN.sub.y + Math.sin(a) * sp * tt * 0.9 + 320 * tt - 520 * tt * tt, 60), mat: [14, 24, 28, 10, 20][k % 5], noCast: true });
+  }
+  const hop = sec > 1.9 ? Math.abs(Math.sin((sec - 1.9) * 11)) * 40 : 0;
+  const waveY = 360 + Math.sin(sec * 14) * 40;
+  const enter = clamp01(sec / 0.4);
+  const parts = human({ outfit: "host", ph: sec * 8, walk: enter < 1 ? 1 : 0, hop, yaw: Math.sin(sec * 3) * 10, hl: [-70, 250, 40], hr: [100, waveY + 30 + (sec > 1.9 ? 100 : 0), 40], mouth: Math.abs(Math.sin(sec * 13)) * 0.8, brow: 1, blink: 0 });
+  items.push(...place(parts, mul(T(mix(-700, 0, 1 - Math.pow(1 - enter, 3)), 0, 200), Sc(1.5))).map((it, i) => ({ ...it, mesh: [3, 28, 4].includes(it.mat) && i % 2 === 0 ? boil(it.mesh, seed + 900 + i, 4, 0.03) : it.mesh })));
+  return { items, cam: { target: [0, 590, 0], elev: 0, yaw: 0, dist: 2500 }, floor: hex("#e3c78a"), wall: hex("#4fa3a5"), exposure: 1.0 };
+};
+const OutroOverlay: React.FC = () => {
+  const f10 = useCurrentFrame();
+  const sec = f10 / 10;
+  const subbed = sec > 2.0;
+  const at = (b: { x: number; y: number }) => ({ left: 540 + b.x - 300, top: 960 - (b.y - 590) - 40, width: 600, textAlign: "center" as const });
+  const pop = (t0: number) => ({ opacity: clamp01((sec - t0) / 0.15), transform: `scale(${back((sec - t0) / 0.35)})` });
+  const style = { position: "absolute" as const, fontFamily: FONT, fontWeight: 900, color: "#fff", textShadow: "0 4px 0 rgba(0,0,0,0.35)", fontSize: 52 };
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 84, color: "#fff", textShadow: "0 5px 0 rgba(0,0,0,0.35)", ...pop(0.05) }}>Enjoyed the video?</div>
+      <div style={{ ...style, ...at(BTN.like), width: 500, left: 540 + BTN.like.x - 250, ...pop(0.25) }}>LIKE</div>
+      <div style={{ ...style, ...at(BTN.share), width: 500, left: 540 + BTN.share.x - 250, ...pop(0.5) }}>SHARE</div>
+      <div style={{ ...style, ...at(BTN.sub), fontSize: 56, ...pop(0.75) }}>{subbed ? "SUBSCRIBED" : "SUBSCRIBE"}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 190, display: "flex", justifyContent: "center" }}>
+        <div style={{ background: "rgba(20,18,24,0.88)", color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 58, padding: "16px 36px", borderRadius: 40 }}>Like, share and subscribe!</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+const OutroHost: React.FC = () => {
+  const f = useCurrentFrame();
+  const ref = React.useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    setOutro(true);
+    const c = ref.current; if (!c) return;
+    const ctx = c.getContext("2d"); if (!ctx) return;
+    drawFrame(f, makeTarget(1080, 1920, 1), ctx);
+  }, [f]);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <canvas ref={ref} width={1080} height={1920} style={{ width: 1080, height: 1920, position: "absolute", left: 0, top: 0 }} />
+      <OutroOverlay />
+    </AbsoluteFill>
+  );
+};
+export const ClayOutro = OutroHost;
