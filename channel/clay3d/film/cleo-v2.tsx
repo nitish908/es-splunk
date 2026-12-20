@@ -2,7 +2,7 @@ import React, { useLayoutEffect } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { TL } from "../timeline_cleo2";
 import {
-  FloorTex, I, Item, M34, MB, Mesh, RY, RZ, S as Sc, Shadow, T, V3,
+  FloorTex, I, Item, bloom, boxBlur1, M34, MB, Mesh, RY, RZ, S as Sc, Shadow, T, V3,
   box, clamp01, cyl, fbm3, hex, ign, lathe, lookCam, makeTarget, merge, mix, mul, norm, once, plane, present, rasterize, rnd, sphere, sstep, tube,
 } from "../styles/3d/mesh";
 import type { Draw } from "../styles/3d/view";
@@ -83,7 +83,7 @@ const place = (parts: Part[], M: M34): Item[] => parts.map(([mesh, m, mat]) => (
 /* ---------- Rig v2: humanoids with legs, elbows, eyes, blinks; word cues ---------- */
 COL[20] = hex("#c58b3a"); COL[21] = hex("#5f8f6b"); COL[22] = hex("#7d7a6a"); COL[23] = hex("#3b3a4a"); COL[24] = hex("#e8c15a");
 COL[25] = hex("#6a5a4a"); COL[28] = hex("#4a6a8a"); COL[29] = hex("#2a2a30"); COL[30] = hex("#efe8d6");
-COL[26] = hex("#cfa88a"); COL[27] = hex("#8a6a4a"); COL[31] = hex("#7a4a9a"); COL[32] = hex("#b8a46a"); COL[33] = hex("#c9955a"); COL[34] = hex("#e8742a"); COL[35] = hex("#6e6a66");
+COL[26] = hex("#cfa88a"); COL[27] = hex("#8a6a4a"); COL[31] = hex("#7a4a9a"); COL[32] = hex("#b8a46a"); COL[33] = hex("#c9955a"); COL[34] = hex("#e8742a"); COL[35] = hex("#6e6a66"); COL[36] = hex("#a9c46a"); COL[37] = hex("#7f9a46"); COL[38] = hex("#e9c9a0");
 const RX = (deg: number): M34 => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0]; };
 const wordsOf = (scene: number) => TL.words[scene + 1] as unknown as { w: string; a: number; b: number }[];
 const cue = (scene: number, w: string, occ = 0): number => {
@@ -164,7 +164,7 @@ const human = (o: HOpt): Part[] => {
     const kohl = outfit === "cleo";
     for (const s of [-1, 1]) {
       if (kohl) P.push(hp(8.6, 12, s * 15.5, 8, 34.2, 1.75, 0.82 * (1 - blink * 0.9), 0.5));
-      P.push(hp(7.5, 13, s * 15, 8, 35, 1.25, 0.85 * (1 - blink * 0.9), 0.5), hp(3.8, 12, s * 15 + lk[0] * 3, 8 + lk[1] * 2, 39, 1, 1 - blink * 0.9, 1),
+      P.push(hp(7.5, 13, s * 15, 8, 35, 1.25, 0.85 * (1 - blink * 0.9), 0.5), hp(3.8, 12, s * 15 + lk[0] * 3, 8 + lk[1] * 2, 39, 1, 1 - blink * 0.9, 1), hp(1.6, 13, s * 15 + lk[0] * 3 + 1.5, 8 + lk[1] * 2 + 1.8, 42, 1, 1 - blink * 0.9, 1),
         hp(10, outfit === "priest" || outfit === "scientist" ? 15 : 4, s * 15, 21 + brow * 5, 34, 1.5, kohl ? 0.4 : 0.28, 0.5));
     }
     P.push(hp(7, 3, 0, -6, 43, 0.9, 1.1, 0.9));
@@ -241,6 +241,15 @@ const ship = (items: Item[], seed: number, x: number, z: number, sc: number) => 
   items.push({ mesh: once("sailT", () => box(-6, 250, -160, 6, 620, 160)), m: mul(M, T(8, -100, 0)), mat: 30 });
 };
 
+const paperSet = (items: Item[]) => {
+  [[-900, -1500, 3.4, 0.5, 38], [350, -1680, 4.2, 0.7, 7], [1150, -1480, 3.0, 0.5, 38]].forEach(([x, z, sx, sy, m], i) =>
+    items.push({ mesh: once("hillP", () => sphere(200, 24, 12)), m: mul(T(x, -40, z), Sc(sx, sy, 0.1)), mat: m, noCast: true }));
+  for (let k = 0; k < 9; k++) {
+    const x = -1500 + k * 380 + (k % 2) * 90, z = -1180 - (k % 3) * 160, h = 300 + (k % 4) * 60;
+    items.push({ mesh: once("trunkP", () => box(-14, 0, -6, 14, 1, 6)), m: mul(T(x, 0, z), Sc(1, h, 1)), mat: 11, noCast: true });
+    items.push({ mesh: once("canopyP", () => sphere(120, 20, 10)), m: mul(T(x, h + 70, z), Sc(1.0 + (k % 3) * 0.2, 1.1, 0.12)), mat: [10, 36, 37][k % 3], noCast: true });
+  }
+};
 type Cam = { target: V3; elev: number; yaw: number; dist: number; zoom?: number };
 type Stage = { items: Item[]; cam: Cam; floor: V3; wall: V3; exposure: number };
 const pyramidM = () => once("pyrM", () => lathe([[0, 0], [470, 0], [0, 540]], 4, 10));
@@ -268,6 +277,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
     { mesh: once("flC", () => plane(-4200, -1800, 4200, 2000, 0, 24, 20)), mat: 0, noCast: true },
     { mesh: once("wlC", () => plane(-4200, -1900, 4200, 1900, 0, 16, 12)), m: mul(T(0, 1700, -1800), [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]), mat: 1, noCast: true },
   ];
+  paperSet(items);
   const hookScene = scene === 0;
   scene = scene - 1;
   let cam: Cam = { target: [0, 420, 0], elev: 9, yaw: 0, dist: 2500 };
@@ -454,6 +464,24 @@ export const drawFrame: Draw = (f10, t, ctx) => {
       fb[q + 1] = c0[1] * a + c0[1] * bleed * 0.35 + sheen;
       fb[q + 2] = c0[2] * a + c0[2] * bleed * 0.1 + sheen * 0.9;
     }
+  {
+    const n = w * h, zf = S.cam.dist, zz = g.z;
+    const coc = new Float32Array(n), R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n), D = new Float32Array(n), tmp = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const dz = Math.abs(zz[i] - zf) / zf;
+      const c = Math.min(1, Math.max(0, (dz - 0.07) * 2.6));
+      coc[i] = c;
+      R[i] = fb[i * 3] * c; G[i] = fb[i * 3 + 1] * c; B[i] = fb[i * 3 + 2] * c; D[i] = c;
+    }
+    const rad = Math.round(9 * ss);
+    boxBlur1(R, tmp, w, h, rad, 2); boxBlur1(G, tmp, w, h, rad, 2); boxBlur1(B, tmp, w, h, rad, 2); boxBlur1(D, tmp, w, h, rad, 2);
+    for (let i = 0; i < n; i++) {
+      const c = coc[i]; if (c <= 0 || D[i] < 1e-5) continue;
+      const k = c * Math.min(1, D[i] * 6);
+      fb[i * 3] += (R[i] / D[i] - fb[i * 3]) * k; fb[i * 3 + 1] += (G[i] / D[i] - fb[i * 3 + 1]) * k; fb[i * 3 + 2] += (B[i] / D[i] - fb[i * 3 + 2]) * k;
+    }
+    bloom(t, 0.85, 0.12, 6);
+  }
   present(ctx, t, { exposure: S.exposure, tone: "aces", sat: 1.06, vignette: 0.22 });
 };
 const FONT = "'DejaVu Sans', Arial, sans-serif";
