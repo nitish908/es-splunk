@@ -1,0 +1,15 @@
+SPEC=dict(id="short_trojan_v3",ori="p",bg="plain",cap_words=6,cap_mode="phrase",rate="+8%",lead=0.05,tail=0.2,
+scenes=[
+ dict(say="What if the greatest gift Troy ever received was actually its destruction?",els=[]),
+ dict(say="For ten years, the Greeks could not break the walls of Troy.",els=[]),
+ dict(say="So they built a giant wooden horse, and pretended to sail away. It was a trick.",els=[]),
+ dict(say="The Trojans found it on the beach. A gift, they thought.",els=[]),
+ dict(say="They circled it, touched it, and never looked inside.",els=[]),
+ dict(say="One priest begged them not to trust it. Nobody listened.",els=[]),
+ dict(say="They dragged the horse inside the city walls, and celebrated all night.",els=[]),
+ dict(say="Then night fell. The city slept. Only the horse stayed awake.",els=[],after=1.0),
+ dict(say="But the horse was hollow. Inside, Greek soldiers lay hidden in the dark.",els=[],after=0.3),
+ dict(say="Then, a creak. The hatch opened. One by one, they climbed out.",els=[],after=0.3),
+ dict(say="They crept to the gates, and let the Greek army in.",els=[]),
+ dict(say="By morning, Troy had burned. Troy didn't fall because its walls were weak. It fell because its people trusted the wrong gift.",els=[],after=0.2),
+])

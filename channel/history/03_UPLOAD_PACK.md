@@ -1,15 +1,21 @@
-# Short 3: The Trojan Horse, myth or history? (claymation, rig v2)
-File: `03_short_trojan_horse_clay.mp4` (1080x1920, about 58 s, new cold-open hook, clay subscribe screen in the last 2.8 s)
+# Short 3: The Trojan Horse (cinematic cut, v3)
+File: `03_short_trojan_horse_clay.mp4` (1080x1920, 59 s, last 2.8 s is the clay subscribe screen with the spoken "Like, share and subscribe!")
 
-**Title:** The Trojan Horse: Did It Really Happen? #Shorts
+**Title:** The Trojan Horse Was a TRICK (What Really Happened) #Shorts
 
 **Description:**
-For ten years the Greeks could not break the walls of Troy, so the legend says they built a giant wooden horse, hid soldiers inside, and pretended to sail away. The Trojans dragged it into the city, and that night the soldiers climbed out and opened the gates.
-Did it really happen? Archaeologists found the real city of Troy in Turkey, with signs of destruction, but no wooden horse. The story comes from ancient poems, so treat it as legend.
+What if the greatest gift Troy ever received was actually its destruction? According to the ancient legend, the Greeks pretended to sail away and left a giant wooden horse on the beach. The Trojans dragged it inside their walls and celebrated, while Greek soldiers hid inside, waited for the city to sleep, and climbed out to open the gates.
+This is a legend told in ancient poems, not a proven historical event. Archaeologists have excavated the real city of Troy in Turkey, but no wooden horse has been found.
 #trojanhorse #troy #ancientgreece #mythology #history #claymation
 
-**Tags:** trojan horse, troy, trojan war, greek mythology, ancient greece, history myths, laocoon, claymation
+**Tags:** trojan horse, troy, trojan war, greek mythology, ancient greece, history myths, laocoon, claymation, legend
 
-**Pinned comment:** Real city, legendary horse: the site of Troy (Hisarlik, Turkey) has been excavated, but nothing like a wooden horse has been found. Some scholars suggest it was a siege engine, a ship, or a story about an earthquake. Which theory do you like? Tell me what myth to cover next.
+**Pinned comment:** The story of the horse comes from ancient poems (the Aeneid and the Odyssey), not from excavations. The real Troy (Hisarlik, Turkey) has been dug up, but no horse has been found. Some scholars think the "horse" was a siege engine, a ship, or a story about an earthquake. What do you think? Tell me which myth to cover next.
 
-Fact notes: the ten-year war, the horse and Laocoon come from the legend (Homer's poems and Virgil's Aeneid), not from excavation; the video says "the legend" is unproven only in the final scene. Theories listed in the pinned comment are scholarly speculation.
+Fact note: the video opens with an on-screen "AN ANCIENT LEGEND" tag so the legend is not presented as proven fact.
+
+## Version notes (v3)
+- Hook rewritten: the horse outside Troy's gates with a push-in, on the line "What if the greatest gift Troy ever received was actually its destruction?"
+- Story kept; added suspense beats (they circle and touch it, night falls, only the horse stays awake), and the soldiers climb out of a trapdoor in the belly at about 42 s.
+- Captions are phrase-based, large, with TRICK, HIDDEN, DESTRUCTION, HORSE, GIFT highlighted, placed above the YouTube Shorts interface area.
+- New synthesized score (drone, flute, frame drum that speeds up, rising strings, war horn) ducked under the narration, plus footsteps, wood creaks, rope, hatch, gates and fire.

@@ -31,6 +31,7 @@ VIDEOS = {
     "cleopatra_v1": dict(film="cleo-short.tsx", root="RootCleo.tsx", comp="cleo-short", timeline="timeline.ts", sfx=None, spec="cleopatra.py", out="01_short_cleopatra_v1.mp4"),
     "antikythera": dict(film="anti-v2.tsx", root="RootAnti2.tsx", comp="anti-v2", timeline="timeline_anti2.ts", sfx="anti_sfx.py", spec="antikythera2.py", out="02_short_antikythera_mechanism_clay.mp4"),
     "antikythera_v1": dict(film="anti-short.tsx", root="RootAnti.tsx", comp="anti-short", timeline="timeline_anti.ts", sfx=None, spec="antikythera.py", out="02_short_antikythera_v1.mp4"),
+    "trojan3":     dict(film="trojan-v3.tsx", root="RootTroy3.tsx", comp="troy-v3", timeline="timeline_trojan3.ts", sfx="troy3_sfx.py", music="troy3_music.py", music_gain=1.0, spec="trojan3.py", out="03_short_trojan_horse_clay_v3.mp4"),
     "trojan":      dict(film="trojan-short.tsx", root="RootTroy.tsx", comp="troy-short", timeline="timeline_trojan.ts", sfx="troy_sfx.py", spec="trojan.py", out="03_short_trojan_horse_clay.mp4"),
 }
 
@@ -79,7 +80,7 @@ def load_spec(path):
     return m.SPEC
 
 
-async def _tts(text, out_mp3):
+async def _tts(text, out_mp3, rate="+0%"):
     import edge_tts
     ca = os.environ.get("CLAY_CA_BUNDLE")           # only for sandboxes behind a proxy
     if ca:
@@ -87,7 +88,7 @@ async def _tts(text, out_mp3):
         C.SSL_CTX.load_verify_locations(ca)
     words = []
     with open(out_mp3, "wb") as f:
-        async for ch in edge_tts.Communicate(text, VOICE, boundary="WordBoundary").stream():
+        async for ch in edge_tts.Communicate(text, VOICE, rate=rate, boundary="WordBoundary").stream():
             if ch["type"] == "audio":
                 f.write(ch["data"])
             elif ch["type"] == "WordBoundary":
@@ -105,15 +106,16 @@ def prepare(name, work):
     spec = load_spec(CLAY / "specs" / VIDEOS[name]["spec"])
     scenes = spec["scenes"]
     cap_words = spec.get("cap_words", 4)
+    rate = spec.get("rate", "+0%"); lead = spec.get("lead", LEAD); tail = spec.get("tail", TAIL)
     (work / "audio").mkdir(parents=True, exist_ok=True)
     durs, tbs = [], []
     for i, sc in enumerate(scenes):
-        key = hashlib.md5((VOICE + sc["say"]).encode()).hexdigest()[:10]      # cache keyed on the text, so edits are never stale
+        key = hashlib.md5((VOICE + rate + sc["say"]).encode()).hexdigest()[:10]      # cache keyed on the text, so edits are never stale
         mp3, js = work / "audio" / f"s{i}_{key}.mp3", work / "audio" / f"s{i}_{key}.json"
         if not (mp3.exists() and js.exists()):
             for attempt in range(4):
                 try:
-                    words = asyncio.run(_tts(sc["say"], mp3)); break
+                    words = asyncio.run(_tts(sc["say"], mp3, rate)); break
                 except Exception as e:                                         # network hiccup: retry
                     print("tts retry:", e); import time; time.sleep(3)
             else:
@@ -121,7 +123,7 @@ def prepare(name, work):
             js.write_text(json.dumps(words))
         durs.append(probe_duration(mp3)); tbs.append(json.loads(js.read_text()))
         sc["_mp3"] = str(mp3)
-    D = [LEAD + d + TAIL for d in durs]
+    D = [lead + d + tail + sc.get("after", 0.0) for d, sc in zip(durs, scenes)]
     starts, t = [], 0.0
     for x in D:
         starts.append(t); t += x
@@ -130,17 +132,48 @@ def prepare(name, work):
     for i, sc in enumerate(scenes):
         bw = tbs[i]; n = len(bw); toks = sc["say"].split()
         words = toks if len(toks) == n else [b["w"] for b in bw]
-        a = 0
-        while a < n:
-            b = min(n, a + cap_words)
-            if n - b == 1:
-                b = n
-            caps.append(dict(i=i, a=starts[i] + LEAD + bw[a]["t"] - 0.05,
-                             b=starts[i] + LEAD + bw[b - 1]["t"] + bw[b - 1]["d"] + (0.4 if b == n else 0.1), t=" ".join(words[a:b])))
-            a = b
-        wordlist.append([dict(w=re.sub(r"[^a-z0-9']", "", x["w"].lower()), a=round(starts[i] + LEAD + x["t"], 3),
-                              b=round(starts[i] + LEAD + x["t"] + x["d"], 3)) for x in bw])
-    tl = dict(starts=starts, d=D, total=total, caps=caps, words=wordlist)
+        if spec.get("cap_mode") == "phrase":
+            # break at punctuation; long phrases are split in balanced halves, never right after "the", "of", "to"...
+            STOP = {"the", "a", "an", "of", "to", "and", "its", "in", "on", "that", "their", "it", "but", "so", "or", "at", "for"}
+            segs, cur = [], []
+            for k, wd in enumerate(words):
+                cur.append(k)
+                if re.search(r"[,.?!:;…]$", wd):
+                    segs.append(cur); cur = []
+            if cur: segs.append(cur)
+            def split(seg):
+                if len(seg) <= cap_words: return [seg]
+                half = len(seg) // 2
+                for off in (0, 1, -1, 2, -2):
+                    c = half + off
+                    if 2 <= c <= len(seg) - 2 and re.sub(r"[^a-z']", "", words[seg[c - 1]].lower()) not in STOP:
+                        return split(seg[:c]) + split(seg[c:])
+                return split(seg[:half]) + split(seg[half:])
+            groups = [g for sg in segs for g in split(sg)]
+            merged, carry = [], []
+            for g in groups:
+                g = carry + g; carry = []
+                if len(g) == 1:                                   # a lone word joins the next phrase, unless that would cross a sentence end
+                    carry = g; continue
+                merged.append(g)
+            if carry:
+                if merged: merged[-1] += carry
+                else: merged.append(carry)
+            spans = [(g[0], g[-1] + 1) for g in merged]
+        else:
+            spans, a = [], 0
+            while a < n:
+                b = min(n, a + cap_words)
+                if n - b == 1: b = n
+                spans.append((a, b)); a = b
+        for ci, (a, b) in enumerate(spans):
+            last = ci == len(spans) - 1
+            nxt = bw[spans[ci + 1][0]]["t"] if not last else None
+            end = (starts[i] + lead + nxt - 0.02) if nxt is not None else starts[i] + lead + bw[b - 1]["t"] + bw[b - 1]["d"] + 0.4
+            caps.append(dict(i=i, a=starts[i] + lead + bw[a]["t"] - 0.04, b=end, t=" ".join(words[a:b])))
+        wordlist.append([dict(w=re.sub(r"[^a-z0-9']", "", x["w"].lower()), a=round(starts[i] + lead + x["t"], 3),
+                              b=round(starts[i] + lead + x["t"] + x["d"], 3)) for x in bw])
+    tl = dict(starts=starts, d=D, total=total, caps=caps, words=wordlist, lead=lead)
     tl_path = PROJ / "src" / VIDEOS[name]["timeline"]
     tl_path.write_text("export const TL = " + json.dumps(tl) + " as const;\n")
     print(f"timeline: {len(scenes)} scenes, {total:.1f} s -> {tl_path}")
@@ -164,7 +197,9 @@ def make_audio(name, spec, tl, tl_path, work):
     import numpy as np
     sr = 44100; total = tl["total"]; n = int((total + 0.5) * sr); mix = np.zeros(n)
     t = np.arange(n) / sr
-    # soft chord pad
+    music = VIDEOS[name].get("music")
+    lead = tl.get("lead", LEAD)
+    # soft chord pad (used only when a video has no music script of its own)
     chords = [(130.81, 164.81, 196.0), (110.0, 130.81, 164.81), (87.31, 110.0, 130.81), (98.0, 123.47, 146.83)]
     pad = np.zeros(n)
     for k in range(int(total / 3.2) + 2):
@@ -175,13 +210,24 @@ def make_audio(name, spec, tl, tl_path, work):
         if i >= n:
             break
         j = min(n, i + len(seg)); pad[i:j] += seg[: j - i]
-    mix += 0.05 * pad * np.clip(t / 1.5, 0, 1) * np.clip((total - t) / 2, 0, 1)
+    if not music:
+        mix += 0.05 * pad * np.clip(t / 1.5, 0, 1) * np.clip((total - t) / 2, 0, 1)
     # voice
     voice_track = np.zeros(n)
     for i, sc in enumerate(spec["scenes"]):
-        v = decode_mono(sc["_mp3"]); s0 = int((tl["starts"][i] + LEAD) * sr); j = min(n, s0 + len(v)); voice_track[s0:j] += v[: j - s0]
+        v = decode_mono(sc["_mp3"]); s0 = int((tl["starts"][i] + lead) * sr); j = min(n, s0 + len(v)); voice_track[s0:j] += v[: j - s0]
     mix += voice_track
     # (scene cuts are marked by each video's own sound-effects script)
+    def duck_env(m, depth):
+        env = np.abs(voice_track[:m]); k = int(0.06 * sr)
+        env = np.convolve(env, np.ones(k) / k, mode="same"); env = np.clip(env / (np.percentile(env, 95) + 1e-9), 0, 1)
+        env = np.convolve(env, np.ones(int(0.25 * sr)) / int(0.25 * sr), mode="same")
+        return 1.0 - depth * np.clip(env, 0, 1)
+    if music:
+        mwav = work / "music.wav"
+        run([sys.executable, CLAY / "sfx" / music, tl_path, mwav])
+        ms = decode_mono(mwav); mm = min(n, len(ms))
+        mix[:mm] += ms[:mm] * duck_env(mm, 0.55) * VIDEOS[name].get("music_gain", 1.0)   # music sits under the narration
     # optional per-video sound effects (booms, ticks, gate creaks...)
     sfx = VIDEOS[name]["sfx"]
     if sfx:
