@@ -175,8 +175,10 @@ def make_audio(name, spec, tl, tl_path, work):
         j = min(n, i + len(seg)); pad[i:j] += seg[: j - i]
     mix += 0.05 * pad * np.clip(t / 1.5, 0, 1) * np.clip((total - t) / 2, 0, 1)
     # voice
+    voice_track = np.zeros(n)
     for i, sc in enumerate(spec["scenes"]):
-        v = decode_mono(sc["_mp3"]); s0 = int((tl["starts"][i] + LEAD) * sr); j = min(n, s0 + len(v)); mix[s0:j] += v[: j - s0]
+        v = decode_mono(sc["_mp3"]); s0 = int((tl["starts"][i] + LEAD) * sr); j = min(n, s0 + len(v)); voice_track[s0:j] += v[: j - s0]
+    mix += voice_track
     # scene-change pops
     for st in tl["starts"]:
         tt = np.arange(int(0.12 * sr)) / sr; i = int(st * sr); pop = 0.09 * np.sin(2 * np.pi * 700 * tt) * (1 - tt / 0.12)
@@ -186,10 +188,21 @@ def make_audio(name, spec, tl, tl_path, work):
     if sfx:
         wav = work / "sfx.wav"
         run([sys.executable, CLAY / "sfx" / sfx, tl_path, wav])
-        s = decode_mono(wav); m = min(n, len(s)); mix[:m] += s[:m]
+        s = decode_mono(wav); m = min(n, len(s))
+        # duck the effects while the narrator speaks, so they never smear over the words
+        env = np.abs(voice_track[:m]); k = int(0.06 * sr)
+        env = np.convolve(env, np.ones(k) / k, mode="same"); env = np.clip(env / (np.percentile(env, 95) + 1e-9), 0, 1)
+        env = np.convolve(env, np.ones(int(0.15 * sr)) / int(0.15 * sr), mode="same")
+        mix[:m] += s[:m] * (1.0 - 0.75 * np.clip(env, 0, 1))
     pre = work / "mix_raw.wav"; write_wav(pre, np.tanh(mix))
     out = work / "mix.m4a"
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", pre, "-af", f"loudnorm=I=-16:TP=-1.5:LRA=9,atrim=0:{total:.3f},aformat=sample_rates=44100:channel_layouts=mono",
+    # two-pass loudness normalisation (measure, then apply a straight gain: no pumping, no smearing)
+    meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(pre), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                          capture_output=True, text=True).stderr
+    j = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
+    ln = (f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
+          f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", pre, "-af", f"{ln},atrim=0:{total:.3f},aformat=sample_rates=44100:channel_layouts=mono",
          "-c:a", "aac", "-b:a", "192k", out])
     return out
 
@@ -238,7 +251,7 @@ def build(a):
     print("audio ready:", mix)
     if a.prep_only:
         return
-    seq = render_frames(name, tl, work, a.frames, a.concurrency)
+    seq = work / "seq" if a.skip_render else render_frames(name, tl, work, a.frames, a.concurrency)
     if a.frames:
         print("Partial render written to", seq); return
     final = final_mux(name, tl, work, seq, mix)
@@ -251,7 +264,7 @@ def main():
     sub.add_parser("bootstrap").set_defaults(fn=bootstrap)
     sub.add_parser("list").set_defaults(fn=lambda a: print("\n".join(VIDEOS)))
     b = sub.add_parser("build"); b.add_argument("name"); b.add_argument("--prep-only", action="store_true")
-    b.add_argument("--frames", help="e.g. 0-30"); b.add_argument("--concurrency", type=int); b.set_defaults(fn=build)
+    b.add_argument("--frames", help="e.g. 0-30"); b.add_argument("--skip-render", action="store_true", help="reuse frames already in work/<name>/seq"); b.add_argument("--concurrency", type=int); b.set_defaults(fn=build)
     a = ap.parse_args(); a.fn(a)
 
 
