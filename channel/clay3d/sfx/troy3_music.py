@@ -38,11 +38,18 @@ amp=env_between(0,ST[7],0.10,0.16)
 amp=np.where(t>=ST[7],env_between(ST[7],ST[9],0.16,0.30),amp); amp=np.where(t>=ST[10],env_between(ST[10],ST[11],0.30,0.42),amp)
 amp=np.where(t>=ST[11]+3.5,env_between(ST[11]+3.5,TOT,0.42,0.12),amp)
 out+=drone*amp*np.clip(t/1.2,0,1)
+# --- warm string-like pad in the mid register (audible on phone speakers): D minor, fades in slowly over the opening
+def padtone(f,d,atk=1.6,rel=1.4):
+    tt=np.arange(int(d*SR))/SR
+    x=sum((1/k)*np.sin(2*np.pi*f*k*tt+0.4*np.sin(2*np.pi*(0.18+0.02*k)*tt)) for k in range(1,7))
+    return x*np.clip(tt/atk,0,1)**2*np.clip((d-tt)/rel,0,1)
+for f in (D3,A3,D4,F4): add(0.0,padtone(f,ST[1]+1.5,atk=2.2),0.045)
+for f in (D3,A3,D4): add(ST[1],padtone(f,ST[3]-ST[1],atk=1.0),0.025)
 # --- wooden flute phrases (mystery): hook and acts 1-3, returns at the finale
-def phrase(t0,notes):
+def phrase(t0,notes,g=0.11):
     x=t0
-    for f,d in notes: add(x,flute(f,d),0.16); x+=d*0.92
-phrase(0.4,[(D4,1.3),(Eb4,0.9),(F4,0.8),(Eb4,0.7),(D4,1.2)])
+    for f,d in notes: add(x,flute(f,d),g); x+=d*0.92
+phrase(1.0,[(D4,1.3),(Eb4,0.9),(F4,0.9),(Eb4,0.7),(D4,1.2)],0.09)
 phrase(ST[2]+0.2,[(A3,0.8),(Bb3,0.6),(A3,0.6),(G3,0.7),(A3,1.2)])
 phrase(ST[4]+0.1,[(D4,0.7),(F4,0.7),(Eb4,0.7),(D4,1.0)])
 phrase(ST[11]+3.6,[(A4,1.0),(G4,0.8),(F4,0.8),(Eb4,0.9),(D4,2.0)])
@@ -59,8 +66,14 @@ pulse(ST[7],ST[9],54,78,0.38,(1,0.7)); pulse(ST[9],ST[10],82,110,0.5,(1,0.8)); p
 a,b=ST[8],ST[10]
 cl=sum(np.sin(2*np.pi*(f*(1+0.06*np.clip((t-a)/(b-a),0,1)))*t+0.8*np.sin(2*np.pi*5*t)) for f in (D3*2,Eb3*2,Bb3*2,G3*2*1.0594))
 out+=cl*np.where((t>=a)&(t<b),env_between(a,b,0.0,0.07,1.6),0)
+# --- opening: one soft, round drum hit (not sub-bass only), well after the fade-in has started
+def softdrum(d=1.1):
+    tt=np.arange(int(d*SR))/SR
+    body=np.sin(2*np.pi*(95*(1+0.5*np.exp(-tt*18)))*tt)*np.exp(-tt*5.5)
+    skin=np.sin(2*np.pi*190*tt)*np.exp(-tt*9)*0.45+0.18*lp(rng.standard_normal(len(tt)),8)*np.exp(-tt*28)*3
+    return (body+skin)*np.clip(tt/0.012,0,1)
+add(0.45,softdrum(),0.42)
 # --- stings on key words
-add(0.0,drum(52,1.2,1.0),0.7)
 for w_,i,g in (("hollow",8,0.6),("hatch",9,0.7)):
     c=cue(i,w_)
     if c: add(c-0.1,drum(48,1.0,1.0),g)
@@ -75,5 +88,6 @@ for f in (D3,F3,A3,D4):
     d=TOT-c+0.5; add(c+0.2,tone(f,d,(1,0.35,0.15),vib=1.0,vf=4.6,atk=1.2,rel=1.6),0.07)
 w_=cue(11,"wrong")
 if w_: add(w_-0.05,drum(50,1.2,1.0),0.9)
+out*=np.clip(t/0.5,0,1)**1.5
 out=np.tanh(out*1.0)*0.9
 w=wave.open(sys.argv[2],"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes()); w.close(); print("music ok")

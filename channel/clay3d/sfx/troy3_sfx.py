@@ -68,9 +68,16 @@ def steps(t0,t1,omega,offs,g=0.5,jingle=False):
             m+=1
 for i in range(1,len(ST)-1): add(ST[i]-0.1,whoosh(0.28),0.12)
 # 0 hook: torches and wind, push-in swell, hit on "destruction"
-bed(0,ST[1],"wind",0.05); crackles(0.3,ST[1],14,0.1)
-add(0.0,swell(2.2,200,3500,0.5),0.35)
-c=cw(0,"destruction"); add(c-0.05,drum(52,1.0),0.7); add(c,swell(0.9,150,2500,0.5),0.3)
+bed(0,ST[1],"wind",0.028)
+def rise(d,f0,f1,g):                                    # soft pitched rise (no noise hiss) leading into the hit
+    n=int(d*SR); t=np.arange(n)/SR; f=f0+(f1-f0)*(t/d)**2
+    x=(np.sin(2*np.pi*np.cumsum(f)/SR)+0.4*np.sin(4*np.pi*np.cumsum(f)/SR))*np.hanning(n)**2
+    return g*x
+def impact(g=1.0):                                      # round cinematic hit: low body + warm mid thump, short dark tail
+    t=tt(1.4); body=np.sin(2*np.pi*(78*(1+0.6*np.exp(-t*14)))*t)*np.exp(-t*4.2)
+    thump=bp(noise(len(t)),90,700)*np.exp(-t*16)*3.0
+    return fade(g*(body+0.5*thump),0.008,0.15)
+c=cw(0,"destruction"); add(c-0.7,rise(0.7,180,420,1.0),0.12); add(c-0.04,impact(),0.46)
 # 1 siege: marching, rocks on shields
 bed(ST[1],ST[2],"wind",0.04)
 b=cw(1,"break") or ST[1]+3; steps(ST[1]+0.1,b-0.1,7.0,[0,1,2],0.5,True)
@@ -133,5 +140,6 @@ bed(ST[11],TOT,"fire",0.14); crackles(ST[11],TOT,40,0.14)
 c=cw(11,"burned"); add(c-0.1,drum(50,1.2),0.8); add(c,swell(1.2,60,800,0.6),0.3)
 for k in (0.6,1.7,2.8): add(ST[11]+k,thud(1.6),0.22)
 c=cw(11,"wrong"); add(c-0.05,drum(46,1.4),0.9); add(c,crack(1.0),0.25)
+out*=np.clip(np.arange(N)/SR/0.4,0,1)**1.5
 out=np.tanh(out*1.1)*0.85
 w=wave.open(sys.argv[2],"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes()); w.close(); print("sfx ok")
