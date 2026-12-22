@@ -32,7 +32,7 @@ const mix=(a,b,k)=>a+(b-a)*k;
 const FLOORY=1290;
 const PHONE={x:430,y:1170};                   // phone in the hand
 const ROUTER={x:790,y:1160};                  // router centre
-const GLOBE={x:800,y:520,r:125};
+const GLOBE={x:800,y:590,r:115};
 const CABLE=[[885,1196],[985,1196],[985,GLOBE.y],[GLOBE.x+GLOBE.r,GLOBE.y]];
 
 function line(pts,w=9,col=INK,cap="round"){ c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]);
@@ -51,9 +51,9 @@ function room(){
   c.fillStyle=FLOOR; c.fillRect(0,FLOORY,stage.W,stage.H-FLOORY);
   line([[0,FLOORY],[stage.W,FLOORY]],8);
   // window
-  rrect(90,330,230,300,10,"#CFE8F7",INK,8); line([[205,330],[205,630]],6); line([[90,480],[320,480]],6);
+  rrect(90,470,230,280,10,"#CFE8F7",INK,8); line([[205,470],[205,750]],6); line([[90,610],[320,610]],6);
   // frame on wall
-  rrect(430,360,130,170,8,"#fff",INK,7); line([[455,500],[490,440],[515,480],[535,455]],6,GREEN);
+  rrect(430,500,130,170,8,"#fff",INK,7); line([[455,640],[490,580],[515,620],[535,595]],6,GREEN);
   // rug + sofa hint
   c.fillStyle="#E6B8A2"; c.beginPath(); c.ellipse(300,1390,260,48,0,0,TAU); c.fill();
   // table for router
@@ -128,10 +128,11 @@ function captions(t){
   const meas=txt.map(s=>c.measureText(s+" ").width+14); const total=meas.reduce((a,b)=>a+b,0)-c.measureText(" ").width;
   // wrap into two balanced lines when too wide
   let lines=[[0,txt.length]]; const maxW=stage.W-120; if(total>maxW){ let half=Math.ceil(txt.length/2), best=half; lines=[[0,best],[best,txt.length]]; }
-  const y0=1470+(lines.length===1?40:0);
-  lines.forEach((ln,li)=>{ const seg=txt.slice(ln[0],ln[1]); const wsum=seg.reduce((a,s,j)=>a+meas[ln[0]+j],0)-c.measureText(" ").width; let x=stage.W/2-wsum/2; const y=y0+li*92+lift(k);
+  const y0=1500; const rowH=96, nL=lines.length;
+  c.globalAlpha=k*0.92; rrect(44,y0-rowH*0.62+lift(k),stage.W-88,rowH*nL+14,30,"rgba(21,23,28,0.9)",null); c.globalAlpha=k;
+  lines.forEach((ln,li)=>{ const seg=txt.slice(ln[0],ln[1]); const wsum=seg.reduce((a,s,j)=>a+meas[ln[0]+j],0)-14; let x=stage.W/2-wsum/2; const y=y0+li*rowH+lift(k)+rowH*0.1;
     seg.forEach((s,j)=>{ const gi=ln[0]+j, spoken=t>=words[gi].s-0.02, hi=HI.has(s.toLowerCase());
-      stage.drawText(s,x,y,{size:76,weight:900,align:"left",baseline:"middle",color:hi?GOLD:"#FFFFFF",strokeColor:INK,strokeWidth:12,alpha:spoken?1:0.55,role:"caption"});
+      stage.drawText(s,x,y,{size:76,weight:900,align:"left",baseline:"middle",color:hi?GOLD:"#FFFFFF",alpha:spoken?1:0.5,role:"caption"});
       x+=meas[gi]; }); });
   c.restore();
 }
@@ -188,8 +189,10 @@ function draw(t,st){
   // ---- UI layer (not affected by camera): headline + step badge + captions
   const head = t<5.27?"HOW DOES WIFI WORK\nWITHOUT WIRES?": t<11.28?"1 · DATA → RADIO WAVES": t<15.57?"2 · WAVES → DATA": t<19.26?"3 · ROUTER → INTERNET": t<23.49?"4 · THE ANSWER COMES BACK": t<28.96?"WALLS + DISTANCE = SLOW WIFI":"WIFI = INVISIBLE RADIO";
   const hs=head.split("\n"); const hk=ease(clamp((t-[0,5.27,11.28,15.57,19.26,23.49,28.96][[0,5.27,11.28,15.57,19.26,23.49,28.96].filter(x=>t>=x).length-1])/0.25,0,1));
-  hs.forEach((h,i)=>stage.drawText(h,st.W/2,230+i*104,{size:t<5.27?94:76,weight:900,align:"center",baseline:"middle",color:t<5.27?INK:"#FFFFFF",strokeColor:t<5.27?"rgba(0,0,0,0)":INK,strokeWidth:t<5.27?0:16,alpha:t<0.05?1:hk,maxWidth:st.W-110,role:"headline"}));
-  stage.drawChip("TECHSTICK",st.W/2,96,{size:34,weight:900,align:"center",bg:INK,border:null,color:"#fff",role:"brand"});
+  { const fs=hs.length>1?78:70, lh=fs*1.18, ph=hs.length*lh+44, py=160;
+    c.save(); c.globalAlpha=Math.min(1,t<0.05?1:hk); rrect(48,py,st.W-96,ph,34,"rgba(21,23,28,0.94)",null); c.restore();
+    hs.forEach((h,i)=>stage.drawText(h,st.W/2,py+22+lh*(i+0.5),{size:fs,weight:900,align:"center",baseline:"middle",color:i===hs.length-1&&hs.length>1?GOLD:"#FFFFFF",alpha:t<0.05?1:hk,maxWidth:st.W-170,role:"headline"})); }
+  stage.drawChip("TECHSTICK",st.W/2,84,{size:34,weight:900,align:"center",bg:INK,border:null,color:"#fff",role:"brand"});
   captions(t);
 }
 window.__drawFrame = draw;
