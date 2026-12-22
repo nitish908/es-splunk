@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Does WiFi Actually Work? · TechStick (3D)</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, smoothstep, Easing, TAU, createRng } from "/core/runtime/motion.js";
+
+const POSES={}; await Promise.all(["think","point","shrug","cheer","thumb"].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{POSES[n]=i;r();};i.src=`assets/${n}.png`;})));
+const T = __TIMING__;
+const DURATION = T.total - 0.35 + 0.4;
+const OLDT=[0,5.27,11.28,15.57,19.26,23.49,28.96,33.6], NEWT=[...T.lines.map(l=>l.start),DURATION];
+function warp(rt){ let i=0; while(i<NEWT.length-2&&rt>=NEWT[i+1]) i++; const k=clamp((rt-NEWT[i])/(NEWT[i+1]-NEWT[i]),0,1.5); return OLDT[i]+k*(OLDT[i+1]-OLDT[i]); }
+function unwarp(ot){ let i=0; while(i<OLDT.length-2&&ot>=OLDT[i+1]) i++; const k=(ot-OLDT[i])/(OLDT[i+1]-OLDT[i]); return NEWT[i]+k*(NEWT[i+1]-NEWT[i]); }
+const events = [
+  [0.35,"pop",.5],[2.8,"click",.6],[3.85,"chime",.5],
+  [5.3,"whoosh",.5],[7.1,"data_tick",.5],[7.3,"data_tick",.5],[7.5,"data_tick",.5],[9.1,"radar_ping",.5],
+  [12.9,"pop",.6],[13.5,"data_tick",.5],[13.7,"data_tick",.5],[13.9,"data_tick",.5],
+  [15.7,"whoosh",.5],[16.5,"data_tick",.5],[17.4,"data_tick",.5],[18.1,"chime",.6],
+  [19.4,"whoosh",.5],[20.6,"data_tick",.5],[21.4,"radar_ping",.5],[22.4,"chime",.7],
+  [23.7,"stamp",.6],[25.3,"glitch",.5],[27.2,"glitch",.5],
+  [29.1,"pop",.6],[30.3,"chime",.6],[32.0,"chime",.7]
+].map(([t,sfx,gain])=>({t:unwarp(t),sfx,gain}));
+const stage = new ExplainerStage({ id:"techstick-wifi-3d", title:"How Does WiFi Actually Work?", duration:DURATION, fps:30, chapters:[], events, bg:"#142235" });
+const c = stage.ctx;
+const INK="#15171c", GOLD="#FFC24B", RED="#E5483B", GREEN="#43D18A", BLUEHEX=0x1761ab;
+const ease = Easing.easeOutCubic, easeIO = Easing.easeInOutCubic;
+const ramp=(t,a,l)=>smoothstep(a,a+l,t);
+const mix=(a,b,k)=>a+(b-a)*k;
+function rrect(x,y,w,h,r,fill,stroke,lw=7){ c.beginPath(); c.roundRect(x,y,w,h,r); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+function circle(x,y,r,fill,stroke,lw=7){ c.beginPath(); c.arc(x,y,r,0,TAU); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+
+// ================= three.js scene =================
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const resize=(w,h)=>renderer.setSize(w,h,false); resize(stage.W,stage.H); stage.onResize(resize);
+const scene=new THREE.Scene(); const camera=new THREE.PerspectiveCamera(44,stage.W/stage.H,0.1,100);
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const ivory=0xeff3f7;
+const std=(color,o={})=>new THREE.MeshStandardMaterial({color,metalness:0.1,roughness:0.35,...o});
+const glow=(color,o={})=>new THREE.MeshBasicMaterial({color,toneMapped:false,...o});
+function canvasTex(w,h,fn){ const cv=document.createElement("canvas"); cv.width=w; cv.height=h; fn(cv.getContext("2d"),w,h); const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; return tx; }
+const rng=createRng(77);
+// lights
+scene.add(new THREE.HemisphereLight(0xdfeeff,0x3b4f66,0.9));
+const key=new THREE.DirectionalLight(0xfff3e0,2.8); key.position.set(-3,7,5); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:0.5,far:25}); scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fd2ff,3.2); rim.position.set(4,3,-6); scene.add(rim);
+// studio floor
+const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),std(0x24384f,{roughness:0.85,metalness:0})); floor.rotation.x=-Math.PI/2; floor.position.y=-0.02; floor.receiveShadow=true; scene.add(floor);
+const ring2=new THREE.Mesh(new THREE.RingGeometry(8.6,9,64),glow(0x3a587a)); ring2.rotation.x=-Math.PI/2; ring2.position.y=-0.01; scene.add(ring2);
+// positions
+const PH=V(-0.25,0,1.0), RT=V(1.25,0,-0.6), EA=V(1.6,4.6,-3.4);
+// phone
+const phone=new THREE.Group(); phone.position.copy(PH); scene.add(phone);
+const ped1=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.28,0.7),std(0xe9eef4)); ped1.position.y=0.14; ped1.castShadow=ped1.receiveShadow=true; phone.add(ped1);
+const phoneBody=new THREE.Mesh(new THREE.BoxGeometry(0.56,1.0,0.07),std(0xf4f7fa,{roughness:0.25})); phoneBody.position.set(0,0.82,0); phoneBody.rotation.x=-0.12; phoneBody.castShadow=true; phone.add(phoneBody);
+let screenCtx; const screenTex=canvasTex(256,456,(g)=>{screenCtx=g;});
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.92),new THREE.MeshBasicMaterial({map:screenTex,toneMapped:false})); screen.position.z=0.037; phoneBody.add(screen);
+function drawScreen(bars,mode,t){ const g=screenCtx; g.fillStyle=mode==="ok"?"#0f4a35":"#0e2a48"; g.fillRect(0,0,256,456);
+  for(let i=0;i<4;i++){ const h=30+i*28; g.fillStyle=i<Math.round(bars)?(Math.round(bars)<=1?"#ff5a4d":"#65cedd"):"#27405c"; g.fillRect(52+i*38,330-h,26,h); }
+  g.strokeStyle="#fff"; g.lineWidth=14; g.lineCap="round";
+  if(mode==="ok"){ g.strokeStyle="#43d18a"; g.beginPath(); g.moveTo(80,150); g.lineTo(115,185); g.lineTo(180,110); g.stroke(); }
+  if(mode==="load"){ g.beginPath(); g.arc(128,150,40,t*6,t*6+4.4); g.stroke(); }
+  screenTex.needsUpdate=true; }
+// router
+const router=new THREE.Group(); router.position.copy(RT); scene.add(router);
+const ped2=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.28,1.2),std(0xe9eef4)); ped2.position.y=0.14; ped2.castShadow=ped2.receiveShadow=true; router.add(ped2);
+const rbody=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.34,0.9),std(0xf4f7fa,{roughness:0.25})); rbody.position.y=0.45; rbody.castShadow=true; router.add(rbody);
+const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.62,0.07,0.92),std(BLUEHEX)); stripe.position.y=0.45; router.add(stripe);
+[-0.6,0.6].forEach(x=>{ const a=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.055,0.9,12),std(0xf4f7fa)); a.position.set(x,1.05,-0.2); a.rotation.z=x*-0.18; a.castShadow=true; router.add(a); });
+const leds=[0,1,2].map(i=>{ const l=new THREE.Mesh(new THREE.SphereGeometry(0.05,12,8),glow(0xffac48)); l.position.set(-0.35+i*0.25,0.5,0.46); router.add(l); return l; });
+const routerGlow=new THREE.Mesh(new THREE.SphereGeometry(1.3,24,16),new THREE.MeshBasicMaterial({color:0x65cedd,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false})); routerGlow.position.y=0.5; router.add(routerGlow);
+// earth
+const earthTex=canvasTex(1024,512,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#1f6fbf"); gr.addColorStop(1,"#0f3f7c"); g.fillStyle=gr; g.fillRect(0,0,w,h);
+  for(let i=0;i<46;i++){ const x=rng()*w,y=h*0.15+rng()*h*0.7,r=14+rng()*46; g.fillStyle=i%3?"#3f9a6a":"#c9b57a"; g.globalAlpha=0.9; for(let k=0;k<5;k++){ g.beginPath(); g.ellipse(x+rng()*r*1.6-r*0.8,y+rng()*r-r/2,r*(0.5+rng()*0.7),r*(0.35+rng()*0.5),rng()*3,0,TAU); g.fill(); } }
+  g.globalAlpha=0.18; g.fillStyle="#fff"; for(let i=0;i<40;i++){ g.beginPath(); g.ellipse(rng()*w,rng()*h,30+rng()*80,6+rng()*10,0,0,TAU); g.fill(); } g.globalAlpha=1; });
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1.35,64,48),new THREE.MeshStandardMaterial({map:earthTex,roughness:0.7,metalness:0})); earth.position.copy(EA); earth.castShadow=true; scene.add(earth);
+const atmo=new THREE.Mesh(new THREE.SphereGeometry(1.5,48,32),new THREE.MeshBasicMaterial({color:0x65cedd,transparent:true,opacity:0.16,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false})); atmo.position.copy(EA); scene.add(atmo);
+const earthGlow=new THREE.Mesh(new THREE.SphereGeometry(1.7,32,24),new THREE.MeshBasicMaterial({color:0xffac48,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false})); earthGlow.position.copy(EA); scene.add(earthGlow);
+// cable (router -> earth)
+const cablePts=[V(1.25,0.45,-1.0),V(2.2,0.35,-1.6),V(2.9,1.4,-2.3),V(2.5,2.8,-3.0),V(1.9,3.7,-3.3),V(1.6,4.0,-3.4)].map((p,i,a)=>p);
+const cablePath=new THREE.CatmullRomCurve3(cablePts);
+const cableMesh=new THREE.Mesh(new THREE.TubeGeometry(cablePath,64,0.075,10,false),std(BLUEHEX,{roughness:0.4})); cableMesh.castShadow=true; scene.add(cableMesh);
+const cableCore=new THREE.Mesh(new THREE.TubeGeometry(cablePath,64,0.03,8,false),glow(0xffac48,{transparent:true,opacity:0.0})); scene.add(cableCore);
+// packets (glowing cubes)
+const packets=Array.from({length:8},()=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.2),glow(0xffac48)); m.visible=false; scene.add(m); return m; });
+function placePacket(i,p,col,s=1){ const m=packets[i]; m.visible=true; m.position.copy(p); m.scale.setScalar(s); m.material.color.setHex(col); m.rotation.set(p.x*3,p.y*3,0); }
+// radio rings
+const rings=Array.from({length:14},()=>{ const m=new THREE.Mesh(new THREE.TorusGeometry(1,0.022,8,72),new THREE.MeshBasicMaterial({color:0x65cedd,transparent:true,opacity:0,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})); m.visible=false; scene.add(m); return m; });
+function emit(slot,from,to,t,t0,alpha,maxR,color){ for(let i=0;i<6;i++){ const m=rings[slot*7+i]; const u=((t-t0)*0.65+i/6)%1; const r=u*maxR; const a=alpha*(1-u)*(r<0.3?r/0.3:1); if(a<=0.01){ m.visible=false; continue; } m.visible=true; m.position.copy(from); m.lookAt(to); m.scale.setScalar(Math.max(0.05,r)); m.material.opacity=a; m.material.color.setHex(color); } }
+function hideRings(slot){ for(let i=0;i<7;i++) rings[slot*7+i].visible=false; }
+// wall
+const brickTex=canvasTex(256,512,(g,w,h)=>{ g.fillStyle="#b3603d"; g.fillRect(0,0,w,h); g.strokeStyle="#7a3b22"; g.lineWidth=6; for(let y=0;y<h;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); for(let x=(y/64)%2?0:64;x<w;x+=128){ g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+64); g.stroke(); } } });
+const wallM=new THREE.Mesh(new THREE.BoxGeometry(0.32,2.0,1.6),new THREE.MeshStandardMaterial({map:brickTex,roughness:0.8})); wallM.position.set(0.5,1.0,0.25); wallM.rotation.y=0.35; wallM.castShadow=true; wallM.visible=false; scene.add(wallM);
+// stick character (billboard)
+const spriteMat=new THREE.SpriteMaterial({map:null,transparent:true,toneMapped:false,depthWrite:false}); const sprite=new THREE.Sprite(spriteMat); scene.add(sprite);
+const spriteTex={}; for(const k in POSES){ const tx=new THREE.Texture(POSES[k]); tx.colorSpace=THREE.SRGBColorSpace; tx.needsUpdate=true; spriteTex[k]=tx; }
+const SPR_X=-1.55;
+function setPose(name){ const im=POSES[name]; spriteMat.map=spriteTex[name]; spriteMat.needsUpdate=true; const h=0.0069*im.height, w=0.0069*im.width; sprite.scale.set(w,h,1); sprite.position.set(SPR_X,h/2+0.02,PH.z+0.3); }
+const spriteShadow=new THREE.Mesh(new THREE.CircleGeometry(0.55,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.3,depthWrite:false})); spriteShadow.rotation.x=-Math.PI/2; spriteShadow.position.set(SPR_X+0.1,0.01,PH.z+0.3); spriteShadow.scale.set(1,0.55,1); scene.add(spriteShadow);
+
+// ---------- captions (phrase mode, word-synced highlights) ----------
+const HI=new Set(["wifi","radio","waves","router","cable","internet","data","slow","wires","invisible","wire"]);
+function chunksFrom(line){
+  const out=[]; let cur=[]; const ws=line.words;
+  ws.forEach((w,i)=>{ cur.push(w); const end=/[.?!]$/.test(line.text.split(/\s+/)[i]||"")||cur.length>=5; const nextStop=ws[i+1]&&["the","a","to","and","of","in","your","its"].includes(ws[i+1].w.toLowerCase())&&cur.length>=3;
+    if(end||nextStop||i===ws.length-1){ out.push({words:cur,start:cur[0].s-0.02,end:null}); cur=[]; } });
+  for(let i=0;i<out.length;i++){ out[i].end=(out[i+1]?out[i+1].start:T.lines.find(l=>l.words===line.words).start+line.dur+0.25); }
+  return out;
+}
+const CAPS=T.lines.flatMap(chunksFrom);
+function captions(t){
+  const cap=CAPS.find(k=>t>=k.start&&t<k.end); if(!cap) return;
+  const k=ease(clamp((t-cap.start)/0.12,0,1)), words=cap.words;
+  c.save(); c.globalAlpha=k; c.font="900 76px Inter,Arial,sans-serif";
+  const txt=words.map(w=>w.w.toUpperCase().replace(/[^A-Z0-9']/g,""));
+  const meas=txt.map(s=>c.measureText(s+" ").width+14); const total=meas.reduce((a,b)=>a+b,0)-c.measureText(" ").width;
+  // wrap into two balanced lines when too wide
+  let lines=[[0,txt.length]]; const maxW=stage.W-120; if(total>maxW){ let half=Math.ceil(txt.length/2), best=half; lines=[[0,best],[best,txt.length]]; }
+  const y0=1500; const rowH=96, nL=lines.length;
+  c.globalAlpha=k*0.92; rrect(44,y0-rowH*0.62+lift(k),stage.W-88,rowH*nL+14,30,"rgba(8,16,30,0.86)",null); c.globalAlpha=k;
+  lines.forEach((ln,li)=>{ const seg=txt.slice(ln[0],ln[1]); const wsum=seg.reduce((a,s,j)=>a+meas[ln[0]+j],0)-14; let x=stage.W/2-wsum/2; const y=y0+li*rowH+lift(k)+rowH*0.1;
+    seg.forEach((s,j)=>{ const gi=ln[0]+j, spoken=t>=words[gi].s-0.02, hi=HI.has(s.toLowerCase());
+      stage.drawText(s,x,y,{size:76,weight:900,align:"left",baseline:"middle",color:hi?GOLD:"#FFFFFF",alpha:spoken?1:0.5,role:"caption"});
+      x+=meas[gi]; }); });
+  c.restore();
+}
+function lift(k){ return (1-k)*14; }
+
+
+// ---------- camera keyframes: [time, camPos, lookAt] ----------
+const CAM=[
+ [0,   [0.0,2.9,12.6],[-0.1,2.3,-0.4]],
+ [4.6, [0.1,2.9,12.2],[-0.1,2.3,-0.4]],
+ [5.6, [-1.0,2.0,8.6],[-1.0,1.3,1.0]],
+ [10.9,[-0.9,2.0,8.4],[-0.9,1.3,1.0]],
+ [11.6,[1.0,2.0,7.6],[0.9,1.0,-0.6]],
+ [15.2,[1.0,2.1,7.4],[0.9,1.1,-0.7]],
+ [16.0,[2.6,3.2,8.4],[1.9,2.5,-2.4]],
+ [18.9,[2.4,3.8,8.6],[1.8,3.3,-3.0]],
+ [19.7,[0.3,2.9,12.4],[0.0,2.2,-0.5]],
+ [23.2,[0.2,2.8,12.2],[0.0,2.1,-0.4]],
+ [23.9,[0.0,2.6,11.2],[-0.1,1.6,0.1]],
+ [28.7,[0.0,2.6,11.2],[-0.1,1.6,0.1]],
+ [29.4,[0.1,2.9,12.6],[-0.1,2.3,-0.4]],
+ [40,  [0.1,2.9,12.6],[-0.1,2.3,-0.4]]];
+function camAt(t){ let i=0; while(i<CAM.length-2&&t>CAM[i+1][0]) i++; const a=CAM[i],b=CAM[i+1]; const k=easeIO(clamp((t-a[0])/(b[0]-a[0]),0,1)); const m=(p,q)=>p.map((v,j)=>mix(v,q[j],k)); return {p:m(a[1],b[1]),l:m(a[2],b[2])}; }
+const proj=(v)=>{ const p=v.clone().project(camera); return [(p.x*0.5+0.5)*stage.W,(1-(p.y*0.5+0.5))*stage.H]; };
+
+function label(text,world,off,alpha){ if(alpha<=0.01) return; const [x,y]=proj(world); const lx=x+off[0], ly=y+off[1]; c.save(); c.globalAlpha=alpha; c.strokeStyle="#ffffff"; c.lineWidth=3; c.beginPath(); c.moveTo(x,y); c.lineTo(lx,ly); c.stroke(); circle(x,y,7,"#fff",null);
+  stage.drawText(text,lx,ly+(off[1]<0?-26:26),{size:40,weight:800,align:"center",baseline:"middle",color:"#fff",letterSpacing:3,role:"label"}); c.restore(); }
+
+function draw(rt,st){
+  const t=warp(rt);
+  // --- animate scene
+  const cm=camAt(t); camera.position.set(...cm.p); camera.lookAt(...cm.l);
+  const pose = t<5.27?"think": t<15.57?"point": t<23.49?"thumb": t<28.96?"shrug":"cheer"; setPose(pose);
+  const wallK=ramp(t,23.55,0.4)*(1-ramp(t,28.9,0.35)); wallM.visible=wallK>0.02; wallM.scale.set(1,wallK,1); wallM.position.y=wallK*1.0;
+  const sig = t<23.5?4 : t<28.9? mix(4,1,ramp(t,24.4,3.2)) : mix(1,4,ramp(t,29.0,0.6));
+  drawScreen(sig, t>=21.9&&t<23.5?"ok": t>=26.5&&t<28.9?"load":"idle", t);
+  const pulse=0.5+0.5*Math.sin(t*9); leds.forEach((l,i)=>{ const on=((Math.floor(t*((t>=12.8&&t<15.5||t>=20.5&&t<22.5||t>=29)?8:1.4)+i)%3)===0); l.material.color.setHex(on?0xffd27a:0x7a5a2a); });
+  routerGlow.material.opacity = t>=12.9&&t<14.6? ramp(t,12.9,.3)*(1-ramp(t,13.9,.7))*0.18 : 0;
+  earthGlow.material.opacity = t>=17.9&&t<21.2? ramp(t,17.9,.3)*0.28 : 0; earth.rotation.y=t*0.12;
+  cableCore.material.opacity = (t>=15.6&&t<21.3)?0.95:0.0;
+  // rings
+  const phTop=PH.clone().add(V(0.1,0.9,0.1)), rtTop=RT.clone().add(V(0,0.55,0.35)), rtOut=RT.clone().add(V(-0.7,0.6,0.3));
+  hideRings(0); hideRings(1);
+  if(t>=9.05&&t<12.9) emit(0,phTop,rtTop,t,9.05,ramp(t,9.05,.3)*0.9,4.2,0x65cedd);
+  if(t>=12.9&&t<13.4) emit(0,phTop,rtTop,t,9.05,(1-ramp(t,12.9,.5))*0.9,4.2,0x65cedd);
+  if(t>=21.0&&t<23.2) emit(1,rtOut,phTop,t,21.0,ramp(t,21.0,.3)*(1-ramp(t,22.8,.4))*0.9,4.2,0x65cedd);
+  if(t>=23.9&&t<28.9) emit(1,rtOut,phTop,t,23.9,0.55*(1-ramp(t,26,2.5)*0.7),2.0,0xff8a5b);
+  if(t>=29.0) { emit(0,phTop,rtTop,t,29.0,ramp(t,29,.4)*0.8,4.0,0x65cedd); emit(1,rtOut,phTop,t+0.5,29.0,ramp(t,29,.4)*0.6,4.0,0x65cedd); }
+  // packets
+  packets.forEach(p=>p.visible=false);
+  if(t>=6.9&&t<9.2){ for(let i=0;i<3;i++){ const u=ramp(t,6.9+i*0.25,1.0); if(u>0&&u<1){ const s=phTop.clone().add(V(0.9,0.7+i*0.12,0.2)); placePacket(i,s.lerp(phTop,ease(u)),0xffac48,mix(1,0.4,u)); } } }
+  if(t>=13.3&&t<15.5){ for(let i=0;i<3;i++){ const u=ramp(t,13.3+i*0.25,0.9); if(u>0&&u<1) placePacket(i,rtTop.clone().add(V(0.2*i,0.2+u*1.2,-0.2)),0xffac48,mix(0.4,1,u)); } }
+  if(t>=15.7&&t<18.3){ for(let i=0;i<2;i++){ const u=(t-15.9-i*0.55)/1.6; if(u>0&&u<1) placePacket(i,cablePath.getPointAt(u),0xffac48,1.1); } }
+  if(t>=19.4&&t<21.2){ for(let i=0;i<2;i++){ const u=(t-19.5-i*0.5)/1.4; if(u>0&&u<1) placePacket(i,cablePath.getPointAt(1-u),0x43d18a,1.1); } }
+  camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+  { const sp=sprite.position, hw=sprite.scale.x/2, hh=sprite.scale.y; let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+    [[-hw,0],[hw,0],[-hw,hh],[hw,hh]].forEach(([dx,dy])=>{ const p=V(sp.x+dx,sp.y-hh/2+dy,sp.z).project(camera); const X=(p.x*0.5+0.5)*stage.W, Y=(1-(p.y*0.5+0.5))*stage.H; mnx=Math.min(mnx,X); mxx=Math.max(mxx,X); mny=Math.min(mny,Y); mxy=Math.max(mxy,Y); });
+    const m=Math.min(mnx-30,stage.W-30-mxx,mny-30,stage.H-30-mxy); const a=clamp(m/50,0,1); spriteMat.opacity=a; sprite.visible=a>0.01; spriteShadow.visible=sprite.visible; }
+  renderer.render(scene,camera);
+  // --- 2D compositing: backdrop, 3D layer, overlays
+  const g=c.createLinearGradient(0,0,0,st.H); g.addColorStop(0,"#0c1626"); g.addColorStop(0.55,"#1d3149"); g.addColorStop(1,"#344a61"); c.fillStyle=g; c.fillRect(0,0,st.W,st.H);
+  c.drawImage(renderer.domElement,0,0,st.W,st.H);
+  // labels with hairlines
+  label("PHONE",PH.clone().add(V(0.3,1.3,0)),[-40,-190],ramp(t,5.6,0.4)*(1-ramp(t,11.2,0.3)));
+  label("ROUTER",RT.clone().add(V(0.4,0.9,0)),[-150,-130],ramp(t,11.7,0.4)*(1-ramp(t,15.5,0.3)));
+  label("INTERNET",EA.clone().add(V(0.9,0.6,0)),[-120,-110],ramp(t,16.1,0.4)*(1-ramp(t,19.3,0.3)));
+  label("WALL",wallM.position.clone().add(V(0,1.1,0)),[0,-110],wallK>0.9?ramp(t,24.2,0.3)*(1-ramp(t,28.8,0.2)):0);
+  if(t<5.27){ const k=ramp(t,2.45,0.45); if(k>0){ const a=proj(phTop), b=proj(rtTop); c.save(); c.globalAlpha=k; c.setLineDash([16,14]); c.strokeStyle="#9fb4cc"; c.lineWidth=6; c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); c.setLineDash([]); const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2; c.strokeStyle=RED; c.lineWidth=14; c.lineCap="round"; c.beginPath(); c.moveTo(mx-40,my-40); c.lineTo(mx+40,my+40); c.moveTo(mx+40,my-40); c.lineTo(mx-40,my+40); c.stroke(); c.restore(); } }
+  if(t>=22.0&&t<23.7){ const k=ease(ramp(t,22.0,.25)); const [x,y]=proj(phTop.clone().add(V(0,1.4,0))); stage.drawText("0.05 s",x,y,{size:72,weight:900,align:"center",color:GOLD,strokeColor:"#0c1626",strokeWidth:12,alpha:k,role:"label"}); }
+  // headline + brand + captions
+  const starts=[0,5.27,11.28,15.57,19.26,23.49,28.96];
+  const head = t<5.27?"HOW DOES WIFI WORK\nWITHOUT WIRES?": t<11.28?"1 · DATA → RADIO WAVES": t<15.57?"2 · WAVES → DATA": t<19.26?"3 · ROUTER → INTERNET": t<23.49?"4 · THE ANSWER COMES BACK": t<28.96?"WALLS + DISTANCE = SLOW WIFI":"WIFI = INVISIBLE RADIO";
+  const hs=head.split("\n"); const hk=ease(clamp((t-starts[starts.filter(x=>t>=x).length-1])/0.25,0,1));
+  { const fs=hs.length>1?78:70, lh=fs*1.18, ph=hs.length*lh+44, py=160;
+    c.save(); c.globalAlpha=Math.min(1,t<0.05?1:hk); rrect(48,py,st.W-96,ph,34,"rgba(8,16,30,0.86)",null); c.restore();
+    hs.forEach((h,i)=>stage.drawText(h,st.W/2,py+22+lh*(i+0.5),{size:fs,weight:900,align:"center",baseline:"middle",color:i===hs.length-1&&hs.length>1?GOLD:"#FFFFFF",alpha:t<0.05?1:hk,maxWidth:st.W-170,role:"headline"})); }
+  stage.drawChip("TECHSTICK",st.W/2,84,{size:34,weight:900,align:"center",bg:"#1761ab",border:null,color:"#fff",role:"brand"});
+  captions(rt);
+}
+stage.start((t,st)=>draw(t,st));
+</script>
+</body></html>
