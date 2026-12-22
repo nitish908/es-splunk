@@ -2,7 +2,7 @@ import React, { useLayoutEffect } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { TL } from "../timeline_trojan3";
 import {
-  FloorTex, I, Item, bloom, boxBlur1, M34, MB, Mesh, RY, RZ, S as Sc, Shadow, T, V3,
+  FloorTex, I, Item, bloom, boxBlur1, project, M34, MB, Mesh, RY, RZ, S as Sc, Shadow, T, V3,
   box, clamp01, cyl, fbm3, hex, ign, lathe, lookCam, makeTarget, merge, mix, mul, norm, once, plane, present, rasterize, rnd, sphere, sstep, tube,
 } from "../styles/3d/mesh";
 import type { Draw } from "../styles/3d/view";
@@ -194,6 +194,7 @@ const human = (o: HOpt): Part[] => {
 };
 const horseParts = (items: Item[], seed: number, x: number, z: number, yaw: number, sc: number, hatch: number, f: number, wheel = 0, side = true, belly = -1) => {
   const M: M34 = mul(T(x, 0, z), mul(RY(yaw), Sc(sc)));
+  const gh0 = items.length;
   const add = (mesh: Mesh, m: M34, mat: number, b = 6) => items.push({ mesh: boil(mesh, seed + mat, b, 0.015), m: mul(M, m), mat });
   const breathe = 1 + Math.sin(f * 0.12) * 0.01;
   add(once("hBody", () => sphere(150, 36, 18)), mul(T(0, 400, 0), Sc(1.55, 0.95 * breathe, 0.78)), 33);
@@ -215,6 +216,7 @@ const horseParts = (items: Item[], seed: number, x: number, z: number, yaw: numb
     add(once("bellyDoor", () => box(-72, -6, -72, 72, 6, 72)), T(belly * 170, 249, 0), 25, 3);
   }
   void RZ;
+  if (AUDIT) ACTORS.push({ name: "horse", items: items.slice(gh0) });
 };
 const troy = (items: Item[], seed: number, gate: number, glow = 0) => {
   const W = (x0: number, x1: number, h = 330) => items.push({ mesh: boil(box(x0, 0, -60, x1, h, 60), seed, 6, 0.012), m: T(0, 0, -620), mat: 7 });
@@ -288,11 +290,14 @@ const square = (items: Item[], seed: number, gate: number, f: number, torches = 
 };
 const sleeper = (parts: Part[], x: number, z: number, ry: number) => place(parts, mul(T(x, 26, z), mul(RY(ry), RX(-90))));
 type Cam = { target: V3; elev: number; yaw: number; dist: number; zoom?: number; focus?: number };
-type Stage = { items: Item[]; cam: Cam; floor: V3; wall: V3; exposure: number; tint?: V3 };
+type Stage = { items: Item[]; cam: Cam; floor: V3; wall: V3; exposure: number; tint?: V3; actors?: { name: string; items: Item[] }[] };
 function mix3(a: V3, b: V3, t: number): V3 { return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
 const cw = (i: number, w: string, occ = 0): number => cue(i - 1, w, occ);   // cue by absolute scene index
 const GX = -400;                                                              // gate centre
-const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
+export const ACTORS: { name: string; items: Item[] }[] = [];
+export let AUDIT = true;
+export const setAudit = (v: boolean) => { AUDIT = v; };
+const stageRaw = (scene: number, lt: number, f: number, dur: number): Stage => {
   const seed = Math.floor(f / 3);
   const sec = f / 30;
   const i = scene;
@@ -304,11 +309,14 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
   let cam: Cam = { target: [0, 420, 0], elev: 8, yaw: 0, dist: 2500 };
   let floor = hex("#d2b274"), wall = hex("#8fb6cf"), exposure = 0.97; let nightTint: V3 | undefined;
   const blink = (k: number) => (((sec * 1.0 + k * 0.37) % 3.1) < 0.14 ? 1 : 0);
-  const dress = (parts: Part[], M: M34, k: number) => items.push(...place(parts, M).map((it, j) => ({ ...it, mesh: [3, 14, 28, 30, 4, 13, 22, 15].includes(it.mat) && j % 2 === 0 ? boil(it.mesh, seed + 100 + k * 7 + j, 4, 0.03) : it.mesh })));
+  const dress = (parts: Part[], M: M34, k: number) => { const g0 = items.length; items.push(...place(parts, M).map((it, j) => ({ ...it, mesh: [3, 14, 28, 30, 4, 13, 22, 15].includes(it.mat) && j % 2 === 0 ? boil(it.mesh, seed + 100 + k * 7 + j, 4, 0.03) : it.mesh }))); if (AUDIT) ACTORS.push({ name: `human${k}`, items: items.slice(g0) }); };
   const soldier = (x: number, z: number, o: Partial<HOpt>, ry: number, k: number, sc = 1.0) =>
     dress(human({ outfit: "soldier", hl: [-62, 250, 40], hr: [62, 250, 40], blink: blink(k), ...o }), mul(T(x, 0, z), mul(RY(ry), Sc(sc))), 10 + k);
-  const soldierIn = (x: number, y: number, z: number, o: Partial<HOpt>, ry: number, k: number, sc: number, clipY: number) =>
+  const soldierIn = (x: number, y: number, z: number, o: Partial<HOpt>, ry: number, k: number, sc: number, clipY: number) => {
+    const g0 = items.length;
     items.push(...place(human({ outfit: "soldier", hl: [-62, 250, 40], hr: [62, 250, 40], blink: 0, ...o }), mul(T(x, y, z), mul(RY(ry), Sc(sc)))).map((it) => ({ ...it, clipY })));
+    if (AUDIT) ACTORS.push({ name: `soldierIn${k}`, items: items.slice(g0) });
+  };
   const trojan = (x: number, z: number, o: Partial<HOpt>, ry: number, k: number, sc = 1.0) =>
     dress(human({ outfit: "trojan", hl: [-62, 250, 40], hr: [62, 250, 40], blink: blink(k + 5), ...o }), mul(T(x, 0, z), mul(RY(ry), Sc(sc))), 30 + k);
   const night = (a: number) => { wall = mix3(wall, hex("#0d1230"), a); floor = mix3(floor, hex("#3b3f58"), a); exposure = mix(exposure, 0.8, a); };
@@ -330,15 +338,15 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
     const charge = ease(prog(sec, TL.starts[1] + 0.05, 2.6)), b = cw(1, "break") - 0.05;
     const hit = sec > b ? ease((sec - b) / 0.5) : 0;
     [0, 1, 2].forEach((k) => {
-      const x = mix(-1250 + k * 260, -380 + k * 260, charge) - hit * 150;
+      const x = mix(-760 + k * 190, -330 + k * 190, charge) - hit * 90;
       soldier(x, 260 - k * 60, { ph: sec * 7 + k, walk: hit > 0.9 ? 0.2 : 1, hl: [-70, 280, 40], hr: [74, 330 + Math.sin(sec * 7 + k) * 14, 40], mouth: hit < 0.2 ? Math.abs(Math.sin(sec * 11 + k)) : 0, brow: hit, shield: true, spear: true, pitch: -10 * hit }, mix(90, -90, hit), k);
     });
     if (sec > b - 0.4) for (let k = 0; k < 7; k++) {
       const t0 = b - 0.3 + k * 0.1, tt = clamp01((sec - t0) / 0.8);
       if (tt > 0 && tt < 1) items.push({ mesh: boil(once("rock", () => sphere(34, 12, 6)), seed + k, 5, 0.04), m: T(-700 + k * 70, 760 - tt * tt * 720, -560 + tt * 700), mat: 35 });
     }
-    const track = mix(-900, -250, charge);
-    cam = { target: [track, 360, 0], elev: 5, yaw: mix(-14, 10, p), dist: 2400, zoom: mix(1.1, 2.1, ease(prog(sec, b - 0.2, dur - (b - TL.starts[1])))), focus: 2400 - 200 };
+    const track = mix(-570, -140, charge);
+    cam = { target: [track, 360, 0], elev: 5, yaw: mix(-14, 10, p), dist: 2400, zoom: 1.25, focus: 2400 - 120 };
     return { items, cam, floor, wall, exposure, tint: nightTint };
   }
   // -------------------------------------------------------------- 2 the horse is built; it was a trick
@@ -348,7 +356,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
     const rise = ease(prog(sec, cw(2, "giant") - 0.2, 0.9));
     if (rise > 0.01) horseParts(items, seed, 150, -20, 0, 0.1 + 0.9 * rise, 0, f, 0, false);
     [-1, 1].forEach((s, k) => {
-      const hit = Math.sin(sec * 9 + k * 1.5), x = 150 + s * 400;
+      const hit = Math.sin(sec * 9 + k * 1.5), x = 150 + s * 300;
       soldier(x, 220, { walk: 0, yaw: s < 0 ? 40 : -40, hl: [-60, 270, 60], hr: [66, 340 + hit * 90, 70 + Math.max(0, hit) * 30], pitch: 4, prop: "hammer", propHand: "r" }, s < 0 ? 62 : -62, k + 3);
     });
     const trick = ease(prog(sec, cw(2, "trick") - 0.35, 0.35));
@@ -359,48 +367,45 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
       items.push({ mesh: once("mastT", () => cyl(10, 8, 520, 8)), m: mul(M, T(0, 130, 0)), mat: 25 }, { mesh: once("sailT", () => box(-6, 250, -160, 6, 620, 160)), m: mul(M, T(8, -100, 0)), mat: 30 });
     }
     // the sly soldier in the foreground turns to the camera on "trick"
-    soldier(mix(-260, -120, trick), 520, { walk: 0, yaw: mix(0, -35, trick), pitch: 0, brow: trick, mouth: 0.1 * trick, hl: [-62, 250, 40], hr: [62, 250, 40] }, mix(35, 8, trick), 9, 1.15);
-    const tr = prog(sec, cw(2, "trick") - 0.4, 1.4);
-    cam = tr > 0 ? { target: [-140, mix(380, 520, trick), 0], elev: 4, yaw: -4, dist: 2100, zoom: mix(1.2, 2.9, trick), focus: 2100 - 480 }
-                 : { target: [mix(-100, 120, p), mix(300, 420, ease(prog(sec, cw(2, "giant"), 1.5))), 0], elev: mix(2, 7, ease(prog(sec, cw(2, "giant") - 0.3, 1.8))), yaw: mix(10, -4, p), dist: 2300, zoom: mix(2.1, 1.0, ease(prog(sec, TL.starts[2] + 0.4, 1.4))), focus: 2300 };
+    soldier(mix(-130, -30, trick), 520, { walk: 0, yaw: mix(0, -35, trick), pitch: 0, brow: trick, mouth: 0.1 * trick, hl: [-62, 250, 40], hr: [62, 250, 40] }, mix(35, 8, trick), 9, 1.15);
+    cam = { target: [150, mix(330, 380, trick), 0], elev: mix(2, 5, p), yaw: mix(8, -4, p), dist: 2300, zoom: mix(1.0, 1.22, trick), focus: 2300 - 100 };
     return { items, cam, floor, wall, exposure, tint: nightTint };
   }
   // -------------------------------------------------------------- 3 discovery (low angle, then a close-up on "gift")
   if (i === 3) {
     troy3(items, seed, 0);
-    horseParts(items, seed, 330, 0, 0, 1.05, 0, f, 0, false);
+    horseParts(items, seed, 270, 0, 0, 0.95, 0, f, 0, false);
     const arrive = ease(prog(sec, TL.starts[3] + 0.0, 2.2)), gift = ease(prog(sec, cw(3, "gift") - 0.1, 0.4));
-    [0, 1, 2].forEach((k) => trojan(mix(-700 + k * 110, -80 + k * 150, arrive), 240 + (k % 2) * 60, { ph: sec * 6 + k, walk: arrive < 0.98 ? 1 : 0, yaw: 62 * (1 - gift * 0.2), pitch: -26, look: [1, 1], mouth: 0.5 * gift, brow: gift, hl: [-62 - gift * 40, 250 + gift * 80, 40], hr: [62 + gift * 40, 250 + gift * 80, 40] }, 90 - gift * 40, k, 1.0));
-    cam = { target: [mix(-100, 120, arrive), 430, 0], elev: mix(-1, 3, p), yaw: mix(18, -6, p), dist: 1900, zoom: mix(1.0, 1.0 + 1.9 * gift, 1), focus: 1900 - 150 };
-    if (gift > 0.01) cam = { ...cam, target: [mix(120, -20, gift), mix(430, 400, gift), 0], zoom: 1.0 + 1.9 * gift, focus: 1900 - 380 };
+    [0, 1, 2].forEach((k) => trojan(mix(-480 + k * 100, -260 + k * 120, arrive), 240 + (k % 2) * 60, { ph: sec * 6 + k, walk: arrive < 0.98 ? 1 : 0, yaw: 62 * (1 - gift * 0.2), pitch: -26, look: [1, 1], mouth: 0.5 * gift, brow: gift, hl: [-62 - gift * 40, 250 + gift * 80, 40], hr: [62 + gift * 40, 250 + gift * 80, 40] }, 90 - gift * 40, k, 1.0));
+    cam = { target: [mix(0, 20, arrive), 400, 0], elev: mix(0, 3, p), yaw: mix(14, -6, p), dist: 1900, zoom: mix(0.98, 1.15, gift), focus: 1900 - 100 };
     return { items, cam, floor, wall, exposure, tint: nightTint };
   }
   // -------------------------------------------------------------- 4 they circle it and touch it (orbit)
   if (i === 4) {
     troy3(items, seed, 0);
-    horseParts(items, seed, 0, 0, 0, 1.05, 0, f, 0, false);
+    horseParts(items, seed, 0, 0, 0, 0.9, 0, f, 0, false);
     const ang = mix(-0.5, 2.4, ease(p));
     [0, 1, 2].forEach((k) => {
-      const a = ang + k * 2.0, rr = 520;
+      const a = ang + k * 2.0, rr = 340;
       const x = Math.cos(a) * rr, z = Math.sin(a) * rr * 0.8 + 60;
       const touch = k === 0 ? ease(prog(sec, cw(4, "touched") - 0.3, 0.4)) : 0;
       trojan(x, z, { ph: sec * 5 + k, walk: touch > 0.5 ? 0 : 0.8, pitch: -15, look: [-1, 0.5], hr: [70, 250 + 60 * touch, 40 + 70 * touch], mouth: 0.15 }, -(a * 57.3) + 180, k + 4, 1.0);
     });
     for (let k = 0; k < 5; k++) items.push({ mesh: once("dust", () => sphere(7, 8, 5)), m: T(-30 + k * 12 + Math.sin(f * 0.2 + k) * 4, 260 - ((f * 2.4 + k * 40) % 200), 90), mat: 7, noCast: true });
-    cam = { target: [0, 380, 0], elev: 6, yaw: mix(-70, 70, ease(p)), dist: 2000, zoom: mix(1.2, 1.7, ease(p)), focus: 2000 };
+    cam = { target: [0, 380, 0], elev: 6, yaw: mix(-42, 42, ease(p)), dist: 2000, zoom: mix(1.0, 1.2, ease(p)), focus: 2000 };
     return { items, cam, floor, wall, exposure, tint: nightTint };
   }
   // -------------------------------------------------------------- 5 the priest
   if (i === 5) {
     troy3(items, seed, 0);
-    horseParts(items, seed, 520, -20, 0, 1.0, 0, f, 0, false);
+    horseParts(items, seed, 300, -20, 0, 0.8, 0, f, 0, false);
     const run = ease(prog(sec, TL.starts[5] + 0.0, 1.0)), beg = sec > cw(5, "begged") - 0.15 ? 1 : 0;
     const shake = sec > cw(5, "not") - 0.1 ? Math.sin(sec * 10) * 38 : 0;
-    dress(human({ outfit: "priest", ph: sec * 7, walk: run < 1 ? 1 : 0, yaw: shake, pitch: -4, hl: [-84, 330 + beg * 60 + Math.sin(sec * 8) * 10 * beg, 90 + beg * 20], hr: [84, 330 + beg * 60 + Math.cos(sec * 8) * 10 * beg, 90 + beg * 20], mouth: beg * Math.abs(Math.sin(sec * 11)), brow: beg, blink: blink(1) }), mul(T(mix(-900, 80, run), 0, 250), mul(RY(mix(90, 0, run)), Sc(1.15))), 20);
+    dress(human({ outfit: "priest", ph: sec * 7, walk: run < 1 ? 1 : 0, yaw: shake, pitch: -4, hl: [-84, 330 + beg * 60 + Math.sin(sec * 8) * 10 * beg, 90 + beg * 20], hr: [84, 330 + beg * 60 + Math.cos(sec * 8) * 10 * beg, 90 + beg * 20], mouth: beg * Math.abs(Math.sin(sec * 11)), brow: beg, blink: blink(1) }), mul(T(mix(-520, -60, run), 0, 250), mul(RY(mix(90, 0, run)), Sc(1.15))), 20);
     const ignore = ease(prog(sec, cw(5, "listened") - 0.6, 0.6));
-    [0, 1].forEach((k) => trojan(-380 + k * 760, 40, { ph: sec * 5, walk: ignore * 0.6, yaw: mix(40, 20, ignore), blink: blink(k + 4) }, mix(-60 + k * 120, 160 * (k ? -1 : 1), ignore), k + 8));
+    [0, 1].forEach((k) => trojan(-420 + k * 560, 40, { ph: sec * 5, walk: ignore * 0.6, yaw: mix(40, 20, ignore), blink: blink(k + 4) }, mix(-60 + k * 120, 160 * (k ? -1 : 1), ignore), k + 8));
     const close = ease(prog(sec, cw(5, "begged") - 0.2, 0.5));
-    cam = { target: [mix(-100, 80, close), mix(440, 470, close), 0], elev: 6, yaw: mix(10, -8, p), dist: 1900, zoom: mix(1.0, 2.2, close) * mix(1, 0.8, ease(prog(sec, cw(5, "listened") - 0.3, 0.8))), focus: 1900 - 250 };
+    cam = { target: [-60, 440, 0], elev: 6, yaw: mix(8, -6, p), dist: 1900, zoom: mix(0.95, 1.1, close), focus: 1900 - 180 };
     return { items, cam, floor, wall, exposure, tint: nightTint };
   }
   // -------------------------------------------------------------- 6 the horse is dragged in; the city celebrates
@@ -435,7 +440,7 @@ const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
     square(items, seed, 0, f);
     horseParts(items, seed, -170, -620, 0, 0.9, 0, f, 0, false);
     items.push({ mesh: once("moonN", () => sphere(120, 30, 14)), m: T(500, 1450, -2100), mat: 8, noCast: true });
-    const lie = (parts: Part[], x: number, z: number, ry: number) => items.push(...sleeper(parts, x, z, ry));
+    const lie = (parts: Part[], x: number, z: number, ry: number) => { const g0 = items.length; items.push(...sleeper(parts, x, z, ry)); if (AUDIT) ACTORS.push({ name: "sleeper", items: items.slice(g0) }); };
     [[-640, -240, 80], [-460, -380, 100], [60, -300, -70], [-90, -120, 120]].forEach(([x, z, ry], k) => lie(human({ outfit: "trojan", walk: 0, blink: 1, hl: [-60, 230, 30], hr: [60, 230, 30] }), x, z, ry + k * 20));
     dress(human({ outfit: "soldier", walk: 0, pitch: 28, blink: 1, hl: [-60, 250, 40], hr: [30, 250, 60], spear: true }), mul(T(-250, 0, -1180), mul(RY(0), Sc(0.95))), 40);
     const rock = Math.sin(f * 0.09) * 0.8;
@@ -540,6 +545,60 @@ const smokeP = (items: Item[], x: number, y0: number, z: number, f: number, k: n
   for (let j = 0; j < 2; j++) { const u = (((f * 1.6 + k * 130) / 600) + j / 2) % 1; items.push({ mesh: once("smk3", () => sphere(40, 10, 6)), m: mul(T(x + Math.sin(f * 0.05 + k + j) * 30 + u * 70, y0 + u * 520, z), Sc(0.5 + u * 1.2, 0.5 + u * 0.9, 0.5 + u * 1.2)), mat: 35, noCast: true }); }
 };
 
+
+// ---- framing guard: keep every character and the horse fully inside the frame ----
+const actorBox = (a: { items: Item[] }, cam: ReturnType<typeof lookCam>) => {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, any = false;
+  for (const it of a.items) {
+    const p = it.mesh.p, m = it.m, step = Math.max(1, Math.floor(p.length / 3 / 220));
+    for (let v = 0; v < p.length / 3; v += step) {
+      const x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2];
+      const X = m ? m[0] * x + m[1] * y + m[2] * z + m[3] : x, Y = m ? m[4] * x + m[5] * y + m[6] * z + m[7] : y, Z = m ? m[8] * x + m[9] * y + m[10] * z + m[11] : z;
+      const s = project(cam, X, Y, Z); if (s.z <= 0) continue;
+      any = true; if (s.x < x0) x0 = s.x; if (s.x > x1) x1 = s.x; if (s.y < y0) y0 = s.y; if (s.y > y1) y1 = s.y;
+    }
+  }
+  return any ? { x0, y0, x1, y1 } : null;
+};
+export const guardedCam = (S: Stage, w: number, h: number, ss: number) => {
+  let zoom = S.cam.zoom ?? 1, sx = 0, sy = 0;
+  const mk = () => lookCam(w, h, ss, S.cam.target, S.cam.elev, S.cam.yaw, S.cam.dist, zoom, false, sx, sy);
+  const acts = S.actors ?? [];
+  const mX = 40 * ss, mTop = 70 * ss, mBot = 40 * ss;
+  for (let iter = 0; iter < 14; iter++) {
+    const cam = mk();
+    let u: { x0: number; y0: number; x1: number; y1: number } | null = null;
+    const fx0 = mX, fx1 = w - mX, fy0 = mTop, fy1 = h - mBot, cl = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    for (const a of acts) {
+      const B = actorBox(a, cam); if (!B) continue;
+      const cx = (B.x0 + B.x1) / 2, cy = (B.y0 + B.y1) / 2;
+      const d = Math.max(0, -cx, cx - w) / w, dv = Math.max(0, -cy, cy - h) / h, dd = Math.max(d, dv);
+      const k = dd <= 0.45 ? 1 : Math.max(0, 1 - (dd - 0.45) / 0.5), wgt = k * k * (3 - 2 * k);   // 1 when the actor is in the shot, fading to 0 as it moves far away
+      if (wgt <= 0.001) continue;
+      const V = { x0: cl(B.x0, fx0, fx1), y0: cl(B.y0, fy0, fy1), x1: cl(B.x1, fx0, fx1), y1: cl(B.y1, fy0, fy1) };
+      const C = { x0: V.x0 + (B.x0 - V.x0) * wgt, y0: V.y0 + (B.y0 - V.y0) * wgt, x1: V.x1 + (B.x1 - V.x1) * wgt, y1: V.y1 + (B.y1 - V.y1) * wgt };
+      u = u ? { x0: Math.min(u.x0, C.x0), y0: Math.min(u.y0, C.y0), x1: Math.max(u.x1, C.x1), y1: Math.max(u.y1, C.y1) } : C;
+    }
+    if (!u) break;
+    const uw = u.x1 - u.x0, uh = u.y1 - u.y0;
+    const s = Math.min(1, (w - 2 * mX) / Math.max(1, uw), (h - mTop - mBot) / Math.max(1, uh));
+    const ccx = w / 2 + sx * ss, ccy = h / 2 + sy * ss;                               // zoom scales the picture about the (shifted) centre
+    const x0 = ccx + (u.x0 - ccx) * s, x1 = ccx + (u.x1 - ccx) * s, y0 = ccy + (u.y0 - ccy) * s, y1 = ccy + (u.y1 - ccy) * s;
+    let dx = 0, dy = 0;
+    if (x0 < mX) dx = mX - x0; else if (x1 > w - mX) dx = w - mX - x1;
+    if (y0 < mTop) dy = mTop - y0; else if (y1 > h - mBot) dy = h - mBot - y1;
+
+    if (s >= 0.999 && Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) break;
+    zoom *= s; sx += dx / ss; sy += dy / ss;
+  }
+  return mk();
+};
+export const stage = (scene: number, lt: number, f: number, dur: number): Stage => {
+  ACTORS.length = 0;
+  const S = stageRaw(scene, lt, f, dur);
+  return { ...S, actors: ACTORS.map((a) => ({ name: a.name, items: a.items })) };
+};
+
 export let OUTRO_MODE = false;
 export const setOutro = (v: boolean) => { OUTRO_MODE = v; };
 export const drawFrame: Draw = (f10, t, ctx) => {
@@ -552,7 +611,7 @@ export const drawFrame: Draw = (f10, t, ctx) => {
   const shade = (S: Stage) => {
   const { items } = S;
   COL[0] = S.floor; COL[1] = S.wall;
-  const cam = lookCam(w, h, ss, S.cam.target, S.cam.elev, S.cam.yaw, S.cam.dist, S.cam.zoom ?? 1);
+  const cam = OUTRO_MODE ? lookCam(w, h, ss, S.cam.target, S.cam.elev, S.cam.yaw, S.cam.dist, S.cam.zoom ?? 1) : guardedCam(S, w, h, ss);
   const seed = Math.floor(f / 3);
   rasterize(g, cam, items);
   const sm = once("shC", () => new Shadow(1900, L62, [0, 300, -200], 2200));
@@ -572,7 +631,7 @@ export const drawFrame: Draw = (f10, t, ctx) => {
   for (let yy = 0; yy < h; yy++)
     for (let xx = 0; xx < w; xx++) {
       const i = yy * w + xx, q = i * 3, idv = id[i];
-      if (!idv) { fb[q] = 0.3; fb[q + 1] = 0.4; fb[q + 2] = 0.55; continue; }
+      if (!idv) { fb[q] = COL[1][0] * 0.8; fb[q + 1] = COL[1][1] * 0.8; fb[q + 2] = COL[1][2] * 0.8; continue; }
       const it = items[idv - 1];
       let Nx = nx[i], Ny = ny[i], Nz = nz[i];
       const il = 1 / (Math.hypot(Nx, Ny, Nz) || 1);
