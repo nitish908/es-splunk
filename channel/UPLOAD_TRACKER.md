@@ -1,0 +1,28 @@
+# Upload tracker: both channels
+Numbers come from the owner (YouTube Studio); they are not fetched automatically. Blank = not reported yet.
+
+## Channel A: TechStick (tech, movie style)
+| Uploaded | Video | File | Status | Views 24h | Views 7d | Likes | Comments | Avg % viewed | Subs gained |
+|---|---|---|---|---|---|---|---|---|---|
+| before 22 Dec (date not recorded) | How AI Like ChatGPT Works | week1/01 | Uploaded. 45 views, 1 like at first report | | | | | | |
+| 22 Dec 2026 | Video Froze? How WiFi Works (movie style) | wifi_movie/wifi_movie_short.mp4 | Uploaded | | | | | | |
+| | How a Webpage Loads (long) | week1/02 | Not confirmed | | | | | | |
+| | What Is an API? | week1/04 | Not confirmed | | | | | | |
+| | Why Does AI Make Things Up? (old style) | week1/05 | Ready, planned Wed 23 Dec 6:30 PM | | | | | | |
+
+Older WiFi cut (`week1/03`) covers the same topic: do not post it.
+
+## Channel B: Clay Antiquity (history, claymation)
+| Uploaded | Video | File | Status | Views 24h | Views 7d | Likes | Comments | Avg % viewed | Subs gained |
+|---|---|---|---|---|---|---|---|---|---|
+| 22 Dec 2026 | The Trojan Horse Was a Trick | history/03 | Uploaded | | | | | | |
+| | Cleopatra vs the Pyramid | history/01 | Not confirmed | | | | | | |
+| | The Antikythera Mechanism | history/02 | Not confirmed | | | | | | |
+
+## Next slots
+| Date | Time | Channel | Video | Ready? |
+|---|---|---|---|---|
+| Wed 23 Dec | 6:30 PM | TechStick | Why Does AI Make Things Up? | Yes (old style) |
+| Thu 24 Dec | 7:30 PM | Clay Antiquity | Who really built the pyramids | No, to be made |
+| Fri 25 Dec | 6:30 PM | TechStick | How Does GPS Know Where You Are? | No, to be made |
+| Sat 26 Dec | 10:00 AM / 7:30 PM | TechStick long / Clay Antiquity | ChatGPT full explanation / Library of Alexandria | No, to be made |
