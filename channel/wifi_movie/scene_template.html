@@ -232,7 +232,7 @@ function fronts(rt,alpha,col,back){ if(alpha<=0) return; for(let i=0;i<6;i++){ c
     const ang=Math.atan2(y2-y,x2-x); c.globalAlpha=alpha*Math.min(1,q*6,(1-q)*6); c.strokeStyle=col; c.lineCap="round"; c.lineWidth=13*big();
     for(const [r,o] of [[62,0],[100,-44]]){ c.beginPath(); c.arc(x-Math.cos(ang)*(r-o*0.5),y-Math.sin(ang)*(r-o*0.5),r,ang-0.62,ang+0.62); c.stroke(); } c.globalAlpha=1; } }
 function arcs(x,y,ang,rt,alpha,maxR){ if(alpha<=0) return; for(let i=0;i<5;i++){ const q=(rt*0.8+i/5)%1; c.globalAlpha=alpha*(1-q)*Math.min(1,q*7); c.strokeStyle="#2F7DE1"; c.lineWidth=16-q*7; c.lineCap="round"; c.beginPath(); c.arc(x,y,40+q*maxR,ang-0.55,ang+0.55); c.stroke(); c.globalAlpha=1; } }
-function tag(text,x,y,a,col="#fff",ink=INK){ if(a<=0) return; c.save(); c.globalAlpha=a; c.font="900 50px Inter,Arial,sans-serif"; const w=c.measureText(text).width+56; if(Z<0.6) x=Math.min(x,3025-w*big()/2); c.translate(x,y); c.scale(big(),big()); rrect(-w/2,-42,w,84,42,col,INK,9); c.fillStyle=ink; c.textAlign="center"; c.textBaseline="middle"; c.fillText(text,0,3); c.restore(); }
+function tag(text,x,y,a,col="#fff",ink=INK){ if(a<=0) return; c.save(); c.globalAlpha=a; c.font="900 50px Inter,Arial,sans-serif"; const w=c.measureText(text).width+56; if(Z<0.6) x=Math.min(x,3090-w*big()/2); c.translate(x,y); c.scale(big(),big()); rrect(-w/2,-42,w,84,42,col,INK,9); c.fillStyle=ink; c.textAlign="center"; c.textBaseline="middle"; c.fillText(text,0,3); c.restore(); }
 function meter(x,y,bars,label,a){ if(a<=0) return; const col=bars>=3?"#2FB36B":bars===2?"#F28C28":"#E5483B"; c.save(); c.globalAlpha=Math.min(1,a); c.translate(x,y); const s=big()*Easing.easeOutBack(Math.min(1,a),1.6); c.scale(s,s);
   rrect(-105,-90,210,180,26,"#fff",INK,9); for(let i=0;i<4;i++){ c.fillStyle=i<bars?col:"#D5D9E0"; c.fillRect(-72+i*38,22-(i+1)*22,28,(i+1)*22); }
   c.fillStyle=col; c.font="900 40px Inter,Arial,sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(label,0,58); c.restore(); }
@@ -271,11 +271,11 @@ function explain(rt){
 // ================= camera: shots like a film =================
 // [time, zoom, centre x, centre y, roll] in real seconds
 const W1=word(1,"invisible")-0.1, WR=word(1,"router")+0.1, WL=word(3,"walls");
-const WIDE=[0.41,1735,930];
+const WIDE=[0.398,1765,930];
 const CAM=[[0,1.15,620,1090,0],[FROZE,1.3,630,1095,0],[FROZE,2.2,645,1030,-0.02],[FROZE+0.85,2.3,648,1025,-0.03],[FROZE+1.4,1.75,660,1040,0],
  [L[1].start,1.25,700,1060,0],[W1,1.2,850,1040,0],[WR,0.95,2600,1000,0],[PSTART-0.15,0.95,2600,1000,0],
  [PSTART+0.7,...WIDE,0],[CABLE_T-0.25,...WIDE,0],[CABLE_T+0.55,0.95,2860,880,0],[ANSWER+0.15,0.95,2860,880,0],
- [ANSWER+0.95,...WIDE,0],[BACKEND-0.15,...WIDE,0],[L[3].start+0.25,1.1,760,1060,0],[WL-0.6,1.1,760,1060,0],[WL+0.2,0.41,1735,900,0],[GO-0.05,0.41,1735,900,0],
+ [ANSWER+0.95,...WIDE,0],[BACKEND-0.15,...WIDE,0],[L[3].start+0.25,1.1,760,1060,0],[WL-0.6,1.1,760,1060,0],[WL+0.2,0.398,1765,900,0],[GO-0.05,0.398,1765,900,0],
  [GO+0.35,1.2,640,1080,0],[GO+1.05,1.05,850,1050,0],[GO+1.9,1.02,1150,1100,0.015],[GO+3.6,1.1,1600,1090,0.02],
  [GO+4.2,1.35,1760,870,-0.06],[GO+4.8,1.0,1980,1050,0],[GO+5.3,1.15,2120,1060,0],[CL+0.6,1.35,2260,850,0.02],[CL+1.7,1.5,2255,810,0.05],[CL+2.4,1.55,2260,820,-0.05],
  [CL+3.0,1.05,2430,1070,0],[FX,1.45,2440,1150,0],[FX+0.7,1.15,2480,1040,0],[FX+1.8,1.15,2620,960,0],[END-0.1,1.2,2620,960,0],[END+0.8,1.12,2585,780,0],[99,1.17,2585,790,0]];
