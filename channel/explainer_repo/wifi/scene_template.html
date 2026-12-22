@@ -7,6 +7,7 @@
 import { ExplainerStage } from "/core/runtime/stage.js";
 import { clamp, lerp, smoothstep, Easing, TAU } from "/core/runtime/motion.js";
 
+const POSES={}; await Promise.all(["think","point","idea","shrug","cheer","thumb"].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{POSES[n]=i;r();};i.src=`assets/${n}.png`;})));
 const T = __TIMING__;                       // narration timing from the TTS run
 const DURATION = T.total - 0.35 + 0.4;
 const S = [0, 5.27, 11.28, 15.57, 19.26, 23.49, 28.96, DURATION];   // scene starts
@@ -29,7 +30,7 @@ const mix=(a,b,k)=>a+(b-a)*k;
 
 // ---------- layout (logical 1080x1920) ----------
 const FLOORY=1290;
-const PHONE={x:330,y:1062};                   // phone in the hand
+const PHONE={x:430,y:1170};                   // phone in the hand
 const ROUTER={x:790,y:1160};                  // router centre
 const GLOBE={x:800,y:520,r:125};
 const CABLE=[[885,1196],[985,1196],[985,GLOBE.y],[GLOBE.x+GLOBE.r,GLOBE.y]];
@@ -59,28 +60,15 @@ function room(){
   rrect(670,1228,240,22,6,"#B98B5A",INK,6); line([[700,1250],[700,FLOORY]],8); line([[880,1250],[880,FLOORY]],8);
 }
 // ---------- stick person ----------
-function person(x,t,mood,legSwing=0){
-  const bob=Math.sin(t*3)*3, feet=FLOORY+30;
-  c.save(); c.translate(x,0);
-  const hy=1000+bob;
-  line([[0,hy+60],[0,feet-120]],10);                 // body
-  line([[0,feet-120],[-34+legSwing,feet]],10); line([[0,feet-120],[34-legSwing,feet]],10);   // legs
-  line([[0,hy+95],[-60,hy+170]],10);                 // left arm
-  const hand=[PHONE.x-x-14,PHONE.y-hy-bob+bob]; line([[0,hy+95],[PHONE.x-x-26,PHONE.y+22]],10);  // right arm to phone
-  circle(0,hy,52,PAPER,INK,9);                      // head
-  c.fillStyle=INK;
-  const look=mood==="sad"?-4:0;
-  circle(-14,hy-6,6,INK); circle(16,hy-6,6,INK);
-  c.lineWidth=7; c.strokeStyle=INK; c.beginPath();
-  if(mood==="happy") c.arc(1,hy+10,18,0.15*Math.PI,0.85*Math.PI); else if(mood==="sad") c.arc(1,hy+36,16,1.15*Math.PI,1.85*Math.PI); else { c.moveTo(-12,hy+22); c.lineTo(14,hy+22); }
-  c.stroke();
-  // beanie
-  c.beginPath(); c.arc(0,hy-14,54,Math.PI*1.05,Math.PI*1.95); c.closePath(); c.fillStyle=RED; c.fill(); c.lineWidth=8; c.strokeStyle=INK; c.stroke();
-  rrect(-56,hy-26,112,20,8,"#C23A2F",INK,6); circle(0,hy-70,13,"#fff",INK,5);
-  c.restore();
+function person(x,t,mood){
+  const name = t<5.27?"think": t<15.57?"point": t<23.49?"thumb": t<28.96?"shrug":"cheer";
+  const im=POSES[name], s=1.5, H=im.height*s, w=im.width*s, feet=FLOORY+34, br=1+Math.sin(t*2.4)*0.006;
+  c.save(); c.translate(x,feet); c.scale(br,br); c.drawImage(im,-w/2,-H,w,H); c.restore();
+  c.fillStyle="rgba(0,0,0,0.12)"; c.beginPath(); c.ellipse(x,feet+4,w*0.38,14,0,0,TAU); c.fill();
 }
 function phone(sig,screenMode,t){
-  c.save(); c.translate(PHONE.x,PHONE.y); c.rotate(-0.12);
+  rrect(PHONE.x-60,1236,120,16,6,"#B98B5A",INK,6); line([[PHONE.x-40,1252],[PHONE.x-40,FLOORY]],7); line([[PHONE.x+40,1252],[PHONE.x+40,FLOORY]],7);
+  c.save(); c.translate(PHONE.x,PHONE.y); c.rotate(-0.12); c.scale(1.15,1.15);
   rrect(-34,-62,68,124,12,"#222733",INK,7); rrect(-27,-52,54,104,6,screenMode==="ok"?"#E8F8EE":"#E9F2FD",null);
   // wifi bars
   const bars=Math.round(sig); for(let i=0;i<4;i++){ const h=10+i*9; c.fillStyle=i<bars?(bars<=1?RED:BLUE):"#B9C4D4"; c.fillRect(-18+i*11,38-h,8,h); }
@@ -114,7 +102,7 @@ function waves(ox,oy,a,t,alpha,maxR=520,dash=false,fadeTo=null){
     if(al<=0.01) continue; c.save(); c.globalAlpha=al*(fadeTo===null?1:1); c.lineWidth=10; c.strokeStyle=BLUE; c.lineCap="round";
     if(dash) c.setLineDash([22,18]); c.beginPath(); c.arc(ox,oy,r,a-0.55,a+0.55); c.stroke(); c.restore(); }
 }
-function wall(k){ if(k<=0) return; c.save(); c.globalAlpha=k; const x=520,w=70,y0=930,y1=FLOORY;
+function wall(k){ if(k<=0) return; c.save(); c.globalAlpha=k; const x=560,w=70,y0=930,y1=FLOORY;
   rrect(x,y0,w,y1-y0,6,"#C9764F",INK,8); c.strokeStyle=INK; c.lineWidth=4;
   for(let y=y0+40;y<y1;y+=40){ c.beginPath(); c.moveTo(x,y); c.lineTo(x+w,y); c.stroke(); }
   for(let y=y0,r=0;y<y1-40;y+=40,r++){ c.beginPath(); c.moveTo(x+(r%2?22:48),y); c.lineTo(x+(r%2?22:48),y+40); c.stroke(); }
@@ -171,7 +159,7 @@ function draw(t,st){
     cable(0); globe(t>=17.9&&t<21.2?ramp(t,17.9,.3):0);
     // --- scene 0: no wires
     if(t<5.27){ const k=ramp(t,2.45,0.45);
-      if(k>0){ c.save(); c.globalAlpha=k; c.setLineDash([16,14]); line([[PHONE.x+34,PHONE.y],[ROUTER.x-98,ROUTER.y]],7,"#8A93A3"); c.setLineDash([]);
+      if(k>0){ c.save(); c.globalAlpha=k; c.setLineDash([16,14]); line([[PHONE.x+40,PHONE.y],[ROUTER.x-98,ROUTER.y]],7,"#8A93A3"); c.setLineDash([]);
         const mx=(PHONE.x+ROUTER.x)/2, my=(PHONE.y+ROUTER.y)/2; line([[mx-44,my-44],[mx+44,my+44]],14,RED); line([[mx+44,my-44],[mx-44,my+44]],14,RED); c.restore(); } }
     // --- waves
     const radioA=Math.atan2(ROUTER.y-PHONE.y,ROUTER.x-PHONE.x);
@@ -183,19 +171,19 @@ function draw(t,st){
         c.save(); c.globalAlpha=al; c.lineWidth=10; c.strokeStyle=BLUE; c.lineCap="round"; c.beginPath(); c.arc(ROUTER.x-95,ROUTER.y-40,r,a-0.55,a+0.55); c.stroke(); c.restore(); } }
     if(t>=29.0&&t<DURATION){ waves(PHONE.x+30,PHONE.y,radioA,t,ramp(t,29,.4),520,false); waves(ROUTER.x-95,ROUTER.y-40,Math.PI+0.08,t+0.5,ramp(t,29,.4)*0.7,520,false); }
     // --- packets
-    if(t>=6.9&&t<9.2){ for(let i=0;i<3;i++){ const u=ramp(t,6.9+i*0.25,1.0); if(u>0&&u<1) packet(mix(PHONE.x+250,PHONE.x+8,ease(u)),PHONE.y-110-i*4+Math.sin(u*6)*8,mix(1,0.4,u),ORANGE,["01","10","11"][i]); } }
+    if(t>=6.9&&t<9.2){ for(let i=0;i<3;i++){ const u=ramp(t,6.9+i*0.25,1.0); if(u>0&&u<1) packet(mix(PHONE.x+250,PHONE.x+8,ease(u)),PHONE.y-130-i*4+Math.sin(u*6)*8,mix(1,0.4,u),ORANGE,["01","10","11"][i]); } }
     if(t>=13.3&&t<15.5){ for(let i=0;i<3;i++){ const u=ramp(t,13.3+i*0.25,0.9); if(u>0) packet(mix(ROUTER.x+20,ROUTER.x+20,u),mix(ROUTER.y-30,ROUTER.y-170-i*0,ease(u))-i*0,mix(0.4,1,u),ORANGE,["01","10","11"][i]), 0; } }
     if(t>=15.7&&t<18.3){ for(let i=0;i<2;i++){ const u=(t-15.9-i*0.55)/1.6; if(u>0&&u<1){ const p=along(CABLE,u); packet(p[0],p[1],0.9,ORANGE,i?"GET":"01"); } } }
     if(t>=19.4&&t<21.2){ for(let i=0;i<2;i++){ const u=(t-19.5-i*0.5)/1.4; if(u>0&&u<1){ const p=along([...CABLE].reverse(),u); packet(p[0],p[1],0.9,GREEN,i?"OK":"WEB"); } } }
     // --- people & props
-    person(210-(t>=23.7?ramp(t,23.7,1.0)*60:0)*(t<28.9?1:0)+(t>=28.9?0:0),t,mood,walk);
+    person(190,t,mood);
     phone(sig,t>=21.9&&t<23.5?"ok": t>=26.5&&t<28.9?"load":"idle",t);
     // question mark / labels in world space
-    bubble("?",210,780,ease(ramp(t,3.84,.25))*(1-ramp(t,5.0,.2)),90);
+    bubble("?",190,700,ease(ramp(t,3.84,.25))*(1-ramp(t,5.0,.2)),90);
     if(t>=22.0&&t<23.7){ const k=ease(ramp(t,22.0,.25)); c.save(); c.translate(PHONE.x+30,PHONE.y-210); c.scale(k,k);
       circle(0,0,70,"#fff",INK,7); c.strokeStyle=INK; c.lineWidth=7; c.beginPath(); c.arc(0,0,48,-Math.PI/2,-Math.PI/2+TAU*0.82*ramp(t,22.0,.4)); c.stroke(); line([[0,0],[0,-30]],7); c.restore();
       stage.drawText("0.05 s",PHONE.x+30,PHONE.y-300,{size:64,weight:900,color:INK,align:"center",strokeColor:PAPER,strokeWidth:12,alpha:k,role:"label"}); }
-    if(t>=23.5&&t<28.9){ stage.drawText("WALL",555,900,{size:52,weight:900,color:INK,align:"center",strokeColor:PAPER,strokeWidth:12,alpha:ramp(t,23.9,.3),role:"label"}); }
+    if(t>=23.5&&t<28.9){ stage.drawText("WALL",595,900,{size:52,weight:900,color:INK,align:"center",strokeColor:PAPER,strokeWidth:12,alpha:ramp(t,23.9,.3),role:"label"}); }
   });
   // ---- UI layer (not affected by camera): headline + step badge + captions
   const head = t<5.27?"HOW DOES WIFI WORK\nWITHOUT WIRES?": t<11.28?"1 · DATA → RADIO WAVES": t<15.57?"2 · WAVES → DATA": t<19.26?"3 · ROUTER → INTERNET": t<23.49?"4 · THE ANSWER COMES BACK": t<28.96?"WALLS + DISTANCE = SLOW WIFI":"WIFI = INVISIBLE RADIO";
