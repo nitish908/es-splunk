@@ -10,6 +10,9 @@ import { clamp, lerp, smoothstep, Easing, TAU } from "/core/runtime/motion.js";
 const POSES={}; await Promise.all(["think","point","idea","shrug","cheer","thumb"].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{POSES[n]=i;r();};i.src=`assets/${n}.png`;})));
 const T = __TIMING__;                       // narration timing from the TTS run
 const DURATION = T.total - 0.35 + 0.4;
+// the animation was timed to the first voice; map the new voice's line starts onto those times
+const OLD=[0,5.27,11.28,15.57,19.26,23.49,28.96,33.604], NEW=[...T.lines.map(l=>l.start),DURATION];
+function toOld(tn){ let i=0; while(i<NEW.length-2&&tn>=NEW[i+1]) i++; const u=(tn-NEW[i])/(NEW[i+1]-NEW[i]); return OLD[i]+u*(OLD[i+1]-OLD[i]); }
 const OLDT=[0,5.27,11.28,15.57,19.26,23.49,28.96,33.6], NEWT=[...T.lines.map(l=>l.start),DURATION];
 function warp(rt){ let i=0; while(i<NEWT.length-2&&rt>=NEWT[i+1]) i++; const k=clamp((rt-NEWT[i])/(NEWT[i+1]-NEWT[i]),0,1.5); return OLDT[i]+k*(OLDT[i+1]-OLDT[i]); }
 function unwarp(ot){ let i=0; while(i<OLDT.length-2&&ot>=OLDT[i+1]) i++; const k=(ot-OLDT[i])/(OLDT[i+1]-OLDT[i]); return NEWT[i]+k*(NEWT[i+1]-NEWT[i]); }
