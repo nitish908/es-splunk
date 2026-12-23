@@ -16,7 +16,7 @@ const Q=L[2].start-0.1, SYD=word(2,"sydney"), BUT=word(2,"but"), CAN=word(2,"can
 const C=L[3].start-0.15, SIT=L[3].speechEnd+0.12;
 const D=L[4].start-0.12, SRC=word(4,"source")-0.1, OPEN=word(4,"open"), CHECK=word(4,"check"), WALK=CHECK+0.55, DOOR=WALK+0.75;
 const END=L[5].start-0.15, BTN=[word(5,"like")-0.05,word(5,"share")-0.05,word(5,"subscribe")-0.05];
-const ev=[[0.1,"pop",.35],...[0.5,1.0,1.5,2.0].map(x=>[x,"click",.22]),[BONK,"sub_drop",.7],[BONK+0.05,"stamp",.55],[BRICK,"stamp",.5],
+const ev=[[0.1,"pop",.35],...[0.6,1.2,1.8,2.4,3.0,3.6].map(x=>[x,"click",.22]),[BONK,"sub_drop",.7],[BONK+0.05,"stamp",.55],[BRICK,"stamp",.5],
  [B+0.2,"whoosh",.4],[LOOK+0.3,"paper_flip",.4],[PRED,"pop",.45],[PRED+0.5,"data_tick",.35],[PRED+0.8,"data_tick",.35],[PRED+1.1,"data_tick",.35],[PICK,"click",.45],
  [SYD,"pop",.5],[BUT,"glitch",.45],[CAN,"chime",.55],[C,"whoosh",.45],[C+0.6,"pop",.45],[SIT,"glitch",.5],[SIT+0.08,"whoosh",.7],[SIT+1.0,"stamp",.45],
  [D,"whoosh",.4],[SRC,"pop",.45],[OPEN,"paper_flip",.55],[CHECK,"chime",.55],[DOOR,"whoosh",.45],[END,"pop",.35],[BTN[0],"pop",.55],[BTN[1],"pop",.55],[BTN[2],"chime",.55]];

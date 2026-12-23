@@ -24,6 +24,6 @@ Follow TechStick for simple tech, explained.
 Note: the bars on the screen are illustrations of "more likely / less likely", not measured numbers.
 
 ## Rebuild
-`tts.py` -> `build.py` -> `core/audio/mix_master.py --bgm finance_drive --bgm-gain 0.16` -> `core/render/render-video.mjs`. Uses `../movie_style/rig.js`.
+`../human_voice/` -> `build.py` -> `core/audio/mix_master.py --bgm finance_drive --bgm-gain 0.16` -> `core/render/render-video.mjs`. Uses `../movie_style/rig.js`.
 
-Voice: `en-US-GuyNeural` at +8%, the same as the WiFi video (chosen by the owner on 23 Dec 2026). The fast Brian version (26 s) and its script are in `previous/`.
+Voice: the human-sounding narrator in `../human_voice/` (23 Dec 2026, after the owner said the Guy voice felt robotic). Earlier versions are in `previous/`.
