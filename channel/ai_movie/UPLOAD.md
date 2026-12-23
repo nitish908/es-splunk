@@ -1,29 +1,30 @@
-# Why Does AI Make Things Up? (movie style, 35 s)
-Replaces the old-style cut in `week1/05`; post only one. Planned: Wed 23 Dec 2026, 6:30 PM.
+# AI Faked 6 Court Cases (why AI makes things up), movie style, 37 s
+File: `ai_faked_6_court_cases_short.mp4`. Thumbnail: `thumbnail_1080x1920.jpg`. Replaces every earlier "Why Does AI Make Things Up?" cut; post only one.
 
-**Title:** Why Does AI Make Things Up? 🤖 #shorts
+**Title:** AI Got This Lawyer Fined $5,000 😳 (True Story) #shorts
 
 **Description:**
 ```
-The AI was 100% sure. It was also wrong. 🤖
+A lawyer asked ChatGPT to find court cases for his lawsuit. It gave him six. None of them were real. 😳
 
-Why do chatbots make things up? On its own, a chatbot doesn't look up facts. It predicts which words are likely to come next, so an answer can sound right and still be wrong. This is often called an AI "hallucination".
+So why does AI make things up? It doesn't know what's true. It predicts which words are likely to come next, so a made-up answer can sound just as good as a real one. This is often called an AI "hallucination".
 
-Some AI tools can also search the web, which helps, but they can still make mistakes.
+True story: Mata v. Avianca, New York, 2023. The judge ordered a $5,000 penalty for the two lawyers and their firm.
 
-Simple tip: for anything important, ask for a source, then open it and check.
+Tip: for anything important, check the source yourself.
 
 Follow TechStick for simple tech, explained.
 
-#AI #ChatGPT #TechExplained #AIHallucination #Shorts
+#AI #ChatGPT #TechExplained #TrueStory #Shorts
 ```
-**Tags:** why does ai make things up, ai hallucination, chatgpt wrong answers, how chatgpt works, ai explained, chatbot, fact check ai, stickman animation, tech for beginners
+**Tags:** chatgpt lawyer, ai fake court cases, mata v avianca, ai hallucination, why does ai make things up, chatgpt wrong answers, ai explained, true story, stickman animation
 
-**Pinned comment:** What's the funniest wrong answer an AI ever gave you? 😂
+**Pinned comment:** Has an AI ever told you something completely made up? 😂 What was it?
 
-Note: the bars on the screen are illustrations of "more likely / less likely", not measured numbers.
+## Facts checked (23 Dec 2026)
+- Judge's order, Mata v. Avianca, S.D.N.Y., 22 June 2023: https://ctd.uscourts.gov/sites/default/files/Mata-v.-Avianca.pdf (six fake opinions; $5,000 penalty; the lawyer asked ChatGPT "Is Varghese a real case" and it said the cases were real).
+- The penalty was one $5,000 sum for two lawyers and their firm; the video shortens this to one lawyer.
+- The sentence typed on the phone in the video is an invented example.
 
 ## Rebuild
-`tts.py` -> `build.py` -> `core/audio/mix_master.py --bgm finance_drive --bgm-gain 0.16` -> `core/render/render-video.mjs`. Uses `../movie_style/rig.js`.
-
-Voice: `en-US-AndrewMultilingualNeural` recorded at normal speed, then sped up 1.12x: the same as the pyramid videos (owner's choice, 23 Dec 2026). `record_line.py N` records one line; `tts.py` places the lines. Earlier versions are in `previous/`.
+`one.py N` records line N of `lines.json` (Andrew voice), `place.py` times them, `build.py` writes the page, then mix and render as in `../movie_style/STYLE.md`.

@@ -6,21 +6,19 @@
 import { ExplainerStage } from "/core/runtime/stage.js";
 import { clamp, smoothstep, Easing, TAU, createRng } from "/core/runtime/motion.js";
 import { createStick } from "./rig.js";
-const T = {"voice": "en-US-GuyNeural", "total": 36.16, "lines": [{"text": "The AI said, walk straight ahead. It was very sure. It was also a wall.", "start": 0.25, "speechEnd": 6.153, "words": [{"w": "The", "s": 0.346, "e": 0.485}, {"w": "AI", "s": 0.508, "e": 0.809}, {"w": "said", "s": 0.832, "e": 1.145}, {"w": "walk", "s": 1.307, "e": 1.481}, {"w": "straight", "s": 1.492, "e": 1.793}, {"w": "ahead", "s": 1.816, "e": 2.187}, {"w": "It", "s": 3.005, "e": 3.167}, {"w": "was", "s": 3.19, "e": 3.363}, {"w": "very", "s": 3.375, "e": 3.63}, {"w": "sure", "s": 3.653, "e": 4.162}, {"w": "It", "s": 4.972, "e": 5.134}, {"w": "was", "s": 5.157, "e": 5.331}, {"w": "also", "s": 5.354, "e": 5.655}, {"w": "a", "s": 5.678, "e": 5.736}, {"w": "wall", "s": 5.759, "e": 6.153}]}, {"text": "Why does AI make things up? On its own, a chatbot doesn't look up facts. It predicts which words are likely to come next.", "start": 7.053, "speechEnd": 14.935, "words": [{"w": "Why", "s": 7.149, "e": 7.323}, {"w": "does", "s": 7.334, "e": 7.508}, {"w": "AI", "s": 7.531, "e": 7.797}, {"w": "make", "s": 7.809, "e": 8.006}, {"w": "things", "s": 8.029, "e": 8.26}, {"w": "up", "s": 8.283, "e": 8.538}, {"w": "On", "s": 9.356, "e": 9.518}, {"w": "its", "s": 9.541, "e": 9.692}, {"w": "own", "s": 9.703, "e": 9.935}, {"w": "a", "s": 10.12, "e": 10.166}, {"w": "chatbot", "s": 10.178, "e": 10.664}, {"w": "doesn't", "s": 10.675, "e": 10.953}, {"w": "look", "s": 10.976, "e": 11.138}, {"w": "up", "s": 11.162, "e": 11.277}, {"w": "facts", "s": 11.3, "e": 11.763}, {"w": "It", "s": 12.562, "e": 12.747}, {"w": "predicts", "s": 12.759, "e": 13.175}, {"w": "which", "s": 13.187, "e": 13.361}, {"w": "words", "s": 13.384, "e": 13.673}, {"w": "are", "s": 13.696, "e": 13.8}, {"w": "likely", "s": 13.824, "e": 14.148}, {"w": "to", "s": 14.171, "e": 14.263}, {"w": "come", "s": 14.287, "e": 14.495}, {"w": "next", "s": 14.518, "e": 14.935}]}, {"text": "The capital of Australia is, Sydney? Sounds likely. But it's Canberra.", "start": 15.285, "speechEnd": 20.921, "words": [{"w": "The", "s": 15.381, "e": 15.508}, {"w": "capital", "s": 15.531, "e": 15.937}, {"w": "of", "s": 15.96, "e": 16.052}, {"w": "Australia", "s": 16.075, "e": 16.608}, {"w": "is", "s": 16.619, "e": 16.851}, {"w": "Sydney", "s": 17.013, "e": 17.453}, {"w": "Sounds", "s": 18.259, "e": 18.711}, {"w": "likely", "s": 18.734, "e": 19.174}, {"w": "But", "s": 19.984, "e": 20.146}, {"w": "it's", "s": 20.169, "e": 20.319}, {"w": "Canberra", "s": 20.331, "e": 20.921}]}, {"text": "And when it isn't sure, it can still answer with total confidence.", "start": 21.421, "speechEnd": 24.666, "words": [{"w": "And", "s": 21.518, "e": 21.691}, {"w": "when", "s": 21.714, "e": 21.865}, {"w": "it", "s": 21.876, "e": 21.969}, {"w": "isn't", "s": 21.992, "e": 22.212}, {"w": "sure", "s": 22.235, "e": 22.548}, {"w": "it", "s": 22.733, "e": 22.802}, {"w": "can", "s": 22.825, "e": 22.964}, {"w": "still", "s": 22.987, "e": 23.242}, {"w": "answer", "s": 23.254, "e": 23.531}, {"w": "with", "s": 23.555, "e": 23.705}, {"w": "total", "s": 23.728, "e": 24.029}, {"w": "confidence", "s": 24.041, "e": 24.666}]}, {"text": "So for anything important, ask for a source. Then open it, and check.", "start": 26.666, "speechEnd": 31.284, "words": [{"w": "So", "s": 26.762, "e": 26.947}, {"w": "for", "s": 26.97, "e": 27.132}, {"w": "anything", "s": 27.144, "e": 27.514}, {"w": "important", "s": 27.537, "e": 28.0}, {"w": "ask", "s": 28.197, "e": 28.382}, {"w": "for", "s": 28.406, "e": 28.533}, {"w": "a", "s": 28.556, "e": 28.602}, {"w": "source", "s": 28.625, "e": 29.054}, {"w": "Then", "s": 29.872, "e": 30.115}, {"w": "open", "s": 30.138, "e": 30.393}, {"w": "it", "s": 30.416, "e": 30.531}, {"w": "and", "s": 30.74, "e": 30.844}, {"w": "check", "s": 30.867, "e": 31.284}]}, {"text": "Like, share and subscribe!", "start": 32.984, "speechEnd": 34.562, "words": [{"w": "Like", "s": 33.08, "e": 33.358}, {"w": "share", "s": 33.52, "e": 33.832}, {"w": "and", "s": 33.844, "e": 33.925}, {"w": "subscribe", "s": 33.948, "e": 34.562}]}]};
+const T = {"voice": "en-US-AndrewMultilingualNeural", "total": 36.83, "lines": [{"text": "A lawyer asked ChatGPT to find cases for his lawsuit. It gave him six perfect ones. There was just one problem. None of them were real.", "start": 0.1, "speechEnd": 7.767, "words": [{"w": "A", "s": 0.178, "e": 0.223}, {"w": "lawyer", "s": 0.223, "e": 0.569}, {"w": "asked", "s": 0.58, "e": 0.859}, {"w": "ChatGPT", "s": 0.859, "e": 1.808}, {"w": "to", "s": 2.042, "e": 2.142}, {"w": "find", "s": 2.142, "e": 2.477}, {"w": "cases", "s": 2.477, "e": 2.868}, {"w": "for", "s": 2.879, "e": 2.991}, {"w": "his", "s": 2.991, "e": 3.08}, {"w": "lawsuit.", "s": 3.08, "e": 3.627}, {"w": "It", "s": 3.973, "e": 4.04}, {"w": "gave", "s": 4.04, "e": 4.185}, {"w": "him", "s": 4.185, "e": 4.285}, {"w": "six", "s": 4.296, "e": 4.542}, {"w": "perfect", "s": 4.553, "e": 4.955}, {"w": "ones.", "s": 4.966, "e": 5.368}, {"w": "There", "s": 5.725, "e": 5.77}, {"w": "was", "s": 5.781, "e": 5.87}, {"w": "just", "s": 5.87, "e": 6.026}, {"w": "one", "s": 6.026, "e": 6.216}, {"w": "problem.", "s": 6.227, "e": 6.674}, {"w": "None", "s": 7.042, "e": 7.131}, {"w": "of", "s": 7.131, "e": 7.176}, {"w": "them", "s": 7.176, "e": 7.276}, {"w": "were", "s": 7.287, "e": 7.433}, {"w": "real.", "s": 7.444, "e": 7.767}]}, {"text": "He even asked it, is this a real case? And it said, yes.", "start": 8.117, "speechEnd": 11.432, "words": [{"w": "He", "s": 8.229, "e": 8.284}, {"w": "even", "s": 8.284, "e": 8.441}, {"w": "asked", "s": 8.441, "e": 8.731}, {"w": "it,", "s": 8.742, "e": 8.865}, {"w": "is", "s": 9.043, "e": 9.121}, {"w": "this", "s": 9.121, "e": 9.222}, {"w": "a", "s": 9.222, "e": 9.267}, {"w": "real", "s": 9.267, "e": 9.557}, {"w": "case?", "s": 9.557, "e": 10.059}, {"w": "And", "s": 10.416, "e": 10.472}, {"w": "it", "s": 10.472, "e": 10.539}, {"w": "said,", "s": 10.55, "e": 10.918}, {"w": "yes.", "s": 10.93, "e": 11.432}]}, {"text": "The judge was not impressed. Five thousand dollar fine.", "start": 11.732, "speechEnd": 14.433, "words": [{"w": "The", "s": 11.832, "e": 11.877}, {"w": "judge", "s": 11.877, "e": 12.145}, {"w": "was", "s": 12.156, "e": 12.268}, {"w": "not", "s": 12.268, "e": 12.48}, {"w": "impressed.", "s": 12.48, "e": 12.982}, {"w": "Five", "s": 13.406, "e": 13.585}, {"w": "thousand", "s": 13.585, "e": 13.897}, {"w": "dollar", "s": 13.897, "e": 14.098}, {"w": "fine.", "s": 14.109, "e": 14.433}]}, {"text": "So why did it lie to him? Here's the thing. It didn't. It has no idea what's true. It just keeps guessing the next word, like autocomplete on your phone.", "start": 15.383, "speechEnd": 23.062, "words": [{"w": "So", "s": 15.483, "e": 15.651}, {"w": "why", "s": 15.651, "e": 15.762}, {"w": "did", "s": 15.762, "e": 15.841}, {"w": "it", "s": 15.841, "e": 15.896}, {"w": "lie", "s": 15.896, "e": 16.086}, {"w": "to", "s": 16.086, "e": 16.175}, {"w": "him?", "s": 16.187, "e": 16.421}, {"w": "Here's", "s": 16.789, "e": 16.945}, {"w": "the", "s": 16.945, "e": 17.001}, {"w": "thing.", "s": 17.001, "e": 17.37}, {"w": "It", "s": 17.727, "e": 17.794}, {"w": "didn't.", "s": 17.794, "e": 18.084}, {"w": "It", "s": 18.452, "e": 18.497}, {"w": "has", "s": 18.497, "e": 18.664}, {"w": "no", "s": 18.664, "e": 18.843}, {"w": "idea", "s": 18.843, "e": 19.334}, {"w": "what's", "s": 19.334, "e": 19.524}, {"w": "true.", "s": 19.524, "e": 19.937}, {"w": "It", "s": 20.294, "e": 20.338}, {"w": "just", "s": 20.338, "e": 20.472}, {"w": "keeps", "s": 20.472, "e": 20.695}, {"w": "guessing", "s": 20.695, "e": 20.986}, {"w": "the", "s": 20.986, "e": 21.041}, {"w": "next", "s": 21.041, "e": 21.32}, {"w": "word,", "s": 21.332, "e": 21.566}, {"w": "like", "s": 21.577, "e": 21.711}, {"w": "autocomplete", "s": 21.823, "e": 22.526}, {"w": "on", "s": 22.526, "e": 22.626}, {"w": "your", "s": 22.626, "e": 22.704}, {"w": "phone.", "s": 22.704, "e": 23.062}]}, {"text": "And a made up answer sounds exactly as good as a real one.", "start": 23.362, "speechEnd": 26.688, "words": [{"w": "And", "s": 23.44, "e": 23.507}, {"w": "a", "s": 23.518, "e": 23.552}, {"w": "made", "s": 23.552, "e": 23.753}, {"w": "up", "s": 23.764, "e": 23.92}, {"w": "answer", "s": 23.931, "e": 24.322}, {"w": "sounds", "s": 24.534, "e": 24.846}, {"w": "exactly", "s": 24.846, "e": 25.449}, {"w": "as", "s": 25.449, "e": 25.572}, {"w": "good", "s": 25.583, "e": 25.918}, {"w": "as", "s": 25.996, "e": 26.119}, {"w": "a", "s": 26.119, "e": 26.152}, {"w": "real", "s": 26.152, "e": 26.465}, {"w": "one.", "s": 26.465, "e": 26.688}]}, {"text": "So before you trust it, ask where it got that. Then go check. Because the judge won't fine the AI. He'll fine you.", "start": 27.038, "speechEnd": 33.266, "words": [{"w": "So", "s": 27.127, "e": 27.228}, {"w": "before", "s": 27.228, "e": 27.462}, {"w": "you", "s": 27.462, "e": 27.529}, {"w": "trust", "s": 27.54, "e": 27.875}, {"w": "it,", "s": 27.886, "e": 28.009}, {"w": "ask", "s": 28.277, "e": 28.545}, {"w": "where", "s": 28.545, "e": 28.623}, {"w": "it", "s": 28.623, "e": 28.679}, {"w": "got", "s": 28.679, "e": 28.902}, {"w": "that.", "s": 28.902, "e": 29.203}, {"w": "Then", "s": 29.571, "e": 29.672}, {"w": "go", "s": 29.672, "e": 29.795}, {"w": "check.", "s": 29.806, "e": 30.196}, {"w": "Because", "s": 30.565, "e": 30.788}, {"w": "the", "s": 30.788, "e": 30.877}, {"w": "judge", "s": 30.877, "e": 31.179}, {"w": "won't", "s": 31.179, "e": 31.435}, {"w": "fine", "s": 31.435, "e": 31.759}, {"w": "the", "s": 31.77, "e": 31.826}, {"w": "AI.", "s": 31.826, "e": 32.306}, {"w": "He'll", "s": 32.674, "e": 32.775}, {"w": "fine", "s": 32.775, "e": 33.098}, {"w": "you.", "s": 33.109, "e": 33.266}]}, {"text": "Like, share and subscribe!", "start": 33.916, "speechEnd": 35.333, "words": [{"w": "Like,", "s": 34.005, "e": 34.162}, {"w": "share", "s": 34.184, "e": 34.552}, {"w": "and", "s": 34.675, "e": 34.775}, {"w": "subscribe!", "s": 34.787, "e": 35.333}]}]};
 const DURATION=T.total, L=T.lines, FLOOR=1400;
 const word=(li,w,nth=0)=>{ const m=L[li].words.filter(v=>v.w.toLowerCase().replace(/[^a-z']/g,"")===w); if(!m[nth]) throw new Error("no word "+w); return m[nth].s; };
-const BONK=word(0,"ahead")+0.35, BRICK=word(0,"wall")+0.1;
-const B=L[1].start-0.45, LOOK=word(1,"on"), PRED=word(1,"predicts")-0.15;
-const Q=L[2].start-0.1, SYD=word(2,"sydney"), BUT=word(2,"but"), CAN=word(2,"canberra");
-const C=L[3].start-0.15, SIT=L[3].speechEnd+0.12;
-const D=L[4].start-0.12, SRC=word(4,"source")-0.1, OPEN=word(4,"open"), CHECK=word(4,"check"), WALK=CHECK+0.55, DOOR=WALK+0.75;
-const END=L[5].start-0.15, BTN=[word(5,"like")-0.05,word(5,"share")-0.05,word(5,"subscribe")-0.05];
-const ev=[[0.1,"pop",.35],...[0.5,1.0,1.5,2.0].map(x=>[x,"click",.22]),[BONK,"sub_drop",.7],[BONK+0.05,"stamp",.55],[BRICK,"stamp",.5],
- [B+0.2,"whoosh",.4],[LOOK+0.3,"paper_flip",.4],[PRED,"pop",.45],[PRED+0.5,"data_tick",.35],[PRED+0.8,"data_tick",.35],[PRED+1.1,"data_tick",.35],[PRED+1.9,"click",.45],
- [SYD,"pop",.5],[BUT,"glitch",.45],[CAN,"chime",.55],[C,"whoosh",.45],[C+0.6,"pop",.45],[SIT,"glitch",.5],[SIT+0.08,"whoosh",.7],[SIT+1.0,"stamp",.45],
- [D,"whoosh",.4],[SRC,"pop",.45],[OPEN,"paper_flip",.55],[CHECK,"chime",.55],[DOOR,"whoosh",.45],[END,"pop",.35],[BTN[0],"pop",.55],[BTN[1],"pop",.55],[BTN[2],"chime",.55]];
+const SIX=word(0,"six"), NONE=word(0,"none"), ASK=L[1].start-0.1, YES=word(1,"yes"), CT=L[2].start-0.12, FIVE=word(2,"five"), LAND=word(2,"fine")+0.12;
+const X=L[3].start-0.12, DIDNT=word(3,"didn't"), TRUE=word(3,"true"), IDEA=word(3,"idea"), GUESS=word(3,"guessing")-0.15, AUTO=word(3,"autocomplete");
+const E=L[4].start-0.12, MADE=word(4,"made"), REAL=word(4,"real"), F=L[5].start-0.12, ASK2=word(5,"ask"), CHK=word(5,"check"), J=word(5,"because")-0.1, TOAI=word(5,"ai"), YOU=L[5].words[L[5].words.length-1].s;
+const END=L[6].start-0.15, BTN=[word(6,"like")-0.05,word(6,"share")-0.05,word(6,"subscribe")-0.05];
+const SH=[0,1,2,3,4,5].map(i=>0.3+i*(SIX+0.1)/6);
+const ev=[...SH.map(t=>[t,"paper_flip",.4]),[SIX+0.5,"chime",.35],...[0,1,2,3,4,5].map(i=>[NONE+i*0.09,"stamp",.4]),[ASK,"whoosh",.35],[ASK+0.4,"pop",.4],[YES,"chime",.45],[CT,"whoosh",.45],[FIVE,"stamp",.8],[FIVE+0.02,"sub_drop",.5],[LAND,"sub_drop",.7],[LAND+0.02,"paper_flip",.5],
+ [X,"whoosh",.4],[DIDNT,"pop",.4],[IDEA,"glitch",.35],...[0,1,2,3,4,5,6,7].map(i=>[GUESS+0.1+i*0.3,"click",.4]),[E,"whoosh",.35],[MADE,"stamp",.45],[REAL,"stamp",.45],[F,"whoosh",.35],[ASK2,"pop",.45],[CHK-0.3,"paper_flip",.4],[CHK+0.25,"glitch",.45],[J,"whoosh",.4],[TOAI,"pop",.35],[YOU,"stamp",.8],[YOU+0.02,"sub_drop",.6],
+ [END,"whoosh",.35],[BTN[0],"pop",.55],[BTN[1],"pop",.55],[BTN[2],"chime",.55]];
 const events=ev.map(([t,sfx,gain])=>({t,sfx,gain}));
-const stage=new ExplainerStage({id:"stick-ai-movie",title:"Why Does AI Make Things Up?",duration:DURATION,fps:30,chapters:[],events,bg:"#000"});
+const stage=new ExplainerStage({id:"stick-court",title:"AI Faked 6 Court Cases",duration:DURATION,fps:30,chapters:[],events,bg:"#000"});
 const c=stage.ctx;
 const { drawStick, lerpPose, seg, circle, ell, rrect, INK } = createStick(c);
 const mix=(a,b,k)=>a+(b-a)*k, io=Easing.easeInOutCubic, out=Easing.easeOutCubic;
@@ -28,74 +26,21 @@ const prog=(t,a,d)=>clamp((t-a)/d,0,1), ramp=(t,a,d)=>smoothstep(a,a+d,t), bell=
 const win=(x,a,b,f=0.3)=>ramp(x,a,f)*(1-ramp(x,b-f,f));
 const label=(s,x,y,size,col=INK,align="center")=>{ c.font=`900 ${size}px Inter,Arial,sans-serif`; c.textAlign=align; c.textBaseline="middle"; c.fillStyle=col; c.fillText(s,x,y); };
 
-// ================= choreography =================
 const stand=(x,o={})=>({x,y:FLOOR-200,lean:0.02,tilt:0,dir:1,face:"smile",blink:0,hf:[46,135],hb:[-46,135],ff:[x+34,FLOOR],fb:[x-34,FLOOR],...o});
 const mirror=(p)=>{ const f=(h)=>[-h[0],h[1]], g=(q)=>[2*p.x-q[0],q[1]]; return {...p,dir:-p.dir,lean:-p.lean,tilt:-p.tilt,hf:f(p.hf),hb:f(p.hb),ff:g(p.ff),fb:g(p.fb)}; };
 function walker(x,o={}){ const ph=x/95*Math.PI/1.15; const foot=a=>{ const q=((ph+a)%TAU+TAU)%TAU, s=q<Math.PI, u=s?q/Math.PI:(q-Math.PI)/Math.PI;
     return s?[x+mix(66,-66,u),FLOOR]:[x+mix(-66,66,io(u)),FLOOR-Math.sin(u*Math.PI)*58]; };
   const sw=Math.cos(ph); return {x,y:FLOOR-198-Math.abs(Math.sin(ph))*14,lean:0.1,tilt:0,dir:1,face:"smile",blink:0,hf:[-sw*84+10,112],hb:[sw*84-6,112],ff:foot(0),fb:foot(Math.PI),...o}; }
-const HIT=1012, SX=880;
-function shotA(t){
-  if(t<BONK){ const k=t/BONK; return walker(mix(600,HIT,k),{lean:0.12+0.04*Math.sin(t*5)}); }
-  const flat=stand(HIT,{lean:0.1,face:"pain",y:FLOOR-196,hf:[92,-70],hb:[76,-110],ff:[HIT+10,FLOOR],fb:[HIT-50,FLOOR]});
-  const sit={x:SX,y:FLOOR-54,lean:-0.24,tilt:0.12,dir:1,face:t<BONK+1.6?"pain":t<BRICK?"sad":t<BRICK+0.7?"pain":"sad",blink:0,hf:[92,96],hb:[-86,128],ff:[SX+205,FLOOR-8],fb:[SX+160,FLOOR-4]};
-  if(t<BONK+0.45) return lerpPose(walker(HIT),flat,out(prog(t,BONK,0.08)));
-  const k=Easing.easeInCubic(prog(t,BONK+0.45,0.45)); const p=lerpPose(flat,sit,k); p.y-=Math.sin(k*Math.PI)*46;
-  const h=bell(t,BRICK,0.35); p.y+=h*10; p.lean-=h*0.1; if(t>BONK+1.8&&t<BRICK) p.hf=[mix(92,128,0.5+0.5*Math.sin(t*4)),30];
-  return p; }
-function shotB(t){
-  const up=stand(SX,{face:"focus",tilt:-0.08,lean:-0.02+Math.sin(t*1.6)*0.03,y:FLOOR-200+Math.sin(t*2.2)*4,hf:[62+Math.sin(t*3)*6,-34],hb:[-58,120]});   // scratching his chin, looking at the screen
-  let p=mirror(up);
-  if(t>PRED&&t<Q) p=mirror({...up,face:"smile",hf:[96,18+Math.sin(t*6)*24],hb:[-58,120]});
-  if(t>=SYD-0.05&&t<BUT){ const h=Math.abs(Math.sin((t-SYD)*6))*44; p=mirror({...up,face:"happy",y:FLOOR-200-h,hf:[104,-120],hb:[-104,-110],ff:[SX+44,FLOOR-h*0.8],fb:[SX-44,FLOOR-h*0.6]}); }
-  if(t>=BUT){ const j=bell(t,BUT,0.4); p=mirror({...up,face:t<CAN+0.5?"shock":"focus",y:FLOOR-200-j*36,lean:-0.08-j*0.08,hf:[84,-20],hb:[-92,-10]}); }
-  return lerpPose(shotA(B),p,io(prog(t,B,0.6))); }
-const CX=2270, SEAT=FLOOR-250;
-function shotC(t){
-  const W0=C+0.95, W1=SIT-0.62;
-  if(t<W0) return stand(2062,{face:t<C+0.5?"focus":"smile",hf:[74,20+Math.sin(t*6)*18],hb:[-50,126],y:FLOOR-200+Math.sin(t*3)*3});
-  if(t<W1) return walker(mix(2062,CX-128,prog(t,W0,W1-W0)));
-  const near=walker(CX-128), turn=mirror(stand(CX-110,{face:"smile",hf:[60,110],hb:[-70,60]}));
-  const seat={...turn,x:CX-10,y:SEAT-8,lean:0.02,ff:[CX-150,FLOOR-8],fb:[CX-118,FLOOR],hf:[-60,100],hb:[60,100]};
-  if(t<SIT) return lerpPose(lerpPose(near,turn,io(prog(t,W1,0.25))),seat,io(prog(t,SIT-0.36,0.36)));
-  const k=prog(t,SIT+0.06,0.95), x=mix(CX-10,2062,k), air=Math.sin(k*Math.PI)*285;
-  if(k<1) return {...seat,face:"shock",x,y:mix(SEAT-8,FLOOR-200,k)-air,lean:-0.12,hf:[-104,-112+Math.sin(t*26)*26],hb:[104,-112+Math.cos(t*26)*26],ff:[x-70+Math.sin(t*24)*40,mix(FLOOR-40,FLOOR,k)-air*0.92],fb:[x+66-Math.sin(t*24)*40,mix(FLOOR-40,FLOOR,k)-air*0.86]};
-  const h=Math.abs(Math.sin((t-SIT)*9))*30; return mirror(stand(2062,{face:"pain",y:FLOOR-196-h,lean:0.2,hf:[-40,118],hb:[-74,120],ff:[2092,FLOOR-h],fb:[2032,FLOOR-h*0.5]})); }
-const DX=2770, GOAL=3090;
-function shotD(t){
-  const no=mirror(stand(DX,{face:"focus",hf:[118,-26+Math.sin(t*7)*8],hb:[-54,124],lean:-0.04}));                                 // hand up: not so fast
-  const read=stand(DX,{face:t<CHECK?"focus":"happy",tilt:0.05,y:FLOOR-200+Math.sin(t*2.6)*4,hf:[112,14],hb:[92,40]});
-  if(t<WALK){ const p=lerpPose(no,read,io(prog(t,SRC-0.45,0.35))); const h=bell(t,CHECK,0.4); p.y-=h*40; p.ff=[p.ff[0],p.ff[1]-h*26]; p.fb=[p.fb[0],p.fb[1]-h*20]; return p; }
-  const w=walker(mix(DX,GOAL,io(prog(t,WALK,1.05))),{face:"happy"}); return lerpPose(read,w,ramp(t,WALK,0.2)); }
-function shotE(t){ const j=Math.sin(prog(t,END+0.05,0.55)*Math.PI), up=t<BTN[2]+0.6;
-  const h=stand(GOAL,{face:"happy",y:FLOOR-200-j*120+Math.sin(t*3)*4,hf:up?[104,-118+Math.sin(t*8)*10]:[118,-20],hb:up?[-104,-112-Math.sin(t*8)*10]:[-58,112],ff:[GOAL+48,FLOOR-j*90],fb:[GOAL-48,FLOOR-j*70]});
-  return lerpPose(shotD(END),h,io(prog(t,END,0.3))); }
-const poseAt=t=>t<B?shotA(t):t<C?shotB(t):t<D?shotC(t):t<END?shotD(t):shotE(t);
-
-// ================= the set =================
 let DECOR=true;
 function room(t,cx){
   c.fillStyle="#E9DCC0"; c.fillRect(-1500,-1600,7500,FLOOR+1600); c.fillStyle="rgba(120,90,60,0.09)"; for(let x=-1500;x<6000;x+=130) c.fillRect(x,-1600,46,FLOOR+1600);
-  c.save(); c.translate((cx-(cx<1500?740:cx<2500?2060:2960))*0.2,0);
-  c.globalAlpha=1-ramp(t,END-0.25,0.3); for(const wx of (cx<1500||!DECOR)?[]:cx<2500?[2290]:[2440]){ rrect(wx,430,270,250,18,"#1F2B4D",INK,13); const r=createRng(wx); for(let i=0;i<12;i++) circle(wx+20+r()*260,450+r()*200,2+r()*3,`rgba(255,255,255,${0.5+0.5*Math.sin(t*2+i)})`,null); circle(wx+200,505,34,"#FFF3C4",null); seg([[wx+135,430],[wx+135,680]],9); }
-  c.globalAlpha=1; for(const sx of DECOR?[1720]:[]){ for(let r=0;r<1;r++){ const y=590; rrect(sx,y,520,20,6,"#8C5A36",INK,9); const g=createRng(sx+r); let x=sx+16; while(x<sx+480){ const w=24+g()*20,h=84+g()*44; rrect(x,y-h,w,h,4,["#B5483D","#3E7C8C","#D98A3D","#4C9A8A","#5B73B8"][Math.floor(g()*5)],INK,6); x+=w+5; } } }
+  c.save(); c.translate((cx-(cx<1500?740:cx<2500?2060:2940))*0.2,0);
+  c.globalAlpha=1-ramp(t,END-0.7,0.2); for(const wx of (cx<1500||!DECOR)?[]:cx<2500?[]:[]){ rrect(wx,430,270,250,18,"#1F2B4D",INK,13); const r=createRng(wx); for(let i=0;i<12;i++) circle(wx+20+r()*260,450+r()*200,2+r()*3,`rgba(255,255,255,${0.5+0.5*Math.sin(t*2+i)})`,null); circle(wx+200,505,34,"#FFF3C4",null); seg([[wx+135,430],[wx+135,680]],9); }
+  c.globalAlpha=1; for(const sx of cx<1500?[]:[]){ for(let r=0;r<1;r++){ const y=590; rrect(sx,y,520,20,6,"#8C5A36",INK,9); const g=createRng(sx+r); let x=sx+16; while(x<sx+480){ const w=24+g()*20,h=84+g()*44; rrect(x,y-h,w,h,4,["#B5483D","#3E7C8C","#D98A3D","#4C9A8A","#5B73B8"][Math.floor(g()*5)],INK,6); x+=w+5; } } }
   c.restore();
   c.fillStyle="#B98A5E"; c.fillRect(-1500,FLOOR,7500,2000); c.fillStyle="#A87A50"; c.fillRect(-1500,FLOOR,7500,26);
   for(let x=-1500;x<6000;x+=210) seg([[x,FLOOR+26],[x-(x-cx)*0.5,FLOOR+900]],3); seg([[-1500,FLOOR],[6000,FLOOR]],10);
 }
-function lamp(lx){ seg([[lx,FLOOR],[lx,FLOOR-600]],13); ell(lx,FLOOR,66,13,INK); c.fillStyle="#FFCF66"; c.beginPath(); c.moveTo(lx-76,FLOOR-580); c.lineTo(lx-44,FLOOR-686); c.lineTo(lx+44,FLOOR-686); c.lineTo(lx+76,FLOOR-580); c.closePath(); c.fill(); c.strokeStyle=INK; c.lineWidth=10; c.stroke();
-  const g=c.createRadialGradient(lx,FLOOR-580,20,lx,FLOOR-460,500); g.addColorStop(0,"rgba(255,205,110,0.4)"); g.addColorStop(1,"rgba(255,205,110,0)"); c.fillStyle=g; c.fillRect(lx-500,FLOOR-1080,1000,1200); }
-function wall(t){ const s=bell(t,BONK,0.35)*Math.sin(t*90)*9; c.save(); c.translate(s,0); rrect(1118,560,112,FLOOR-560,8,"#C9764F",INK,11);
-  for(let y=612,r=0;y<FLOOR-20;y+=52,r++){ seg([[1118,y],[1230,y]],5); seg([[1118+(r%2?36:76),y],[1118+(r%2?36:76),Math.min(y+52,FLOOR)]],5); } c.restore(); }
-function cactus(t){ const w=bell(t,SIT,0.5)*Math.sin(t*50)*0.05; c.save(); c.translate(CX,FLOOR); c.rotate(w);
-  c.fillStyle="#C77B4A"; c.beginPath(); c.moveTo(-74,-96); c.lineTo(74,-96); c.lineTo(56,0); c.lineTo(-56,0); c.closePath(); c.fill(); c.strokeStyle=INK; c.lineWidth=10; c.stroke(); rrect(-84,-118,168,30,8,"#D98D5B",INK,9);
-  rrect(-52,-250,104,134,50,"#3E9C53",INK,11); seg([[52,-170],[104,-170],[104,-214]],38); c.strokeStyle="#3E9C53"; c.lineWidth=20; c.beginPath(); c.moveTo(46,-170); c.lineTo(104,-170); c.lineTo(104,-214); c.stroke();
-  for(const [x,y,a] of [[-52,-160,3.1],[-52,-205,3.3],[-34,-246,4.2],[0,-252,4.7],[32,-246,5.2],[-16,-170,3.4],[18,-196,0],[8,-150,0.3],[104,-226,4.7],[122,-190,0]]) seg([[x,y],[x+Math.cos(a)*22,y+Math.sin(a)*22]],5);
-  c.restore(); }
-function door(t){ const k=io(prog(t,DOOR,0.6)); const x=3245,w=210,h=540; if(k>0){ const g=c.createRadialGradient(x+w/2,FLOOR-h/2,40,x+w/2,FLOOR-h/2,620); g.addColorStop(0,`rgba(255,236,170,${0.75*k})`); g.addColorStop(1,"rgba(255,236,170,0)"); c.fillStyle=g; c.fillRect(x-560,FLOOR-h-420,w+1120,h+520); }
-  rrect(x-16,FLOOR-h-16,w+32,h+16,10,"#8C5A36",INK,10); c.fillStyle="#FFF3C4"; c.fillRect(x,FLOOR-h,w,h);
-  const dw=w*(1-k*0.8); rrect(x+w-dw,FLOOR-h,dw,h,6,"#B5483D",INK,9); if(k<0.5) circle(x+34,FLOOR-h/2,12,"#FFD23F",INK,5);
-  rrect(x+12,FLOOR-h-92,w-24,60,12,"#2FB36B",INK,8); label("EXIT",x+w/2,FLOOR-h-60,42,"#fff"); }
 // the AI helper: a friendly robot, always certain
 function robot(x,t,o={}){ const bob=Math.sin(t*3)*4, talk=o.talk?Math.abs(Math.sin(t*15)):0; ell(x,FLOOR+8,110,18,"rgba(0,0,0,0.2)");
   for(const s of [-46,46]){ circle(x+s,FLOOR-24,26,"#5D6B7E",INK,9); circle(x+s,FLOOR-24,7,INK,null); }
@@ -112,32 +57,11 @@ function bubble(lines,x,y,k,tx,ty,size=56){ if(k<=0) return; const s=Easing.ease
   c.save(); c.globalAlpha=Math.min(1,k*2); c.translate(tx,ty); c.scale(s,s); c.translate(-tx,-ty);
   c.beginPath(); c.moveTo(tx-26,y+h/2-8); c.lineTo(tx,ty); c.lineTo(tx+34,y+h/2-8); c.closePath(); c.fillStyle="#fff"; c.fill(); c.strokeStyle=INK; c.lineWidth=9; c.lineJoin="round"; c.stroke();
   rrect(x-w/2,y-h/2,w,h,34,"#fff",INK,9); c.fillStyle="#fff"; c.fillRect(tx-20,y+h/2-14,48,14); lines.forEach((l,i)=>label(l,x,y+(i-(lines.length-1)/2)*size*1.2+3,size)); c.restore(); }
-// pull-down screen: how the next word gets picked
-function screen(t){ const k=io(prog(t,B+0.15,0.55))*(1-io(prog(t,C-0.3,0.3))); if(k<=0) return; const x=275,w=800,h=400,y=mix(-420,440,k);
-  seg([[x+80,-600],[x+80,y]],7); seg([[x+w-80,-600],[x+w-80,y]],7); rrect(x,y,w,h,26,"#FFFDF6",INK,13);
-  c.save(); c.beginPath(); c.roundRect(x+6,y+6,w-12,h-12,20); c.clip(); const mx=x+w/2;
-  const a=win(t,LOOK-0.1,PRED,0.25); if(a>0){ c.globalAlpha=a; for(const s of [-1,1]){ c.beginPath(); c.moveTo(mx,y+92); c.quadraticCurveTo(mx+s*70,y+62,mx+s*150,y+86); c.lineTo(mx+s*150,y+232); c.quadraticCurveTo(mx+s*70,y+208,mx,y+238); c.closePath(); c.fillStyle="#CFE3F2"; c.fill(); c.strokeStyle=INK; c.lineWidth=9; c.stroke(); for(let i=0;i<3;i++) seg([[mx+s*28,y+124+i*30],[mx+s*122,y+116+i*30]],5); }
-    const z=out(prog(t,LOOK+0.55,0.25)); if(z>0){ c.strokeStyle="#E5483B"; c.lineWidth=20; c.beginPath(); c.moveTo(mx-150,y+60); c.lineTo(mx-150+300*z,y+60+190*z); c.stroke(); } label("NOT LOOKING UP FACTS",mx,y+318,52,"#E5483B"); c.globalAlpha=1; }
-  const qk=win(t,B+0.6,LOOK,0.25); if(qk>0){ c.globalAlpha=qk; const s=1+0.06*Math.sin(t*5); c.save(); c.translate(mx,y+206); c.scale(s,s); label("?",0,0,290,"#F28C28"); c.restore(); c.globalAlpha=1; }
-  const quiz=(alpha,text,opts,t0,pick,final)=>{ if(alpha<=0) return; c.globalAlpha=alpha; label(text,mx,y+62,46); 
-    const slot=final||(pick>0?opts[0][0]:""); const col=final?"#2FB36B":(t>=BUT&&t>=Q)?"#E5483B":"#2F7DE1"; rrect(mx-170,y+98,340,72,16,slot?col:"#EFE9DA",INK,7); if(slot){ const s=final?1+0.12*bell(t,CAN,0.35):1+0.12*bell(t,pick,0.3); c.save(); c.translate(mx,y+136); c.scale(s,s); label(slot,0,0,46,"#fff"); c.restore(); }
-    opts.forEach(([n,v],i)=>{ const yy=y+212+i*58, g=out(prog(t,t0+0.35+i*0.28,0.5)); label(n,x+250,yy,36,INK,"right"); rrect(x+274,yy-18,440,36,12,"#E6DFCD",null); if(g>0.03) rrect(x+274,yy-18,Math.max(26,440*v*g),36,12,i===0?"#F28C28":"#8FB4C9",INK,5); }); c.globalAlpha=1; };
-  quiz(win(t,PRED-0.1,Q+0.02,0.25),"The cat sat on the…",[["MAT",0.92],["SOFA",0.5],["MOON",0.08]],PRED,t>PRED+1.9?PRED+1.9:0,"");
-  quiz(ramp(t,Q,0.25),"The capital of Australia is…",[["SYDNEY",0.88],["CANBERRA",0.66],["PIZZA",0.05]],Q-0.2,t>=SYD?SYD:0,t>=CAN?"CANBERRA":"");
-  c.restore(); }
-// the source: a floor plan he opens and checks
-function source(t){ const k=win(t,SRC,WALK+0.5,0.25); if(k<=0) return; const s=Easing.easeOutBack(prog(t,SRC,0.4),1.4), x=2745,y=455,w=470,h=330, o=io(prog(t,OPEN,0.4)); c.save(); c.globalAlpha=k; c.translate(x+w/2,y+h/2); c.scale(s,s); c.translate(-x-w/2,-y-h/2);
-  rrect(x,y,w,h,22,"#FFFDF6",INK,12);
-  if(o<0.5){ c.save(); c.translate(x+w/2,0); c.scale(1-o*2,1); c.translate(-x-w/2,0); rrect(x+6,y+6,w-12,h-12,16,"#3E7C8C",null); label("SOURCE",x+w/2,y+138,82,"#fff"); label("BUILDING FLOOR PLAN",x+w/2,y+222,34,"#FFD23F"); c.restore(); }
-  else { c.save(); c.translate(x+w/2,0); c.scale(o*2-1,1); c.translate(-x-w/2,0); label("FLOOR PLAN",x+w/2,y+46,42); seg([[x+50,y+90],[x+420,y+90]],9); seg([[x+50,y+90],[x+50,y+280]],9); seg([[x+50,y+280],[x+420,y+280]],9); seg([[x+420,y+90],[x+420,y+140]],9); seg([[x+420,y+230],[x+420,y+280]],9);
-    c.strokeStyle="#2F7DE1"; c.lineWidth=9; c.setLineDash([16,16]); c.lineDashOffset=-t*50; c.beginPath(); c.moveTo(x+130,y+186); c.lineTo(x+312,y+186); c.stroke(); c.setLineDash([]); circle(x+100,y+186,20,"#fff",INK,8); label("EXIT",x+376,y+186,36,"#2FB36B"); c.restore(); }
-  const v=Easing.easeOutBack(prog(t,CHECK,0.35),2); if(v>0){ c.save(); c.translate(x+w-20,y+18); c.scale(v,v); circle(0,0,56,"#2FB36B",INK,10); c.strokeStyle="#fff"; c.lineWidth=16; c.lineCap="round"; c.lineJoin="round"; c.beginPath(); c.moveTo(-24,2); c.lineTo(-6,20); c.lineTo(26,-18); c.stroke(); c.restore(); }
-  c.restore(); }
 function stars(x,y,t,a){ if(a<=0) return; c.save(); c.globalAlpha=a; for(let i=0;i<3;i++){ const an=t*5+i*TAU/3, X=x+Math.cos(an)*118, Y=y+Math.sin(an)*30; c.beginPath(); for(let j=0;j<10;j++){ const r=j%2?12:28, q=-Math.PI/2+j*Math.PI/5; j?c.lineTo(X+Math.cos(q)*r,Y+Math.sin(q)*r):c.moveTo(X+Math.cos(q)*r,Y+Math.sin(q)*r); } c.closePath(); c.fillStyle="#FFD23F"; c.fill(); c.lineWidth=6; c.strokeStyle=INK; c.stroke(); } c.restore(); }
 function dust(t,at,x,n=7){ const k=(t-at)/0.6; if(k<=0||k>=1) return; const r=createRng(Math.round(at*100)); for(let i=0;i<n;i++){ const d=(r()-0.5)*2; c.globalAlpha=(1-k)*0.8; circle(x+d*(50+k*190),FLOOR-6-r()*70*out(k),12+r()*20*(1-k*0.5),"#F6EBD6",INK,4); c.globalAlpha=1; } }
 function comic(text,x,y,t,at,dur,size,color,rot){ const k=(t-at)/dur; if(k<=0||k>=1) return; const s=Easing.easeOutBack(clamp(k*4,0,1),2.2); c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s); c.globalAlpha=clamp((1-k)*5,0,1);
   c.font=`900 ${size}px Inter,Arial,sans-serif`; c.textAlign="center"; c.textBaseline="middle"; c.lineWidth=size*0.22; c.strokeStyle=INK; c.lineJoin="round"; c.strokeText(text,0,0); c.fillStyle=color; c.fillText(text,0,0); c.restore(); }
-const HI=new Set(["wall","sure","ai","facts","predicts","likely","sydney","canberra","confidence","source","check","important"]);
+const HI=new Set(["chatgpt","six","none","real","yes","fine","lie","true","guessing","autocomplete","made","ask","check","ai","you","judge","dollar","thousand","five"]);
 const WEAK=new Set(["the","to","a","of","and","your","is","you're","back"]);
 function chunks(l){ const out=[]; let cur=[]; const toks=l.text.split(/\s+/), n=l.words.length;
   l.words.forEach((w,i)=>{ w.t=toks[i]; cur.push(w); const left=n-1-i, punct=/[.?!,]$/.test(toks[i]||""), weak=WEAK.has(w.w.toLowerCase());
@@ -145,7 +69,8 @@ function chunks(l){ const out=[]; let cur=[]; const toks=l.text.split(/\s+/), n=
     if(i===n-1||(endS&&cur.length>=2)||(punct&&cur.length>=3)||(cur.length>=4&&!weak&&left>1&&!nextP)||cur.length>=6){ out.push({words:cur,start:cur[0].s-0.05}); cur=[]; } });
   const nextLine=L[L.indexOf(l)+1];
   out.forEach((o,i)=>o.end=out[i+1]?out[i+1].start:Math.min(l.speechEnd+0.9,nextLine?nextLine.start-0.02:DURATION)); return out; }
-const CAPS=L.slice(0,5).flatMap(chunks);
+const CAPS=L.slice(0,6).flatMap(chunks);
+CAPS.forEach(k=>{ k.end=Math.min(k.end,END); });
 function captions(rt,st){ const cap=CAPS.find(k=>rt>=k.start&&rt<k.end); if(!cap) return;
   const k=out(clamp((rt-cap.start)/0.14,0,1)), size=72, words=cap.words; const txt=words.map(w=>(w.t||w.w).toUpperCase());
   c.save(); c.font=`900 ${size}px Inter,Arial,sans-serif`; const gap=size*0.34, wid=txt.map(s=>c.measureText(s).width);
@@ -161,45 +86,87 @@ function panel(st,text,y,size,a,col){ if(a<=0) return; c.save(); c.globalAlpha=a
   st.drawText(text,st.W/2,y+3,{size,weight:900,color:col,align:"center",baseline:"middle",alpha:a,maxWidth:w-60,role:"headline"}); }
 
 
-// ================= camera: hard cuts between shots, slow moves inside them =================
-const CAM=[[0,0.95,755,1000],[BONK,1.0,745,1000],[BONK+0.9,1.04,735,1010],[B,1.04,735,1010],[B+0.7,0.98,715,1000],[C-0.001,1.02,715,1000],
- [C,1.0,2050,1010],[SIT-0.1,1.04,2060,1010],[SIT+0.5,0.98,2060,930],[SIT+1.05,1.04,2050,1010],[D-0.001,1.06,2050,1010],
- [D,0.94,2935,990],[WALK,0.96,2940,990],[END-0.5,0.95,2940,985],[END+0.05,1.02,3010,765],[99,1.05,3010,770]];
-function camera(t){ let i=0; while(i<CAM.length-2&&t>=CAM[i+1][0]) i++; const a=CAM[i],b=CAM[i+1], k=b[0]-a[0]>0.01?io(prog(t,a[0],b[0]-a[0])):1; const cut=b[0]-a[0]<=0.01;
-  const m=cut?{zoom:a[1],cx:a[2],cy:a[3]}:{zoom:mix(a[1],b[1],k),cx:mix(a[2],b[2],k),cy:mix(a[3],b[3],k)};
-  const s=Math.max(t>BONK?Math.exp(-(t-BONK)*7):0,t>BRICK?Math.exp(-(t-BRICK)*9)*0.5:0,t>SIT+1.0&&t<D?Math.exp(-(t-SIT-1)*8)*0.6:0); m.cx+=Math.sin(t*71)*15*s; m.cy+=Math.cos(t*83)*20*s; return m; }
+
+// ================= shots =================
+function lawyer(p){ const s=drawStick(p), a=Math.atan2(s.hy-s.ny,s.hx-s.nx)-Math.PI/2; c.save(); c.translate(s.nx,s.ny+6); c.rotate(a); c.beginPath(); c.moveTo(-9,4); c.lineTo(9,4); c.lineTo(15,66); c.lineTo(0,86); c.lineTo(-15,66); c.closePath(); c.fillStyle="#E5483B"; c.fill(); c.strokeStyle="#fff"; c.lineWidth=4; c.stroke(); c.restore(); return s; }   // red tie
+function shadow(p){ const h=clamp((FLOOR-Math.max(p.ff[1],p.fb[1]))/400,0,1); c.globalAlpha=0.25*(1-h*0.7); ell(p.x,FLOOR+10,105*(1-h*0.4),20,"#000"); c.globalAlpha=1; }
+function sheet(x,y,w,h,title,rot=0,stamp=0,col="#E5483B",word_="FAKE"){ c.save(); c.translate(x,y); c.rotate(rot); rrect(-w/2,-h/2,w,h,10,"#FFFDF6",INK,7); label(title,0,-h/2+h*0.17,Math.min(h*0.17,w*0.15)); for(let i=0;i<4;i++) seg([[-w*0.36,-h*0.1+i*h*0.14],[w*(i===3?0.08:0.36),-h*0.1+i*h*0.14]],4); 
+  if(stamp>0){ const s=1+1.4*(1-stamp); c.globalAlpha*=Math.min(1,stamp*1.6); c.translate(0,h*0.13); c.rotate(-0.13); c.scale(s,s); c.font=`900 ${h*0.3}px Inter,Arial,sans-serif`; const q=c.measureText(word_).width+h*0.2; rrect(-q/2,-h*0.21,q,h*0.42,10,"rgba(255,253,246,0.94)",col,8); label(word_,0,2,h*0.3,col); } c.restore(); }
+const sheetAt=i=>[410+(i%3)*265,545+Math.floor(i/3)*195];
+const LX=890;
+function office(t){
+  const bye=io(prog(t,ASK-0.05,0.35)), by=-700*bye; c.save(); c.translate(0,by); rrect(255,428,840,420,24,"#C99B62",INK,13); c.restore();
+  let p;
+  if(t<NONE-0.1){ const h=Math.abs(Math.sin(t*5.2))*(t>SIX?40:14); p=mirror(stand(LX,{face:"happy",y:FLOOR-200-h,hf:[t>SIX?104:92,t>SIX?-112:-30+Math.sin(t*7)*20],hb:[t>SIX?-104:-60,t>SIX?-108:116],ff:[LX+42,FLOOR-h*0.8],fb:[LX-42,FLOOR-h*0.6]})); }
+  else if(t<ASK){ const j=bell(t,NONE,0.45); p=mirror(stand(LX,{face:"shock",y:FLOOR-200-j*70,lean:-0.1-j*0.08,hf:[86,-62],hb:[-86,-62],ff:[LX+48,FLOOR-j*46],fb:[LX-48,FLOOR-j*30]})); }
+  else p=mirror(stand(LX,{face:t<YES?"focus":t<YES+0.35?"focus":"smile",lean:0.05*Math.sin(t*2),y:FLOOR-200+Math.sin(t*3)*4,hf:[124,62+Math.sin(t*5)*8],hb:[-54,122]}));
+  robot(385,t,{point:t<ASK?1:0,shades:t>YES-0.15,talk:t<SIX+0.5||(t>YES&&t<CT)}); shadow(p); const s=lawyer(p);
+  if(t>=ASK){ const h=s.aF[2]; sheet(h[0]-6,h[1]-52,112,136,"CASE",0.08); }
+  for(let i=0;i<6;i++){ const k=io(prog(t,SH[i],0.5)); if(k<=0) continue; const [gx,gy]=sheetAt(i), x=mix(500,gx,k), y=mix(1190,gy,k)-Math.sin(k*Math.PI)*110+(k>=1?by:0); c.save(); sheet(x,y,mix(90,232,k),mix(66,170,k),"CASE "+(i+1),(1-k)*5,t>NONE?prog(t,NONE+i*0.09,0.16):0); c.restore(); }
+  bubble(["IS THIS A","REAL CASE?"],800,720,win(t,ASK+0.3,CT+0.2,0.2),880,868,56); bubble(["YES!"],405,775,win(t,YES-0.05,CT+0.2,0.16),398,930,84); }
+const JX=2345, TOP=FLOOR-400;
+function court(t){
+  c.fillStyle="#7A4B2E"; c.fillRect(1100,-1600,1950,FLOOR+1600); for(let x=1100;x<3050;x+=150){ c.fillStyle="rgba(0,0,0,0.13)"; c.fillRect(x,-1600,12,FLOOR+1600); c.fillStyle="rgba(255,220,170,0.06)"; c.fillRect(x+12,-1600,8,FLOOR+1600); }
+  c.fillStyle="#5E3821"; c.fillRect(1100,FLOOR-190,1950,190); seg([[1100,FLOOR-190],[3050,FLOOR-190]],9); seg([[1100,FLOOR],[3050,FLOOR]],10);
+  if(t<J){ circle(JX,500,66,"#E9B94A",INK,10); seg([[JX,466],[JX,532]],7); seg([[JX-34,482],[JX+34,482]],7); for(const s of [-1,1]){ c.beginPath(); c.arc(JX+s*34,498,15,0,Math.PI); c.fillStyle=INK; c.fill(); } }
+  const again=t>=J, hit=again?YOU:FIVE, up=again?0:io(prog(t,FIVE-0.55,0.35)), slam=again?0:prog(t,FIVE-0.09,0.09), after=again?0:prog(t,FIVE,0.3);
+  const lean=again?0.1*ramp(t,YOU-0.1,0.15):0.03, a=again?ramp(t,J+0.35,0.25)*(1-ramp(t,YOU-0.25,0.2)):0;
+  let hf=[70,60]; if(!again) hf=[mix(70,64,up),mix(60,-130,up)+slam*205]; else hf=[mix(70,150,a),mix(60,-14,a)];
+  const jp=mirror(stand(JX,{y:FLOOR-478+bell(t,hit,0.25)*8,face:again&&t<YOU-0.1&&t>TOAI-0.4?"focus":"angry",lean,tilt:again?0:0.05*Math.sin(t*9)*(t<FIVE-0.5?1:0),hf,hb:[-72,70]})); const js=drawStick(jp);
+  c.save(); c.translate(js.headX,js.headY); for(const x of [-41,9]) circle(x,-8,24,null,INK,6); seg([[-17,-8],[-15,-8]],6); c.restore();                                      // glasses
+  c.beginPath(); c.moveTo(js.nx-16,js.ny+4); c.lineTo(js.nx+16,js.ny+4); c.lineTo(js.nx,js.ny+44); c.closePath(); c.fillStyle="#fff"; c.fill();                                   // collar
+  if(!again){ const h=js.aF[2]; c.save(); c.translate(h[0],h[1]); c.rotate(mix(-0.5,-1.5,slam)+0.5*(1-up)); seg([[0,0],[-64,-26]],13); c.translate(-72,-29); c.rotate(0.38); rrect(-24,-44,48,88,10,"#B9793F",INK,9); c.restore(); }
+  rrect(2115,TOP,460,400,14,"#A8693C",INK,12); rrect(2090,TOP-26,510,42,12,"#C58550",INK,11); rrect(2165,TOP+80,360,110,12,"#8C5A36",INK,8); label("JUDGE",JX,TOP+137,66,"#FFD23F");
+  const lx=1945; let p;
+  if(!again){ const q=prog(t,LAND,0.2), nerv=mirror(mirror(stand(lx,{face:t>FIVE?"shock":"sad",y:FLOOR-200+Math.sin(t*16)*2,lean:-0.03-bell(t,FIVE,0.3)*0.12,hf:[60,-20],hb:[40,-6]}))), flat={x:lx-14,y:FLOOR-54,lean:-0.14,tilt:0.12,dir:1,face:"pain",blink:0,hf:[88,104],hb:[-88,120],ff:[lx+140,FLOOR-8],fb:[lx+96,FLOOR-4]}; p=lerpPose(nerv,flat,out(q)); }
+  else p=stand(lx,{face:t>YOU?"shock":"sad",y:FLOOR-200-bell(t,YOU,0.35)*44,hf:[62,120],hb:[-52,130]});
+  robot(1668,t,{point:0,shades:!again,talk:false}); if(again&&t<YOU+0.1&&t>TOAI-0.2){ c.save(); c.globalAlpha=ramp(t,TOAI-0.2,0.2); c.strokeStyle="#FFD23F"; c.lineWidth=11; c.beginPath(); c.ellipse(1668,FLOOR-462,66,17,0,0,TAU); c.stroke(); c.restore(); }
+  shadow(p); const s=lawyer(p);
+  if(!again&&t>LAND-0.35){ const k=prog(t,LAND-0.35,0.35), y=k<1?mix(260,s.headY-130,k*k):s.headY-128, r=k<1?(1-k)*0.6:-0.07+bell(t,LAND,0.5)*0.1; c.save(); c.translate(s.headX,y); c.rotate(r); rrect(-128,-76,256,152,14,"#FFFDF6",INK,10); label("FINE",0,-38,42,"#E5483B"); label("$5,000",0,24,64); c.restore(); dust(t,LAND+0.05,lx); stars(s.headX,s.headY-250,t,win(t,LAND+0.3,X+0.2,0.2)); }
+  comic("BAM!",2085,660,t,FIVE,0.75,86,"#FFD23F",-0.1);
+  if(again&&t>YOU-0.12){ const k=Easing.easeOutBack(prog(t,YOU-0.12,0.2),1.6); c.save(); c.translate(JX-8,TOP-92); c.scale(k,k); rrect(-52,-58,104,96,44,INK,"#fff",7); for(const x of [-18,8]) seg([[x+2,20],[x+2,34]],1); c.strokeStyle="#fff"; c.lineWidth=5; for(const x of [-14,12,34]){ c.beginPath(); c.moveTo(x,6); c.lineTo(x,30); c.stroke(); } rrect(-58,-26,56,92,28,INK,"#fff",7); c.beginPath(); c.arc(-30,44,13,0.15*Math.PI,0.85*Math.PI); c.lineWidth=5; c.stroke(); c.restore(); } }
+const PX=850;
+function phone(t){
+  const k=io(prog(t,X,0.4)), dy=(1-k)*1000; c.save(); c.translate(0,dy); ell(PX,FLOOR+8,230,22,"rgba(0,0,0,0.22)"); rrect(PX-215,458,430,940,58,"#1B1E27",INK,12); rrect(PX-187,492,374,872,36,"#F4F7FB",null); rrect(PX-60,470,120,16,8,"#3a3f4d",null);
+  c.save(); c.beginPath(); c.roundRect(PX-187,492,374,872,36); c.clip(); c.fillStyle="#2FA8BF"; c.fillRect(PX-187,492,374,92); label("AI CHAT",PX,540,46,"#fff");
+  if(t<GUESS){ const q=ramp(t,X+0.35,0.2)*(1-ramp(t,DIDNT-0.12,0.12)); if(q>0){ c.globalAlpha=q; label("LYING?",PX,820,84,"#E5483B"); c.globalAlpha=1; }
+    const n=ramp(t,DIDNT,0.15)*(1-ramp(t,IDEA-0.4,0.15)); if(n>0){ c.globalAlpha=n; label("NOPE",PX,820,104,"#2FB36B"); c.globalAlpha=1; }
+    const u=ramp(t,IDEA-0.25,0.2); if(u>0){ c.globalAlpha=u; label("TRUE?",PX,720,84,"#2FB36B"); label("FALSE?",PX,840,84,"#E5483B"); label("NO IDEA",PX,1010,70,INK); c.globalAlpha=1; } }
+  else { const W=["The","judge","agreed","with","the","airline","in","2009."], OPT=[["The","A","In"],["judge","court","cat"],["agreed","ruled","sang"],["with","on","by"],["the","both","his"],["airline","lawyer","pizza"],["in","on","at"],["2009.","2011.","court."]];
+    const m=(t-GUESS-0.1)/0.3, done=Math.min(8,Math.max(0,Math.floor(m+0.5))), cur=Math.min(7,Math.max(0,Math.floor(m)));
+    rrect(PX-166,622,332,372,26,"#DDF3F7",INK,6); let x=PX-142,y=676; c.font="800 47px Inter,Arial,sans-serif"; for(let i=0;i<done;i++){ c.font="800 47px Inter,Arial,sans-serif"; const w=c.measureText(W[i]+" ").width; if(x+w>PX+162){ x=PX-142; y+=68; } label(W[i],x,y,47,i===done-1?"#2F7DE1":INK,"left"); x+=w; }
+    label("NEXT WORD?",PX,1052,40,"#69758a"); OPT[cur].forEach((o,i)=>{ const on=i===0&&m-cur>0.4, yy=1118+i*82; rrect(PX-150,yy-33,300,66,18,on?"#F28C28":"#E3E8F0",INK,5); label(o,PX,yy+2,42,on?"#fff":INK); }); }
+  c.restore(); c.restore();
+  const base={face:"focus",y:FLOOR-200+Math.sin(t*2.2)*4,hf:[64+Math.sin(t*3)*6,-34],hb:[-58,120]}; let p=stand(420,base);
+  if(t>DIDNT&&t<IDEA-0.3) p=stand(420,{...base,face:"shock",hf:[84,-20],hb:[-84,-10],y:FLOOR-200-bell(t,DIDNT,0.35)*34});
+  if(t>=GUESS){ const tap=((t-GUESS)/0.3)%1; p=stand(420,{face:"smile",lean:0.1,y:FLOOR-200,hf:[150+Math.max(0,Math.sin(tap*Math.PI))*14,44],hb:[-56,122]}); }
+  shadow(p); lawyer(p); }
+function twins(t){ const k=Easing.easeOutBack(prog(t,E,0.4),1.3), look=t<REAL-0.15?-1:1; for(const [x,w0,col,wd] of [[470,MADE,"#E5483B","MADE UP"],[1010,REAL,"#2FB36B","REAL"]]){ c.save(); c.translate(x,640); c.scale(k,k); c.translate(-x,-640); sheet(x,640,350,430,"ANSWER",0,0); const s=prog(t,w0,0.16); if(s>0){ c.save(); c.translate(x,690); c.rotate(-0.12); const z=1+1.3*(1-s); c.globalAlpha=Math.min(1,s*1.6); c.scale(z,z); c.font="900 68px Inter,Arial,sans-serif"; const q=c.measureText(wd).width+44; rrect(-q/2,-54,q,108,16,"rgba(255,253,246,0.95)",col,11); label(wd,0,3,68,col); c.restore(); } c.restore(); }
+  const g=ramp(t,REAL,0.25), b=stand(740,{face:g>0.5?"sad":"focus",y:FLOOR-200+Math.sin(t*3)*4,hf:[mix(70,122,g),mix(-10,30,g)],hb:[mix(-60,-122,g),mix(118,30,g)]}); const p=look<0?mirror(b):b; shadow(p); lawyer(p); }
+const SX=2800;
+function check(t){ const card=win(t,CHK-0.35,J+0.3,0.2); robot(2520,t,{talk:t<ASK2-0.2,shades:t<ASK2}); const p0=mirror(stand(SX,{face:"focus",hf:[116,-20+Math.sin(t*7)*8],hb:[-54,124]})), p1=stand(SX,{face:t<CHK+0.3?"focus":"shock",lean:0.06,hf:[118,0],hb:[-54,122],y:FLOOR-200-bell(t,CHK+0.25,0.35)*40}); const p=lerpPose(p0,p1,io(prog(t,CHK-0.55,0.3))); shadow(p); const s=lawyer(p);
+  bubble(["WHERE'S THAT","FROM?"],2790,735,win(t,ASK2-0.1,CHK-0.3,0.18),2800,868,54);
+  if(card>0){ const x=2950,y=500,w=450,h=440,z=Easing.easeOutBack(prog(t,CHK-0.35,0.35),1.4); c.save(); c.globalAlpha=card; c.translate(x+w/2,y+h/2); c.scale(z,z); c.translate(-x-w/2,-y-h/2); rrect(x,y,w,h,24,"#FFFDF6",INK,12); label("COURT RECORDS",x+w/2,y+58,44); rrect(x+36,y+100,w-72,72,36,"#E6ECF4",INK,6); label("Case 1",x+76,y+138,38,"#54607a","left"); circle(x+w-84,y+134,14,null,INK,7); seg([[x+w-74,y+144],[x+w-60,y+158]],8);
+    const r=prog(t,CHK+0.22,0.18); if(r>0){ c.save(); c.translate(x+w/2,y+298); const q=1+0.8*(1-r); c.scale(q,q); c.globalAlpha=card*r; label("0 RESULTS",0,-26,68,"#E5483B"); label("It doesn't exist.",0,46,40); c.restore(); } c.restore(); } }
+const GOAL=3060;
+function ending(t){ robot(2740,t,{}); const j=Math.sin(prog(t,END+0.05,0.55)*Math.PI), up=t<BTN[2]+0.6; const p=stand(GOAL,{face:"happy",y:FLOOR-200-j*110+Math.sin(t*3)*4,hf:up?[104,-118+Math.sin(t*8)*10]:[118,-20],hb:up?[-104,-112-Math.sin(t*8)*10]:[-58,112],ff:[GOAL+48,FLOOR-j*84],fb:[GOAL-48,FLOOR-j*66]}); shadow(p); lawyer(p); }
+
+const CAM=[[0,0.98,695,985],[NONE-0.1,1.0,695,985],[NONE+0.2,1.03,690,985],[CT-0.001,1.05,690,990],[CT,0.96,2075,985],[LAND,0.98,2075,985],[X-0.001,1.0,2075,990],[X,0.97,700,985],[E-0.001,1.03,700,985],[E,0.96,740,985],[F-0.001,1.0,740,985],[F,0.98,2900,985],[J-0.001,1.01,2905,985],[J,0.96,2075,985],[YOU-0.2,0.99,2085,980],[YOU+0.05,1.5,2408,880],[END-0.001,1.54,2408,880],[END,1.02,2900,765],[99,1.05,2900,765]];
+function camera(t){ let i=0; while(i<CAM.length-2&&t>=CAM[i+1][0]) i++; const a=CAM[i],b=CAM[i+1], cut=b[0]-a[0]<=0.01, k=cut?0:io(prog(t,a[0],b[0]-a[0])); const m={zoom:mix(a[1],b[1],k),cx:mix(a[2],b[2],k),cy:mix(a[3],b[3],k)};
+  const sh=(h,g)=>t>h&&t<h+1.2?Math.exp(-(t-h)*8)*g:0, s=Math.max(sh(FIVE,0.9),sh(LAND,1),sh(NONE,0.4),sh(YOU,0.8)); m.cx+=Math.sin(t*71)*14*s; m.cy+=Math.cos(t*83)*18*s; return m; }
 function draw(t,st){
-  const cm=camera(t); c.fillStyle="#000"; c.fillRect(0,0,st.W,st.H);
-  c.save(); c.translate(st.W/2,st.H/2); c.scale(cm.zoom,cm.zoom); c.translate(-cm.cx,-cm.cy);
-  room(t,cm.cx);
-  const p=poseAt(t);
-  const sh=()=>{ const h=clamp((FLOOR-Math.max(p.ff[1],p.fb[1]))/400,0,1); c.globalAlpha=0.25*(1-h*0.7); ell(p.x,FLOOR+10,105*(1-h*0.4),20,"#000"); c.globalAlpha=1; };
-  if(t<C){ wall(t); screen(t); robot(378,t,{point:t<B?1:0.75*(t<Q||t>SYD?1:0.4),talk:t<BONK-0.2||(t>SYD&&t<BUT)}); sh(); const s=drawStick(p);
-    if(t<BONK+0.3) bubble(["THE DOOR?","STRAIGHT AHEAD!"],560,745,(1-ramp(t,BONK+0.05,0.2)),400,930,56);
-    stars(s.headX,s.headY-104,t,win(t,BONK+0.9,BRICK-0.4,0.25));
-    if(t>BONK+0.6&&t<B+0.2){ const k=prog(t,BRICK-0.32,0.32), q=prog(t,BRICK,0.5); if(k>0&&q<1){ c.save(); c.translate(mix(1090,s.headX,Math.min(1,k*1.4))-q*150, k<1?mix(560,s.headY-112,k*k):s.headY-112-Math.sin(q*Math.PI)*110+q*q*430); c.rotate(k*3-q*4); rrect(-42,-24,84,48,6,"#C9764F",INK,8); c.restore(); } }
-    dust(t,BONK+0.9,SX); comic("BONK!",770,740,t,BONK+0.1,1.2,140,"#FFD23F",-0.12); }
-  else if(t<D){ lamp(1690); robot(1790,t,{point:1,shades:true,talk:t<SIT-0.2}); cactus(t); sh(); drawStick(p);
-    bubble(["100% SURE:","THAT'S A CHAIR!"],1990,745,win(t,C+0.35,SIT+0.05,0.2),1810,935,56); comic("OUCH!",2385,960,t,SIT+0.36,0.95,98,"#E5483B",0.1); dust(t,SIT+1.02,2062); }
-  else { door(t); robot(mix(2530,2690,io(prog(t,END,0.7))),t,{point:t<SRC?1:0,talk:t<SRC-0.2}); source(t); sh(); const s=drawStick(p);
-    bubble(["TRUST ME!"],2590,770,win(t,D+0.1,SRC,0.2),2545,935,56);
-    if(t>SRC-0.2&&t<WALK){ const h=s.aF[2]; c.save(); c.translate(h[0]+4,h[1]-20); c.rotate(-0.15); rrect(-34,-44,68,86,8,"#3E7C8C",INK,8); rrect(-20,-26,40,14,3,"#FFD23F",null); c.restore(); } }
+  const cm=camera(t); c.fillStyle="#000"; c.fillRect(0,0,st.W,st.H); c.save(); c.translate(st.W/2,st.H/2); c.scale(cm.zoom,cm.zoom); c.translate(-cm.cx,-cm.cy); room(t,cm.cx);
+  if(t<CT) office(t); else if(t<X) court(t); else if(t<E) phone(t); else if(t<F) twins(t); else if(t<J) check(t); else if(t<END) court(t); else ending(t);
   c.restore();
   const g=c.createRadialGradient(st.W/2,st.H*0.52,420,st.W/2,st.H*0.52,1250); g.addColorStop(0,"rgba(20,24,55,0)"); g.addColorStop(1,"rgba(14,16,44,0.5)"); c.fillStyle=g; c.fillRect(0,0,st.W,st.H);
-  const bar=150*(1-ramp(t,END,0.4)); c.fillStyle="#000"; c.fillRect(0,0,st.W,bar); c.fillRect(0,st.H-bar,st.W,bar);
+  const bar=150*(1-ramp(t,END,0.25)); c.fillStyle="#000"; c.fillRect(0,0,st.W,bar); c.fillRect(0,st.H-bar,st.W,bar);
   st.drawChip("TECHSTICK",st.W/2,54,{size:34,weight:900,align:"center",bg:INK,border:null,color:"#fff",role:"brand"});
-  panel(st,"WHY DOES AI MAKE THINGS UP?",255,54,1-ramp(t,LOOK-0.3,0.25),"#FFD23F");
-  panel(st,"IT PREDICTS WORDS",255,66,win(t,PRED-0.1,Q),"#FFFFFF");
-  panel(st,t<BUT?"SOUNDS RIGHT…":"…BUT IT'S WRONG",255,72,win(t,SYD-0.05,C),t<BUT?"#FFFFFF":"#FF7A66");
-  panel(st,"SURE ≠ CORRECT",255,76,win(t,C+0.2,D),"#FFD23F");
-  panel(st,"CHECK THE SOURCE",255,72,win(t,D+0.1,END),"#FFD23F");
-  panel(st,"ENJOYED THE VIDEO?",290,68,ramp(t,END,0.35),"#FFFFFF");
-  ctaCard(st,t); button(st,"👍  LIKE",466,BTN[0],t,"#FFFFFF",INK); button(st,"↗  SHARE",622,BTN[1],t,"#FFFFFF",INK); button(st,"SUBSCRIBE",778,BTN[2],t,"#E5483B","#FFFFFF");
-  captions(t,st);
-}
-stage.start((_,st)=>{ DECOR=false; const t=SIT+0.45; c.save(); c.translate(540,960); c.scale(1.35,1.35); c.translate(-2030,-890); room(t,2030); robot(1790,1,{point:1,shades:true,talk:false}); cactus(9);
-  const a=300,x=2262; drawStick({...stand(x),face:"shock",y:FLOOR-215-a,hf:[108,-100],hb:[-108,-100],lean:0.03,ff:[x+74,FLOOR-a-6],fb:[x-70,FLOOR-a-34]});
-  bubble(["100% SURE:","THAT'S A CHAIR!"],1880,775,1,1812,940,44); c.restore();
+  panel(st,"AI FAKED 6 COURT CASES",255,62,1-ramp(t,ASK-0.2,0.2),"#FFD23F"); panel(st,"TRUE STORY",255,66,win(t,ASK,CT+0.02,0.2),"#FFFFFF"); panel(st,"BUSTED",255,76,win(t,CT+0.05,LAND-0.36,0.15),"#FF7A66");
+  panel(st,"DID IT LIE?",255,74,win(t,X,DIDNT+0.02,0.18),"#FFFFFF"); panel(st,"IT DOESN'T KNOW",255,70,win(t,DIDNT+0.02,GUESS,0.18),"#FFFFFF"); panel(st,"IT GUESSES WORDS",255,68,win(t,GUESS,E,0.18),"#FFD23F");
+  panel(st,"CAN YOU TELL?",255,74,win(t,E,F,0.18),"#FFFFFF"); panel(st,"ALWAYS CHECK",255,76,win(t,F,J,0.18),"#FFD23F"); panel(st,"WHO GETS FINED?",255,70,win(t,J,END,0.18),"#FFFFFF");
+  panel(st,"ENJOYED THE VIDEO?",290,68,ramp(t,END,0.25),"#FFFFFF"); ctaCard(st,t); button(st,"👍  LIKE",466,BTN[0],t,"#FFFFFF",INK); button(st,"↗  SHARE",622,BTN[1],t,"#FFFFFF",INK); button(st,"SUBSCRIBE",778,BTN[2],t,"#E5483B","#FFFFFF");
+  captions(t,st); }
+stage.start((_,st)=>{ const t=LAND+0.62; c.save(); c.translate(540,960); c.scale(0.99,0.99); c.translate(-2082,-900); room(t,2082); court(t); c.restore();
   const g=c.createRadialGradient(540,1000,480,540,1000,1250); g.addColorStop(0,"rgba(20,24,55,0)"); g.addColorStop(1,"rgba(14,16,44,0.5)"); c.fillStyle=g; c.fillRect(0,0,1080,1920);
-  rrect(50,100,980,370,48,"rgba(21,23,28,0.95)",null); label("WHY AI",540,205,170,"#fff"); label("MAKES THINGS UP",540,376,90,"#FFD23F"); });
+  rrect(50,96,980,370,48,"rgba(21,23,28,0.96)",null); label("AI GOT HIM",540,204,150,"#fff"); label("FINED $5,000",540,368,128,"#FFD23F"); rrect(190,1580,700,150,75,"#E5483B",INK,11); label("TRUE STORY",540,1658,86,"#fff"); });
 </script></body></html>

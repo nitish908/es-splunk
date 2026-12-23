@@ -15,6 +15,7 @@ Chosen by the channel owner on 22 Dec 2026. Reference video: `../wifi_movie/wifi
 5. Like / Share / Subscribe card inside the scene.
 
 ## Rules from the owner's feedback
+- Script: open with a true, surprising story and end on a punchline. A plain explanation was rejected as "not good" (23 Dec 2026). Check the facts against a source first.
 - Everything important stays fully inside the frame; no text overlapping pictures or other text.
 - Keep head movement small; move the whole body.
 - Keep technical claims accurate and beginner friendly.
