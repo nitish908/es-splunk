@@ -18,7 +18,7 @@ Chosen by the channel owner on 22 Dec 2026. Reference video: `../wifi_movie/wifi
 - Everything important stays fully inside the frame; no text overlapping pictures or other text.
 - Keep head movement small; move the whole body.
 - Keep technical claims accurate and beginner friendly.
-- Voice: `en-US-GuyNeural`, rate +8% (edge-tts). Music low under the voice, about -14 LUFS.
+- Voice: `en-US-GuyNeural`, rate +8% (edge-tts). Confirmed by the owner on 23 Dec 2026 after trying faster voices: keep it for every TechStick video. Music low under the voice, about -14 LUFS.
 - Every video ships with a thumbnail, title, description, tags and pinned comment.
 
 ## Build
