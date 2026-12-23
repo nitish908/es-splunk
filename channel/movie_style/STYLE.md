@@ -18,7 +18,7 @@ Chosen by the channel owner on 22 Dec 2026. Reference video: `../wifi_movie/wifi
 - Everything important stays fully inside the frame; no text overlapping pictures or other text.
 - Keep head movement small; move the whole body.
 - Keep technical claims accurate and beginner friendly.
-- Voice: the narrator in `../human_voice/`. The owner found `en-US-GuyNeural` robotic (23 Dec 2026). Write lines the way people talk. Music low under the voice, about -14 LUFS.
+- Voice: `en-US-AndrewMultilingualNeural` at normal speed, then `atempo=1.12` (the pyramid videos' voice). Chosen by the owner on 23 Dec 2026; they found `en-US-GuyNeural` robotic. Do not set a speed in the voice service: it often refuses. Write lines the way people talk. Music low under the voice, about -14 LUFS.
 - Every video ships with a thumbnail, title, description, tags and pinned comment.
 
 ## Build
