@@ -11,12 +11,13 @@ const DURATION=T.total, L=T.lines, FLOOR=1400;
 const word=(li,w,nth=0)=>{ const m=L[li].words.filter(v=>v.w.toLowerCase().replace(/[^a-z']/g,"")===w); if(!m[nth]) throw new Error("no word "+w); return m[nth].s; };
 const BONK=word(0,"ahead")+0.35, BRICK=word(0,"wall")+0.1;
 const B=L[1].start-0.45, LOOK=word(1,"on"), PRED=word(1,"predicts")-0.15;
+const PICK=Math.min(PRED+1.9,L[2].start-0.65);
 const Q=L[2].start-0.1, SYD=word(2,"sydney"), BUT=word(2,"but"), CAN=word(2,"canberra");
 const C=L[3].start-0.15, SIT=L[3].speechEnd+0.12;
 const D=L[4].start-0.12, SRC=word(4,"source")-0.1, OPEN=word(4,"open"), CHECK=word(4,"check"), WALK=CHECK+0.55, DOOR=WALK+0.75;
 const END=L[5].start-0.15, BTN=[word(5,"like")-0.05,word(5,"share")-0.05,word(5,"subscribe")-0.05];
-const ev=[[0.1,"pop",.35],...[0.5,1.0,1.5,2.0].map(x=>[x,"click",.22]),[BONK,"sub_drop",.7],[BONK+0.05,"stamp",.55],[BRICK,"stamp",.5],
- [B+0.2,"whoosh",.4],[LOOK+0.3,"paper_flip",.4],[PRED,"pop",.45],[PRED+0.5,"data_tick",.35],[PRED+0.8,"data_tick",.35],[PRED+1.1,"data_tick",.35],[PRED+1.9,"click",.45],
+const ev=[[0.1,"pop",.35],...[0.4,0.8,1.2].map(x=>[x,"click",.22]),[BONK,"sub_drop",.7],[BONK+0.05,"stamp",.55],[BRICK,"stamp",.5],
+ [B+0.2,"whoosh",.4],[LOOK+0.3,"paper_flip",.4],[PRED,"pop",.45],[PRED+0.5,"data_tick",.35],[PRED+0.8,"data_tick",.35],[PRED+1.1,"data_tick",.35],[PICK,"click",.45],
  [SYD,"pop",.5],[BUT,"glitch",.45],[CAN,"chime",.55],[C,"whoosh",.45],[C+0.6,"pop",.45],[SIT,"glitch",.5],[SIT+0.08,"whoosh",.7],[SIT+1.0,"stamp",.45],
  [D,"whoosh",.4],[SRC,"pop",.45],[OPEN,"paper_flip",.55],[CHECK,"chime",.55],[DOOR,"whoosh",.45],[END,"pop",.35],[BTN[0],"pop",.55],[BTN[1],"pop",.55],[BTN[2],"chime",.55]];
 const events=ev.map(([t,sfx,gain])=>({t,sfx,gain}));
@@ -122,7 +123,7 @@ function screen(t){ const k=io(prog(t,B+0.15,0.55))*(1-io(prog(t,C-0.3,0.3))); i
   const quiz=(alpha,text,opts,t0,pick,final)=>{ if(alpha<=0) return; c.globalAlpha=alpha; label(text,mx,y+62,46); 
     const slot=final||(pick>0?opts[0][0]:""); const col=final?"#2FB36B":(t>=BUT&&t>=Q)?"#E5483B":"#2F7DE1"; rrect(mx-170,y+98,340,72,16,slot?col:"#EFE9DA",INK,7); if(slot){ const s=final?1+0.12*bell(t,CAN,0.35):1+0.12*bell(t,pick,0.3); c.save(); c.translate(mx,y+136); c.scale(s,s); label(slot,0,0,46,"#fff"); c.restore(); }
     opts.forEach(([n,v],i)=>{ const yy=y+212+i*58, g=out(prog(t,t0+0.35+i*0.28,0.5)); label(n,x+250,yy,36,INK,"right"); rrect(x+274,yy-18,440,36,12,"#E6DFCD",null); if(g>0.03) rrect(x+274,yy-18,Math.max(26,440*v*g),36,12,i===0?"#F28C28":"#8FB4C9",INK,5); }); c.globalAlpha=1; };
-  quiz(win(t,PRED-0.1,Q+0.02,0.25),"The cat sat on the…",[["MAT",0.92],["SOFA",0.5],["MOON",0.08]],PRED,t>PRED+1.9?PRED+1.9:0,"");
+  quiz(win(t,PRED-0.1,Q+0.02,0.25),"The cat sat on the…",[["MAT",0.92],["SOFA",0.5],["MOON",0.08]],PRED,t>PICK?PICK:0,"");
   quiz(ramp(t,Q,0.25),"The capital of Australia is…",[["SYDNEY",0.88],["CANBERRA",0.66],["PIZZA",0.05]],Q-0.2,t>=SYD?SYD:0,t>=CAN?"CANBERRA":"");
   c.restore(); }
 // the source: a floor plan he opens and checks
@@ -175,7 +176,7 @@ function draw(t,st){
   const p=poseAt(t);
   const sh=()=>{ const h=clamp((FLOOR-Math.max(p.ff[1],p.fb[1]))/400,0,1); c.globalAlpha=0.25*(1-h*0.7); ell(p.x,FLOOR+10,105*(1-h*0.4),20,"#000"); c.globalAlpha=1; };
   if(t<C){ wall(t); screen(t); robot(378,t,{point:t<B?1:0.75*(t<Q||t>SYD?1:0.4),talk:t<BONK-0.2||(t>SYD&&t<BUT)}); sh(); const s=drawStick(p);
-    if(t<BONK+0.3) bubble(["THE DOOR?","STRAIGHT AHEAD!"],560,745,(1-ramp(t,BONK+0.05,0.2)),400,930,56);
+    if(t<BONK+0.06) bubble(["THE DOOR?","STRAIGHT AHEAD!"],560,745,(1-ramp(t,BONK-0.12,0.16)),400,930,56);
     stars(s.headX,s.headY-104,t,win(t,BONK+0.9,BRICK-0.4,0.25));
     if(t>BONK+0.6&&t<B+0.2){ const k=prog(t,BRICK-0.32,0.32), q=prog(t,BRICK,0.5); if(k>0&&q<1){ c.save(); c.translate(mix(1090,s.headX,Math.min(1,k*1.4))-q*150, k<1?mix(560,s.headY-112,k*k):s.headY-112-Math.sin(q*Math.PI)*110+q*q*430); c.rotate(k*3-q*4); rrect(-42,-24,84,48,6,"#C9764F",INK,8); c.restore(); } }
     dust(t,BONK+0.9,SX); comic("BONK!",770,740,t,BONK+0.1,1.2,140,"#FFD23F",-0.12); }

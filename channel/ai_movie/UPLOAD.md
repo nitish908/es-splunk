@@ -1,4 +1,4 @@
-# Why Does AI Make Things Up? (movie style, 36 s)
+# Why Does AI Make Things Up? (movie style, 26 s, fast voice)
 Replaces the old-style cut in `week1/05`; post only one. Planned: Wed 23 Dec 2026, 6:30 PM.
 
 **Title:** Why Does AI Make Things Up? 🤖 #shorts
@@ -25,3 +25,5 @@ Note: the bars on the screen are illustrations of "more likely / less likely", n
 
 ## Rebuild
 `tts.py` -> `build.py` -> `core/audio/mix_master.py --bgm finance_drive --bgm-gain 0.16` -> `core/render/render-video.mjs`. Uses `../movie_style/rig.js`.
+
+Voice: `python3 tts.py en-US-BrianNeural` (sped up 1.2x, short pauses). The earlier 36 s cut with the Guy voice is in `previous/`. Other voices to compare are in `voice_options/`.
