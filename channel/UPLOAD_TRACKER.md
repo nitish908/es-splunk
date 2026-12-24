@@ -8,6 +8,7 @@ Numbers come from the owner (YouTube Studio); they are not fetched automatically
 | 22 Dec 2026 | Video Froze? How WiFi Works (movie style) | wifi_movie/wifi_movie_short.mp4 | Uploaded | | | | | | |
 | | How a Webpage Loads (long) | week1/02 | Not confirmed | | | | | | |
 | | What Is an API? | week1/04 | Not confirmed | | | | | | |
+| | 7 Signs Your Phone Has Been Hacked (long, 7:03) | hacked_phone/7_signs_phone_hacked.mp4 | Ready, suggested Sat 26 Dec 10:00 AM | | | | | | |
 | | AI Faked 6 Court Cases (why AI makes things up) | ai_movie/ai_faked_6_court_cases_short.mp4 | Ready, planned Wed 23 Dec 6:30 PM | | | | | | |
 
 Older WiFi cut (`week1/03`) covers the same topic: do not post it. The same goes for the old AI cut (`week1/05`).
@@ -25,5 +26,5 @@ Older WiFi cut (`week1/03`) covers the same topic: do not post it. The same goes
 | Wed 23 Dec | 6:30 PM | TechStick | AI Faked 6 Court Cases | Yes (movie style) |
 | Thu 24 Dec | 7:30 PM | Clay Antiquity | Who really built the pyramids (history/04) | Yes |
 | Fri 25 Dec | 6:30 PM | TechStick | How Does GPS Know Where You Are? | No, to be made |
-| Sat 26 Dec | 10:00 AM | TechStick (long) | ChatGPT full explanation | No, to be made |
+| Sat 26 Dec | 10:00 AM | TechStick (long) | 7 Signs Your Phone Has Been Hacked | Yes (suggested slot; ChatGPT full explanation moves to a later date) |
 | Sat 26 Dec | 7:30 PM | Clay Antiquity | What happens inside the Great Pyramid (history/05) | Yes (suggested slot; Library of Alexandria moves to a later date) |
