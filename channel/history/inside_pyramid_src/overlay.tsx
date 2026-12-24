@@ -8,7 +8,7 @@ const chunks = PT.lines.slice(0, 7).flatMap((l) => {
     if (i === l.words.length - 1 || (end && len > 5) || nl > 17 || (cur.length >= 3 && !next)) { out.push({ words: cur, a: cur[0].a - 0.04, b: 0 }); cur = []; } });
   out.forEach((o, i) => (o.b = out[i + 1] ? out[i + 1].a : l.speechEnd + 0.22)); return out; });
 const txt = (size: number, color: string): React.CSSProperties => ({ fontFamily: FONT, fontWeight: 900, fontSize: size, color, textAlign: "center", WebkitTextStroke: `${size * 0.19}px #000`, paintOrder: "stroke fill", lineHeight: 1.12, letterSpacing: -1 });
-const InsideOverlay: React.FC = () => {
+export const InsideOverlay: React.FC = () => {
   const sec = useCurrentFrame() / 24, st = stageFor(sec, sec * 30), cam = lookCam(1080, 1920, 1, st.cam.target, st.cam.elev, st.cam.yaw, st.cam.dist, st.cam.zoom ?? 1);
   const cap = chunks.find((c) => sec >= c.a && sec < c.b), last = PT.lines[7];
   const k = (t0: number, d = 0.28) => Math.max(0, Math.min(1, (sec - t0) / d));
