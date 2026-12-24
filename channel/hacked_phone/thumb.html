@@ -1,0 +1,9 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><body style="margin:0"><canvas id=c width=1920 height=1080 style="width:1280px;height:720px;display:block"></canvas><script type="module">
+import {kit,INK,RED,YEL,GRN,BLU,FL} from "./lib.js"; await document.fonts.ready; const c=document.getElementById("c").getContext("2d"), k=kit(c);
+const g=c.createRadialGradient(1300,540,80,960,540,1250); g.addColorStop(0,"#FF6A55"); g.addColorStop(.45,"#B3141F"); g.addColorStop(1,"#26060B"); c.fillStyle=g; c.fillRect(0,0,1920,1080);
+c.save(); c.translate(1300,540); c.fillStyle="rgba(255,255,255,.07)"; for(let i=0;i<14;i++){ c.rotate(Math.PI/7); c.beginPath(); c.moveTo(0,0); c.lineTo(1900,-150); c.lineTo(1900,150); c.fill(); } c.restore();
+k.phone(1225,550,920,()=>{ c.fillStyle="#0B0D12"; c.fillRect(0,0,360,740); const e=c.createRadialGradient(180,330,20,180,330,260); e.addColorStop(0,"#1c3a5e"); e.addColorStop(1,"#0B0D12"); c.fillStyle=e; c.fillRect(0,0,360,740); k.ell(180,340,150,92,"#fff"); k.circle(180,340,74,"#2F7DE1",INK,8); k.circle(180,340,36,INK,null); k.circle(160,318,14,"#fff",null); k.rrect(30,520,300,104,26,RED,"#fff",7); k.label("REC",205,575,66,"#fff"); k.circle(96,572,22,"#fff",null); },{rot:.07,dot:"#35E06B",dotR:18});
+k.man(1660,{...k.pose("shock"),hf:[104,-88],hb:[-96,-70]},{dir:-1,s:1.38,y:1036});
+const T=(s,x,y,z,col)=>{ c.font=`900 ${z}px Inter,Arial,sans-serif`; c.textAlign="left"; c.textBaseline="middle"; c.lineJoin="round"; c.lineWidth=z*.2; c.strokeStyle=INK; c.strokeText(s,x,y); c.fillStyle=col; c.fillText(s,x,y); };
+T("7 SIGNS",70,270,215,YEL); T("YOU'RE",70,490,190,"#fff"); T("HACKED",70,690,180,"#fff"); k.at(400,920,1,()=>{ k.rrect(-330,-70,660,140,34,GRN,INK,12); k.label("CHECK NOW",0,5,96,"#fff"); },-.03); window.OK=1;
+</script>
