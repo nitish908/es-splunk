@@ -14,7 +14,7 @@ const PaintGate: React.FC = () => {
   useLayoutEffect(() => { const h = delayRender("paint " + f); let n = 0; const go = () => { if (++n < 6) requestAnimationFrame(go); else setTimeout(() => continueRender(h), 60); }; requestAnimationFrame(go); }, [f]);
   return null;
 };
-const AlexOverlay: React.FC = () => {
+export const AlexOverlay: React.FC = () => {
   const sec = useCurrentFrame() / 24, st = stageFor(sec, sec * 30); void st;
   const cap = chunks.find((c) => sec >= c.a && sec < c.b), last = PT.lines[9];
   const k = (t0: number, d = 0.28) => Math.max(0, Math.min(1, (sec - t0) / d));

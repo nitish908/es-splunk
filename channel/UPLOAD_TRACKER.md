@@ -27,4 +27,5 @@ Older WiFi cut (`week1/03`) covers the same topic: do not post it. The same goes
 | Thu 24 Dec | 7:30 PM | Clay Antiquity | Who really built the pyramids (history/04) | Yes |
 | Fri 25 Dec | 6:30 PM | TechStick | How Does GPS Know Where You Are? | No, to be made |
 | Sat 26 Dec | 10:00 AM | TechStick (long) | 7 Signs Your Phone Has Been Hacked | Yes (suggested slot; ChatGPT full explanation moves to a later date) |
-| Sat 26 Dec | 7:30 PM | Clay Antiquity | What happens inside the Great Pyramid (history/05) | Yes (suggested slot; Library of Alexandria moves to a later date) |
+| Sat 26 Dec | 7:30 PM | Clay Antiquity | What happens inside the Great Pyramid (history/05) | Yes (suggested slot) |
+| Tue 29 Dec | 7:30 PM | Clay Antiquity | Library of Alexandria, stolen books (history/06) | Yes (suggested slot) |
