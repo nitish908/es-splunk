@@ -22,7 +22,7 @@ tail = """  const S = stageFor(sec, f);
 """
 types = "type Cam = { target: V3; elev: number; yaw: number; dist: number; zoom?: number; focus?: number };\ntype Stage = { items: Item[]; cam: Cam; floor: V3; wall: V3; exposure: number; tint?: V3 };\nconst ACTORS: unknown[] = []; const AUDIT = false; void ACTORS; void AUDIT;\n"
 scenes = open("../../alex/scenes.tsx").read()
-open("src/films/alex-library.tsx", "w").write("\n".join([head, types, flame, scenes, draw, tail, open("../../alex/overlay.tsx").read()]))
+open("src/films/alex-library.tsx", "w").write("\n".join([head.replace("AbsoluteFill, useCurrentFrame }", "AbsoluteFill, continueRender, delayRender, useCurrentFrame }"), types, flame, scenes, draw, tail, open("../../alex/overlay.tsx").read()]))
 open("src/RootAlex.tsx", "w").write('''import React from "react";
 import { Composition, registerRoot } from "remotion";
 import { AlexLibrary } from "./films/alex-library";

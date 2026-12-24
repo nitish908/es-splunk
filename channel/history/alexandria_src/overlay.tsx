@@ -8,6 +8,12 @@ const chunks = PT.lines.slice(0, 9).flatMap((l) => {
     if (i === l.words.length - 1 || (end && len > 5) || nl > 17 || (cur.length >= 3 && !next)) { out.push({ words: cur, a: cur[0].a - 0.04, b: 0 }); cur = []; } });
   out.forEach((o, i) => (o.b = out[i + 1] ? out[i + 1].a : l.speechEnd + 0.22)); return out; });
 const txt = (size: number, color: string): React.CSSProperties => ({ fontFamily: FONT, fontWeight: 900, fontSize: size, color, textAlign: "center", WebkitTextStroke: `${size * 0.19}px #000`, paintOrder: "stroke fill", lineHeight: 1.12, letterSpacing: -1 });
+/** holds the screenshot until the browser has painted this frame's canvas AND captions */
+const PaintGate: React.FC = () => {
+  const f = useCurrentFrame();
+  useLayoutEffect(() => { const h = delayRender("paint " + f); let n = 0; const go = () => { if (++n < 6) requestAnimationFrame(go); else setTimeout(() => continueRender(h), 60); }; requestAnimationFrame(go); }, [f]);
+  return null;
+};
 const AlexOverlay: React.FC = () => {
   const sec = useCurrentFrame() / 24, st = stageFor(sec, sec * 30); void st;
   const cap = chunks.find((c) => sec >= c.a && sec < c.b), last = PT.lines[9];
@@ -25,7 +31,7 @@ const AlexOverlay: React.FC = () => {
 export const AlexLibrary: React.FC = () => {
   const fr = useCurrentFrame(); const ref = React.useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => { const ctx = ref.current?.getContext("2d"); if (ctx) drawFrame(fr, makeTarget(1080, 1920, 1), ctx); }, [fr]);
-  return <AbsoluteFill style={{ background: "#000" }}><canvas ref={ref} width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920 }} /><AlexOverlay /></AbsoluteFill>;
+  return <AbsoluteFill style={{ background: "#000" }}><PaintGate /><canvas ref={ref} width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920 }} /><AlexOverlay /></AbsoluteFill>;
 };
 export const AlexThumb: React.FC = () => {
   const ref = React.useRef<HTMLCanvasElement>(null), at = wt(0, "stolen") + 0.62;

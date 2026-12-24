@@ -144,7 +144,7 @@ const stageFor = (sec: number, f: number): Stage => {
     cam = { target: [20, 400, 0], elev: 7, yaw: mix(-10, 4, prog(sec, SHIP, SEARCH - SHIP)), dist: 2900, zoom: mix(0.84, 0.92, prog(sec, SHIP, SEARCH - SHIP)), focus: 2850 };
     labs.push({ text: "ALEXANDRIA, EGYPT", a: pop(sec, wt(1, "alexandria")), size: 72 });
   } else if (n === 1) {                                           // the search: not gold, books
-    floor = hex("#2f8fb4"); wall = hex("#8fd0ea"); tint = [1, 1, 1]; exposure = 1.06; ground(items); items[items.length - 1].m = T(0, -90, 0); slab(items, I, -1500, -40, -300, 1500, 0, 2400, 33);
+    floor = hex("#2f8fb4"); wall = hex("#8fd0ea"); tint = [1, 1, 1]; exposure = 1.06; ground(items); items[items.length - 1].m = T(0, -90, 0); items.push({ mesh: once("deck", () => plane(-1500, -300, 1500, 4900, 0, 24, 60)), mat: 33, noCast: true });
     slab(items, I, -1500, 0, -330, 1500, 120, -290, 33); items.push({ mesh: once("rail2", () => box(-1500, 120, -345, 1500, 150, -275)), mat: 14 }); items.push({ mesh: once("mast2", () => cyl(26, 24, 1600, 12)), m: T(-300, 0, -240), mat: 25 });
     chest(items, 0, 0, 90, ease(prog(sec, SEARCH + 0.1, 0.3)));
     const dig = sec < GOLD - 0.25, toss = ease(prog(sec, GOLD - 0.12, 0.3)), lift = ease(prog(sec, BOOKS1 - 0.2, 0.28)), s = sm(sec * 19);
