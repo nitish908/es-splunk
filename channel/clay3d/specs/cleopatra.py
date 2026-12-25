@@ -1,0 +1,30 @@
+B=(360,600,330,420)
+SAY=[
+ "Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid. Sounds wrong, right?",
+ "The Great Pyramid of Giza was built around 2560 BC.",
+ "Cleopatra ruled Egypt until she died in 30 BC. That is about 2,500 years after the pyramid.",
+ "The Moon landing happened in 1969. That is about 2,000 years after Cleopatra.",
+ "So the gap back to the pyramid is bigger than the gap forward to the Moon.",
+ "By Cleopatra's time, the pyramids were already ancient monuments.",
+ "History is much longer than it feels.",
+]
+SPEC=dict(id="short_cleopatra",ori="p",bg="egypt",title_xy=(360,125),title_sz=50,cap_y=960,cap_sz=50,cap_words=4,
+scenes=[
+ dict(say=SAY[0],title="Cleopatra vs. the Pyramid",
+  els=[dict(t="char",pose="sheet3_75",x=190,base=900,h=450,at=0.1,gesture=False),dict(t="icon",kind="pyramid",x=520,y=430,s=1.3,at=0.5),dict(t="icon",kind="moon",x=540,y=700,s=1.0,at=0.9),dict(t="text",s="?!",x=360,y=270,sz=120,c="red",at=1.6)]),
+ dict(say=SAY[1],title="The Great Pyramid",
+  els=[dict(t="icon",kind="pyramid",x=360,y=470,s=2.3,at=0.2),dict(t="text",s="built about 2560 BC",x=360,y=250,sz=54,c="red",at=0.9),dict(t="char",pose="sheet2_19",x=140,base=900,h=330,at=0.5)]),
+ dict(say=SAY[2],title="Cleopatra, 30 BC",
+  els=[dict(t="text",s="2560 BC",x=120,y=250,sz=40,at=0.3),dict(t="text",s="30 BC",x=600,y=250,sz=40,at=0.5),dict(t="arrow",a=(110,320),b=(610,320),dur=1.2,f=0.3,w=8,c="red"),dict(t="text",s="about 2,500 years",x=360,y=390,sz=52,c="red",f=0.6),
+       dict(t="char",pose="sheet3_75",x=200,base=900,h=420,at=0.2,gesture=False)]),
+ dict(say=SAY[3],title="The Moon landing, 1969",
+  els=[dict(t="text",s="30 BC",x=120,y=250,sz=40,at=0.3),dict(t="text",s="AD 1969",x=600,y=250,sz=40,at=0.5),dict(t="arrow",a=(110,320),b=(610,320),dur=1.0,f=0.3,w=8,c="ink"),dict(t="text",s="about 2,000 years",x=360,y=390,sz=52,c="ink",f=0.55),
+       dict(t="icon",kind="moon",x=540,y=640,s=1.3,at=0.9),dict(t="char",pose="sheet2_15",x=190,base=900,h=430,at=0.2)]),
+ dict(say=SAY[4],title="Compare the gaps",
+  els=[dict(t="bar",label="Cleopatra to the pyramid",pct=1.0,txt="2,500 yrs",x=60,y=360,w=470,col="red",lsz=30,f=0.15),dict(t="bar",label="Cleopatra to the Moon landing",pct=0.8,txt="2,000 yrs",x=60,y=540,w=470,col="ink",lsz=30,f=0.4),
+       dict(t="text",s="The pyramid gap is bigger!",x=360,y=720,sz=48,c="red",f=0.75),dict(t="char",pose="sheet2_00",x=360,base=930,h=250,at=0.9)]),
+ dict(say=SAY[5],title="Already ancient",
+  els=[dict(t="icon",kind="pyramid",x=450,y=470,s=2.0,at=0.2),dict(t="char",pose="sheet3_75",x=170,base=900,h=430,at=0.3,gesture=False),dict(t="bubble",s="So old!",x=40,y=330,w=220,h=90,tail=100,sz=34,f=0.5)]),
+ dict(say=SAY[6],
+  els=[dict(t="text",s="History is longer",x=360,y=300,sz=64,c="ink",f=0.1),dict(t="text",s="than it feels.",x=360,y=390,sz=72,c="red",f=0.35),dict(t="char",pose="sheet2_02",x=360,base=900,h=420,at=0.6)]),
+])

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Wi-Fi Works · TechStick</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, Easing, TAU } from "/core/runtime/motion.js";
+
+const POSES={}; await Promise.all(["selfie","cheer","thumb","run"].map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{POSES[n]=i;ok();};i.onerror=no;i.src=`assets/${n}.png`;})));
+const T = __TIMING__;
+const DURATION = T.total;
+const L = T.lines;
+const word=(li,w)=>{ const x=L[li].words.find(v=>v.w.toLowerCase().replace(/[^a-z]/g,"")===w); return x?x.s:L[li].start; };
+
+// scene starts (storyboard)
+const S2=4.0, S3=9.3, S4=16.6, S5=23.3, S6=29.7, S7=34.4;
+const W_ON=word(1,"sends"), ARRIVE=W_ON+0.9;
+const PK1=[0,1,2,3].map(i=>word(2,"data")+i*0.75), PKDUR=1.7;          // the four packets
+const WIRES=word(0,"wires"), HOW=word(0,"how")+0.25;
+const CAB=S4+1.4, GO=CAB+1.2, LIT=GO+1.7;
+const BACK=S5+0.2, AIR=S5+1.9, PLAY=word(4,"video")+0.15, JOY=PLAY+0.9;
+const RET=[0,1,2,3].map(i=>PLAY-0.12-(3-i)*0.36), RETDUR=1.15;     // when each green packet reaches the phone
+const BTN=[word(6,"like")-0.05, word(6,"share")-0.05, word(6,"subscribe")-0.05];
+
+const ev=[[0.12,"pop",.4],[WIRES,"click",.6],[HOW,"pop",.45],[S2+0.1,"pop",.55],[W_ON,"radar_ping",.45],[W_ON+1.6,"radar_ping",.3],[ARRIVE,"click",.45],
+  ...PK1.map(t=>[t,"data_tick",.45]), ...PK1.map(t=>[t+PKDUR,"click",.3]),
+  [S4+0.1,"click",.45],[CAB,"whoosh",.45],[GO,"data_tick",.45],[GO+0.45,"data_tick",.45],[LIT,"chime",.35],
+  [BACK,"whoosh",.45],[AIR,"radar_ping",.45],...RET.map(a=>[a,"data_tick",.38]),[PLAY,"chime",.7],[JOY,"pop",.55],
+  [S6,"whoosh",.4],[S7,"whoosh",.45],[BTN[0],"pop",.6],[BTN[1],"pop",.6],[BTN[2],"chime",.6]];
+const events=ev.map(([t,sfx,gain])=>({t,sfx,gain}));
+const stage = new ExplainerStage({ id:"techstick-wifi2", title:"How Wi-Fi Works", duration:DURATION, fps:30, chapters:[], events, bg:"#F4EDDC" });
+const c = stage.ctx;
+const INK="#15171c", WALL="#EFE5CB", FLOOR="#D9C9A4", BLUE="#2F7DE1", ORANGE="#F28C28", GOLD="#FFD23F", RED="#E5483B", GREEN="#2FB36B";
+const ease=Easing.easeOutCubic, io=Easing.easeInOutCubic, back=k=>k<=0?0:k>=1?1:Easing.easeOutBack(k,1.5);
+const ramp=(t,a,l)=>smoothstep(a,a+l,t), mix=(a,b,k)=>a+(b-a)*k;
+const win=(t,a,b,f=0.3)=>ramp(t,a,f)*(1-ramp(t,b-f,f));
+
+const FLOORY=1300, FEET=1330, CHX=230, SC=1.7;
+const HEAD_TOP=FEET-282*SC, LEFT=CHX-189*SC/2;
+const SCREEN={x:LEFT+150*SC, y:HEAD_TOP+17*SC, w:19*SC, h:48*SC};     // the phone in the character's hand
+const PHONE={x:SCREEN.x+SCREEN.w/2+14, y:SCREEN.y+SCREEN.h/2};        // where the waves start
+const ROUTER={x:800,y:1080}, GLOBE={x:800,y:600,r:115};
+const CABLE=[[895,1085],[985,1085],[985,GLOBE.y],[GLOBE.x+GLOBE.r,GLOBE.y]];
+const AIRPATH=u=>[mix(PHONE.x+4,ROUTER.x-72,u), mix(PHONE.y,ROUTER.y-8,u)+Math.sin(u*TAU*2)*34*Math.sin(u*Math.PI)**0.5];
+
+function line(pts,w=9,col=INK){ c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.lineWidth=w; c.strokeStyle=col; c.lineCap="round"; c.lineJoin="round"; c.stroke(); }
+function rrect(x,y,w,h,r,fill,stroke,lw=7){ c.beginPath(); c.roundRect(x,y,w,h,r); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+function circle(x,y,r,fill,stroke,lw=7){ c.beginPath(); c.arc(x,y,r,0,TAU); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();} }
+function along(pts,k){ const D=[]; let tot=0; for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);D.push(d);tot+=d;}
+  let d=clamp(k,0,1)*tot; for(let i=0;i<D.length;i++){ if(d<=D[i]||i===D.length-1){const u=D[i]?d/D[i]:0; return [mix(pts[i][0],pts[i+1][0],u),mix(pts[i][1],pts[i+1][1],u)];} d-=D[i]; } }
+function partial(pts,k,w,col){ const n=40; const out=[]; for(let i=0;i<=n;i++) out.push(along(pts,k*i/n)); if(k>0.001) line(out,w,col); }
+function packet(x,y,s,col,label){ if(s<=0) return; c.save(); c.translate(x,y); c.scale(s,s); c.shadowColor=col; c.shadowBlur=30;
+  rrect(-31,-25,62,50,14,col,null); c.shadowBlur=0; rrect(-31,-25,62,50,14,null,INK,5);
+  c.fillStyle="#fff"; c.font="900 28px Inter,Arial,sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(label,0,2); c.restore(); }
+
+// ---------- room (far layer moves less than the camera: parallax) ----------
+function room(cm,fade){
+  c.fillStyle=WALL; c.fillRect(-600,-600,2300,FLOORY+600); c.fillStyle=FLOOR; c.fillRect(-600,FLOORY,2300,1300);
+  c.save(); c.translate((cm.cx-540)*0.18,(cm.cy-960)*0.1); c.globalAlpha=fade;
+  rrect(90,470,230,280,10,"#CFE8F7",INK,8); line([[205,470],[205,750]],6); line([[90,610],[320,610]],6);
+  circle(150,540,22,"#FFE08A",null);
+  rrect(430,490,130,170,8,"#fff",INK,7); line([[455,630],[490,570],[515,610],[535,585]],6,GREEN);
+  c.restore();
+  line([[-600,FLOORY],[1700,FLOORY]],8);
+  c.save(); c.translate(-(cm.cx-540)*0.12,0); c.strokeStyle="rgba(120,95,60,0.18)"; c.lineWidth=5;
+  for(let x=-500;x<1700;x+=190) line([[x,FLOORY+10],[x-190,1920+200]],4,"rgba(120,95,60,0.16)");
+  c.fillStyle="rgba(230,160,140,0.55)"; c.beginPath(); c.ellipse(260,1365,240,42,0,0,TAU); c.fill(); c.restore();
+}
+// ---------- the TechStick character (original sheet drawings) ----------
+function pose(t){ return t<JOY?["selfie",0]: t<S6+0.1?["cheer",JOY]: t<S7?["selfie",S6+0.1]: t<L[6].speechEnd+0.2?["cheer",S7]:["thumb",L[6].speechEnd+0.2]; }
+let PHONE_NOW={x:PHONE.x,y:PHONE.y};
+const bell=(t,a,d)=>{ const k=(t-a)/d; return k<=0||k>=1?0:Math.sin(k*Math.PI); };
+function person(t,x,sc){
+  const [name,since]=pose(t), im=POSES[name]; const k=clamp((t-since)/0.3,0,1);
+  let sy=(since>0?1-Math.sin(k*Math.PI)*0.07:1)*(1+Math.sin(t*2.6)*0.008), dy=0, rot=Math.sin(t*1.7)*0.012;
+  if(name==="cheer") dy-=Math.abs(Math.sin((t-since)*6))*34*Math.exp(-(t-since)*0.7);
+  if(t<S2){
+    dy-=Math.abs(Math.sin(t*3.1))*9*(1-ramp(t,HOW-0.2,0.3));               // bobbing along to the video
+    const hop=bell(t,WIRES,0.42); dy-=46*hop; sy*=1+0.05*hop-0.06*bell(t,WIRES+0.42,0.22);
+    rot+=0.045*win(t,WIRES+0.6,HOW,0.3);                                    // leans in to watch
+    const jolt=bell(t,HOW,0.5); rot-=0.085*jolt; dy-=30*jolt; sy*=1+0.05*jolt;   // surprised when it stalls
+    rot+=0.05*win(t,HOW+0.5,S2,0.35);                                       // peers at it, puzzled
+  }
+  sy*=1-0.05*bell(t,JOY-0.18,0.18);                                         // crouch before the cheer
+  const walk=clamp((t-S7)/0.9,0,1); dy-=Math.abs(Math.sin(walk*Math.PI*2))*34;  // two light steps to centre stage
+  const H=(name==="selfie"?282*SC:291*SC*0.99)*(sc/SC), w=im.width*H/im.height;
+  c.fillStyle="rgba(0,0,0,0.13)"; c.beginPath(); c.ellipse(x,FEET+6,w*0.34*(1+dy/400),15*(1+dy/400),0,0,TAU); c.fill();
+  c.save(); c.translate(x,FEET+dy); c.rotate(rot); c.scale(1,sy); c.drawImage(im,-w/2,-H,w,H);
+  if(name==="selfie"){ const lx=-w/2+159.5*sc, ly=(-H+41*sc)*sy;            // live screen on the phone he holds
+    PHONE_NOW={x:x+lx*Math.cos(rot)-ly*Math.sin(rot)+22, y:FEET+dy+lx*Math.sin(rot)+ly*Math.cos(rot)};
+    screenFill(t,-w/2+150*sc,-H+17*sc,19*sc,48*sc,6); }
+  c.restore();
+}
+// what the phone shows: spinner while waiting, a video once the data arrives
+function screenState(t){ if(t<HOW) return "video"; if(t<PLAY) return "load"; return "video"; }
+function videoFrame(t,x,y,w,h){
+  c.fillStyle="#9ED2F5"; c.fillRect(x,y,w,h); circle(x+w*(0.25+((t*0.12)%0.6)),y+h*0.26,Math.min(w,h)*0.11,"#FFE08A",null);
+  c.fillStyle="#55B96A"; c.beginPath(); c.moveTo(x,y+h*0.78); c.quadraticCurveTo(x+w*0.35,y+h*0.45,x+w*0.62,y+h*0.72); c.quadraticCurveTo(x+w*0.82,y+h*0.55,x+w,y+h*0.68); c.lineTo(x+w,y+h); c.lineTo(x,y+h); c.fill();
+  c.fillStyle="rgba(21,23,28,0.75)"; const s=Math.min(w,h)*0.17; c.beginPath(); c.moveTo(x+w/2-s*0.6,y+h/2-s); c.lineTo(x+w/2+s,y+h/2); c.lineTo(x+w/2-s*0.6,y+h/2+s); c.fill();
+  c.fillStyle="#fff"; c.fillRect(x+w*0.08,y+h*0.9,w*0.84,Math.max(3,h*0.035)); c.fillStyle=RED; c.fillRect(x+w*0.08,y+h*0.9,w*0.84*((t*0.09)%1),Math.max(3,h*0.035)); }
+function loading(t,x,y,w,h){
+  c.fillStyle="#DCE7F5"; c.fillRect(x,y,w,h); c.strokeStyle=BLUE; c.lineWidth=Math.max(4,w*0.05); c.lineCap="round";
+  c.beginPath(); c.arc(x+w/2,y+h*0.45,Math.min(w,h)*0.2,t*7,t*7+4.3); c.stroke();
+  for(let i=0;i<4;i++){ c.fillStyle=t>=RET[i]?GREEN:"rgba(21,23,28,0.18)"; c.fillRect(x+w*(0.08+i*0.215),y+h*0.82,w*0.19,Math.max(4,h*0.07)); } }
+function screenFill(t,x,y,w,h,r){
+  c.save(); c.beginPath(); c.roundRect(x,y,w,h,r); c.clip();
+  if(screenState(t)==="load") loading(t,x,y,w,h);
+  else { const k=t<HOW?1:io(clamp((t-PLAY)/0.45,0,1));
+    if(k<1){ loading(t,x,y,w,h); c.beginPath(); c.arc(x+w/2,y+h/2,Math.hypot(w,h)/2*k,0,TAU); c.clip(); }
+    videoFrame(t,x,y,w,h); }
+  c.restore();
+}
+// a magnified view of the phone screen, so viewers can read what it shows
+function callout(t,k){
+  if(k<=0) return; const x=400,y=700,w=232,h=142; const pop=1+0.1*bell(t,PLAY,0.5); c.save(); c.globalAlpha=Math.min(1,k);
+  line([[SCREEN.x+SCREEN.w+6,SCREEN.y+10],[x+4,y+h-20]],4,"rgba(21,23,28,0.55)");
+  c.translate(x+w/2,y+h/2); const s=back(Math.min(1,k))*pop; c.scale(s,s); c.translate(-x-w/2,-y-h/2);
+  rrect(x-9,y-9,w+18,h+18,20,INK,null); screenFill(t,x,y,w,h,12);
+  const r=clamp((t-PLAY)/0.6,0,1); if(r>0&&r<1){ c.globalAlpha=(1-r)*Math.min(1,k); const g=9+34*ease(r); rrect(x-g,y-g,w+2*g,h+2*g,20+g,null,GREEN,10*(1-r)+2); }
+  c.restore();
+}
+// opening: the video the character is watching, shown big, and the missing cable
+function hero(t){
+  const k=1-ramp(t,S2-0.3,0.3); if(k<=0) return;
+  const x=300,y=566+Math.sin(t*2.2)*4,w=460,h=264, froze=t>=HOW, vt=Math.min(t,HOW);
+  c.save(); c.globalAlpha=k;
+  line([[PHONE_NOW.x-6,PHONE_NOW.y-52],[x+70,y+h]],6,"rgba(21,23,28,0.55)");
+  rrect(x-14,y-14,w+28,h+28,30,INK,null);
+  c.save(); c.beginPath(); c.roundRect(x,y,w,h,18); c.clip();
+  c.fillStyle="#9ED2F5"; c.fillRect(x,y,w,h); circle(x+w-80,y+66,34,"#FFE08A",null);
+  for(let i=0;i<3;i++){ const cx=x+w-((vt*70+i*210)%(w+160))+60, cy=y+50+i*26; circle(cx,cy,22,"#fff",null); circle(cx+26,cy+5,17,"#fff",null); circle(cx-24,cy+6,15,"#fff",null); }
+  c.fillStyle="#55B96A"; c.fillRect(x,y+h-72,w,72);
+  for(let i=0;i<7;i++) line([[x+((i*83-vt*230)%560+560)%560-40,y+h-44],[x+((i*83-vt*230)%560+560)%560-8,y+h-44]],7,"#3E9C53");
+  const run=POSES.run, rh=150, rw=run.width*rh/run.height; c.drawImage(run,x+150,y+h-rh-30-Math.abs(Math.sin(vt*9))*16,rw,rh);
+  c.fillStyle="rgba(255,255,255,0.85)"; c.fillRect(x+24,y+h-22,w-48,9); c.fillStyle=RED; c.fillRect(x+24,y+h-22,(w-48)*(0.25+vt*0.12),9);
+  if(froze){ c.fillStyle="rgba(21,23,28,0.45)"; c.fillRect(x,y,w,h); c.strokeStyle="#fff"; c.lineWidth=14; c.lineCap="round"; c.beginPath(); c.arc(x+w/2,y+h/2,46,t*7,t*7+4.3); c.stroke(); }
+  c.restore(); c.restore();
+  // the cable that is not there
+  const n=back(clamp((t-WIRES)/0.35,0,1)); if(n>0){ c.save(); c.globalAlpha=k; c.translate(610,1030); c.scale(n,n); c.rotate(-0.08);
+    circle(0,0,104,"#fff",INK,8);
+    c.strokeStyle=INK; c.lineWidth=13; c.lineCap="round"; c.beginPath(); c.moveTo(-78,44); c.bezierCurveTo(-50,70,-34,10,-14,6); c.stroke();
+    rrect(-16,-26,52,62,10,"#6B7686",INK,7); line([[36,-10],[62,-10]],10); line([[36,20],[62,20]],10);
+    circle(0,0,104,null,RED,16); line([[-72,72],[72,-72]],11,RED); c.restore(); }
+}
+function router(t,k){
+  if(k<=0) return; const s=back(k);
+  c.save(); c.translate(ROUTER.x,1115); c.scale(s,s); c.translate(-ROUTER.x,-1115);
+  rrect(670,1115,260,22,6,"#B98B5A",INK,6); line([[700,1137],[700,FLOORY]],8); line([[900,1137],[900,FLOORY]],8);
+  c.translate(ROUTER.x,ROUTER.y);
+  const hit=Math.max(0, ...[ARRIVE,...PK1.map(a=>a+PKDUR),AIR].map(a=>t>=a?Math.exp(-(t-a)*5):0));
+  if(hit>0.02){ c.globalAlpha=hit*0.6; circle(0,0,112+40*(1-hit),"#BEE3FF",null); c.globalAlpha=1; }
+  line([[-60,-26],[-82,-96]],9); line([[60,-26],[82,-96]],9); circle(-82,-98,9,INK); circle(82,-98,9,INK);
+  rrect(-95,-30,190,62,14,"#fff",INK,8);
+  const busy=t>ARRIVE; for(let i=0;i<4;i++){ const on=busy&&(Math.floor(t*7+i*1.3)%3)!==0; circle(-54+i*36,2,8,on?GREEN:"#9AA7B5",INK,3); }
+  c.restore();
+  if(t>=S4&&t<CAB+0.2){ const a=win(t,S4+0.1,CAB+0.2,0.25); c.save(); c.globalAlpha=a; circle(ROUTER.x,905,46,"#fff",INK,6); c.strokeStyle=BLUE; c.lineWidth=9; c.lineCap="round"; c.beginPath(); c.arc(ROUTER.x,905,24,t*8,t*8+4.4); c.stroke(); c.restore(); }
+}
+function internet(t){
+  const draw=io(clamp((t-CAB)/1.0,0,1)); if(draw<=0) return;
+  const busy=Math.max(win(t,GO,LIT+0.4,0.25), win(t,BACK,BACK+2.4,0.25), t>=S6?1:0), flowCol=(t>=BACK&&t<S6)?GREEN:ORANGE;
+  if(busy>0){ c.globalAlpha=0.35*busy; partial(CABLE,draw,46,flowCol); c.globalAlpha=1; }
+  partial(CABLE,draw,26,INK); partial(CABLE,draw,15,"#5B8FD9");
+  if(draw>=1){ c.save(); c.setLineDash([16,26]); c.lineDashOffset=t*110*((t>=BACK&&t<S6)?1:-1); line(CABLE,6,"#FFFFFF"); c.restore(); }
+  rrect(884,1067,30,36,7,"#5B8FD9",INK,6);                               // plug at the router
+  if(draw>=1) rrect(GLOBE.x+GLOBE.r-8,GLOBE.y-18,30,36,7,"#5B8FD9",INK,6);
+  const k=back(clamp((t-CAB-0.8)/0.5,0,1)); if(k<=0) return;
+  const glow=Math.max(t>=LIT?Math.exp(-(t-LIT)*1.2):0, win(t,BACK-0.2,BACK+1.2,0.2));
+  c.save(); c.translate(GLOBE.x,GLOBE.y); c.scale(k,k);
+  if(glow>0.02){ c.globalAlpha=glow*0.55; circle(0,0,GLOBE.r+38,"#9FD2FF",null); c.globalAlpha=1; }
+  circle(0,0,GLOBE.r,"#CFE8F7",INK,9); const spin=Math.abs(Math.cos(t*0.8));
+  c.strokeStyle=INK; c.lineWidth=6; c.beginPath(); c.ellipse(0,0,GLOBE.r*(0.2+0.6*spin),GLOBE.r,0,0,TAU); c.stroke(); line([[-GLOBE.r,0],[GLOBE.r,0]],6);
+  c.beginPath(); c.ellipse(0,0,GLOBE.r,GLOBE.r*0.45,0,0,TAU); c.stroke(); c.restore();
+}
+function waves(ox,oy,ang,t,alpha,maxR){ if(alpha<=0) return; for(let i=0;i<5;i++){ const p=(t*0.7+i/5)%1, r=30+p*maxR, a=alpha*(1-p)*Math.min(1,p*8); if(a<=0.01) continue;
+  c.save(); c.globalAlpha=a; c.strokeStyle=BLUE; c.lineCap="round"; c.lineWidth=12-p*4; c.beginPath(); c.arc(ox,oy,r,ang-0.5,ang+0.5); c.stroke(); c.restore(); } }
+function carrier(t,alpha,col,dir){ if(alpha<=0) return; c.save(); c.globalAlpha=alpha; c.strokeStyle=col; c.lineWidth=6; c.lineCap="round";
+  c.setLineDash([20,22]); c.lineDashOffset=-t*150*dir; c.beginPath(); for(let i=0;i<=60;i++){ const [x,y]=AIRPATH(i/60); i?c.lineTo(x,y):c.moveTo(x,y); } c.stroke(); c.restore(); }
+function airPacket(u,col,label){ if(u<=0||u>=1) return; const e=mix(u,u*u*(3-2*u),0.45);
+  const s=(u<0.14?back(u/0.14):1)*(u>0.86?Math.max(0,(1-u)/0.14):1);
+  for(let j=3;j>0;j--){ const q=e-j*0.045; if(q>0){ const [a,b]=AIRPATH(q); c.globalAlpha=0.14*(4-j)*s; circle(a,b,15-j*3,col,null); c.globalAlpha=1; } }
+  const [x,y]=AIRPATH(e), [x2,y2]=AIRPATH(Math.min(1,e+0.02));
+  c.save(); c.translate(x,y); c.rotate(Math.atan2(y2-y,x2-x)*0.45); packet(0,0,s,col,label); c.restore(); }
+// green packets: out of the router, along the wave, into the phone
+function returnPackets(t){ if(t<PLAY-3||t>PLAY+0.5) return;
+  carrier(t,0.55*win(t,RET[0]-RETDUR-0.1,PLAY+0.1,0.3),GREEN,-1);
+  RET.forEach((a,i)=>{ const u=(t-(a-RETDUR))/RETDUR; if(u>0&&u<1) airPacket(1-u,GREEN,String(i+1));
+    const hit=clamp((t-a+0.08)/0.35,0,1); if(hit>0&&hit<1){ c.globalAlpha=(1-hit); circle(PHONE.x-14,PHONE.y,18+44*ease(hit),null,GREEN,9*(1-hit)+2); c.globalAlpha=1; } }); }
+function cablePacket(u,col,label,rev){ if(u<=0||u>=1) return; const [x,y]=along(rev?[...CABLE].reverse():CABLE,u); packet(x,y,1.05*Math.min(1,u*8,(1-u)*8),col,label); }
+function tag(text,x,y,k){ if(k<=0) return; c.save(); c.globalAlpha=Math.min(1,k); c.font="900 40px Inter,Arial,sans-serif"; const w=c.measureText(text).width+44; rrect(x-w/2,y-32,w,64,32,"#fff",INK,6); c.restore();
+  stage.drawText(text,x,y+2,{size:40,weight:900,color:INK,align:"center",baseline:"middle",alpha:Math.min(1,k),role:"label"}); }
+
+// ---------- captions ----------
+const HI=new Set(["wifi","radio","waves","router","cable","internet","data","packets","wires","invisible","video","like","share","subscribe"]);
+function chunks(l){ const out=[]; let cur=[]; const toks=l.text.split(/\s+/);
+  l.words.forEach((w,i)=>{ cur.push(w); const punct=/[.?!,]$/.test(toks[i]||""); if((punct&&cur.length>=2)||cur.length>=5||i===l.words.length-1){ out.push({words:cur,start:cur[0].s-0.04}); cur=[]; } });
+  out.forEach((o,i)=>o.end=out[i+1]?out[i+1].start:l.speechEnd+0.35); return out; }
+const CAPS=L.slice(0,5).flatMap(chunks).concat([{big:true,start:L[5].start,end:S7,words:L[5].words}]);
+function captions(t){
+  const cap=CAPS.find(k=>t>=k.start&&t<k.end); if(!cap) return;
+  const k=ease(clamp((t-cap.start)/0.14,0,1)), words=cap.words, size=cap.big?60:72;
+  const txt=words.map(w=>w.w.toUpperCase().replace(/[^A-Z0-9'-]/g,""));
+  c.save(); c.font=`900 ${size}px Inter,Arial,sans-serif`;
+  const gap=size*0.34, wid=txt.map(s=>c.measureText(s).width);
+  const rows=[]; let row=[], rw=0; txt.forEach((s,i)=>{ const add=(row.length?gap:0)+wid[i]; if(row.length&&(rw+add>stage.W-170||(cap.big&&i===3))){ rows.push(row); row=[]; rw=0; } rw+=(row.length?gap:0)+wid[i]; row.push(i); }); rows.push(row);
+  const rh=size*1.25, ph=rows.length*rh+36, py=1500, lift=(1-k)*16;
+  c.globalAlpha=k; rrect(44,py+lift,stage.W-88,ph,32,"rgba(21,23,28,0.92)",null);
+  rows.forEach((r,ri)=>{ let x=stage.W/2-(r.reduce((a,i)=>a+wid[i],0)+gap*(r.length-1))/2; const y=py+18+rh*(ri+0.5)+lift;
+    r.forEach(i=>{ const hi=HI.has(txt[i].toLowerCase()), said=t>=words[i].s-0.03;
+      stage.drawText(txt[i],x,y,{size,weight:900,align:"left",baseline:"middle",color:hi?GOLD:"#FFFFFF",alpha:(said?1:0.45)*k,role:"caption"}); x+=wid[i]+gap; }); });
+  c.restore();
+}
+function headline(t){
+  const H=[[0,["HOW DOES THIS VIDEO","REACH YOUR PHONE?"]],[S2,["1 · PHONE → ROUTER"]],[S3,["2 · DATA RIDES THE WAVES"]],[S4,["3 · ROUTER → INTERNET"]],[S5,["4 · THE ANSWER COMES BACK"]],[S6,["THE WHOLE TRIP"]],[S7,["ENJOYED THE VIDEO?"]]];
+  let i=0; while(i<H.length-1&&t>=H[i+1][0]) i++; const [at,rows]=H[i]; const k=i===0?1:back(clamp((t-at)/0.35,0,1));
+  const fs=rows.length>1?76:66, lh=fs*1.16, ph=rows.length*lh+44, py=160;
+  c.save(); c.translate(stage.W/2,py+ph/2); c.scale(0.9+0.1*k,0.9+0.1*k); c.translate(-stage.W/2,-py-ph/2);
+  rrect(48,py,stage.W-96,ph,34,"rgba(21,23,28,0.94)",null);
+  rows.forEach((r,j)=>stage.drawText(r,stage.W/2,py+22+lh*(j+0.5),{size:fs,weight:900,align:"center",baseline:"middle",color:(rows.length>1&&j===1)?GOLD:"#FFFFFF",maxWidth:stage.W-170,role:"headline"}));
+  c.restore();
+}
+function button(label,y,at,t,fill,col){ const k=clamp((t-at)/0.4,0,1); if(k<=0) return; const s=back(k)*(1+Math.max(0,Math.sin((t-at-0.4)*5))*0.015);
+  c.save(); c.globalAlpha=Math.min(1,k*2); c.translate(stage.W/2,y+70*(1-ease(k))); c.scale(s,s); c.shadowColor="rgba(0,0,0,0.18)"; c.shadowOffsetY=8; rrect(-280,-55,560,110,55,fill,null); c.shadowColor="transparent"; rrect(-280,-55,560,110,55,null,INK,7);
+  stage.drawText(label,0,4,{size:58,weight:900,color:col,align:"center",baseline:"middle",role:"cta"}); c.restore(); }
+
+// ---------- camera: [time, zoom, centre x, centre y] ----------
+const CAM=[[0,1.1,430,1010],[1.3,1.12,430,1005],[3.2,1.32,440,968],[3.8,1.32,440,968],[5.0,1.08,520,990],[9.3,1.08,520,990],[10.6,1.15,525,1000],[16.3,1.15,525,1000],
+  [17.6,1.0,540,960],[23.3,1.0,540,960],[24.8,1.06,525,985],[26.55,1.06,525,985],[27.55,1.55,345,1035],[28.9,1.55,345,1035],[30.1,1.0,540,960],[S7,1.05,540,975],[S7+0.9,1.0,540,960],[35.6,1.0,540,960],[T.total,1.035,540,962],[99,1.035,540,962]];
+function cam(t){ let i=0; while(i<CAM.length-2&&t>=CAM[i+1][0]) i++; const a=CAM[i],b=CAM[i+1], k=io(clamp((t-a[0])/(b[0]-a[0]),0,1)); return {zoom:mix(a[1],b[1],k),cx:mix(a[2],b[2],k),cy:mix(a[3],b[3],k)}; }
+
+function draw(t,st){
+  const cm=cam(t); c.fillStyle=WALL; c.fillRect(0,0,st.W,st.H);
+  const out=ramp(t,S7,0.8), leave=ramp(t,S7-0.45,0.6), keep=1-leave;                                   // the set clears away for the ending
+  st.useCamera({zoom:cm.zoom,x:cm.cx-st.W/2,y:cm.cy-st.H/2,t},()=>{
+    const far=1-smoothstep(1.17,1.29,cm.zoom);
+    room(cm,keep*far*ramp(t,S2-0.25,0.45));
+    const ang=Math.atan2(ROUTER.y-20-PHONE.y,ROUTER.x-105-PHONE.x);
+    if(keep*far>0){ c.save(); c.globalAlpha=keep*far;
+      c.translate(50*io(leave),0); internet(t); router(t,clamp((t-S2-0.05)/0.5,0,1));
+      // phone -> router
+      waves(PHONE.x,PHONE.y,ang,t,win(t,W_ON,S4+0.2,0.4)*(t>=S3?0.45:1),390);
+      carrier(t,0.55*win(t,PK1[0]-0.3,PK1[3]+PKDUR+0.2,0.3),ORANGE,1);
+      PK1.forEach((a,i)=>airPacket((t-a)/PKDUR,ORANGE,String(i+1)));
+      if(t>=PK1[0]+PKDUR&&t<CAB) PK1.forEach((a,i)=>packet(ROUTER.x-108+i*72,890,back(clamp((t-a-PKDUR)/0.3,0,1))*(t<S4?0.85:0),ORANGE,String(i+1)));
+      // router -> internet
+      [0,1,2,3].forEach(i=>cablePacket((t-GO-i*0.35)/1.5,ORANGE,String(i+1),false));
+      // answer: internet -> router -> phone
+      [0,1,2,3].forEach(i=>cablePacket((t-BACK-i*0.3)/1.4,GREEN,String(i+1),true));
+      waves(ROUTER.x-105,ROUTER.y-20,ang+Math.PI,t,win(t,AIR,PLAY+0.4,0.4),390);
+      // the whole trip, on a loop
+      if(t>=S6){ const a=ramp(t,S6,0.4); c.save(); c.globalAlpha=a*keep*far;
+        waves(PHONE.x,PHONE.y,ang,t,0.75,330); waves(ROUTER.x-105,ROUTER.y-20,ang+Math.PI,t+0.35,0.75,330);
+        const u=((t-S6)/1.6)%1; airPacket(u,ORANGE,"1"); cablePacket(u,ORANGE,"1",false); cablePacket((u+0.5)%1,GREEN,"2",true); airPacket(1-((u+0.5)%1),GREEN,"2"); c.restore(); }
+      tag("ROUTER",ROUTER.x,1190,ramp(t,S2+0.5,0.3)*keep*far);
+      tag("INTERNET",GLOBE.x,GLOBE.y+172,ramp(t,CAB+1.1,0.3)*keep*far);
+      c.restore(); }
+    person(t,mix(CHX,540,io(clamp((t-S7)/0.9,0,1))),mix(SC,1.9,io(out)));
+    hero(t); returnPackets(t); callout(t, win(t,PLAY-2.5,S6,0.3));
+    const q=back(clamp((t-HOW)/0.3,0,1))*(1-ramp(t,S2-0.3,0.25)); if(q>0){ c.save(); c.translate(125,800+Math.sin(t*4)*6); c.rotate(-0.12); c.scale(q,q); c.font="900 130px Inter,Arial,sans-serif"; c.textAlign="center"; c.lineWidth=16; c.strokeStyle="#fff"; c.strokeText("?",0,0); c.fillStyle=RED; c.fillText("?",0,0); c.restore(); }
+    tag("< 1 SECOND",250,790,win(t,word(4,"fraction")-0.1,26.6,0.25));
+  });
+  button("👍  LIKE",430,BTN[0],t,"#FFFFFF",INK); button("↗  SHARE",562,BTN[1],t,"#FFFFFF",INK); button("SUBSCRIBE",694,BTN[2],t,RED,"#FFFFFF");
+  st.drawChip("TECHSTICK",st.W/2,84,{size:34,weight:900,align:"center",bg:INK,border:null,color:"#fff",role:"brand"});
+  headline(t); captions(t);
+}
+stage.start((t,st)=>draw(t,st));
+</script></body></html>

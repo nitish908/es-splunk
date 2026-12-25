@@ -1,0 +1,7 @@
+Your phone is talking to the internet right now, with no wires. How does that work?
+WiFi is just radio. Your phone turns your data into invisible radio waves.
+The router catches those waves and turns them back into data.
+Then it sends your request through a cable to the internet.
+The answer comes back the same way, in a fraction of a second.
+But walls and distance weaken the waves, so WiFi gets slow far from the router.
+So WiFi is just invisible radio between you and your router.
