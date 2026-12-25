@@ -187,14 +187,14 @@ class Thumb(Shot):
         if walk>.02: s.m.walk(t*11,.17)
         else: s.m.pose(hl=vmix((-.3,-.05,.65),(-.62,-.6,1.12+wr*2),hug),hr=vmix((.3,-.05,.65),(.62,-.6,1.16-wr*2),hug),lean=mix(0,6,hug),yaw=mix(-20,-66,hug),pitch=-4*st,open=.55*st*(1-sl*.6),brow=1*st*(1-sl),sad=sl if sl>.5 else 0,blink=1 if .15<(t-tr)<.55 else 0,look=(-.4,0))
         lg=ease(prog(t,w(7,"around")+.05,.2)); s.n.place(1.62,-1.5,0,-20).pose(hl=vmix((-.3,-.05,.65),(-.17,-.24,.95),lg),hr=vmix((.27,-.2,1.36),(.17,-.24,.95),lg),open=.7*lg*(.6+.4*sin(t*20)),brow=-.8,yaw=-16,lean=8*lg*abs(sin(t*10)))
-        s.st.look((-.12,0,mix(1.75,1.7,a/3)),17,mix(-5,4,a/3.2),8,mix(34,31.5,ease(a/3)))
+        s.st.look((mix(-.12,.16,ease(a/3)),0,mix(1.75,1.7,a/3)),17,mix(-5,4,a/3.2),8,mix(34,33,ease(a/3)))
 class Years(Shot):
     def __init__(s):
         s.st=Stage(az=-36,el=50); coast(); isle(); s.b=fallen(s.st); s.g=[]
         for i in range(60):
             x=-6+rnd(i,41)*14; y=-2.6+rnd(i,42)*4.2; p=Prop(); [p.add(tube(("gr",j%3),[(0,0,0),(.05*(j%3-1),0,.3),(.17*(j%3-1),0,.55)],lambda u:.05*(1-u)+.006,6),"green",R(j*51,"Z")) for j in range(5)]; f=p.add(ball(),"yellow" if i%3 else "red",T(0,0,.6)@S(.09)) if i%4==0 else None; s.g.append((p,x,y,rnd(i,43)))
     def go(s,t):
-        a=t-S0[8]; e=w(8,"years")+.1; k=ease(prog(t,S0[8]+.1,e-S0[8])); n=4.0; cyc=k*n; day=.5+.5*cos(2*pi*cyc); 
+        a=t-S0[8]; e=w(8,"years")+.1; k=prog(t,S0[8]+.05,2.0); n=2.0; cyc=k*n; day=.5+.5*cos(2*pi*cyc); 
         s.b.go(113,hl=(-.52,-.1,1.12),hr=(.42,-.2,.95),sad=1,look=(-.2,-.5),blink=1 if day<.45 else 0)
         s.st.light(mix(1.1,3.9,day),-36+((cyc+.5)%1-.5)*110,mix(28,50,day),"#%02x%02x%02x"%tuple(int(mix(p,q,day)) for p,q in zip((150,175,255),(255,241,216)))); s.st.sky("#%02x%02x%02x"%tuple(int(mix(p,q,day)) for p,q in zip((74,92,160),(191,230,245))),"#%02x%02x%02x"%tuple(int(mix(p,q,day)) for p,q in zip((28,36,92),(63,159,216)))); s.st.bg.inputs[1].default_value=mix(1.0,1.0,day)
         for p,x,y,q in s.g: h=back(prog(k,q*.7,.3)); p.at(T(x,y,0)@S(max(.001,h*(1.0+.7*q))))
@@ -222,7 +222,7 @@ class Punch(Shot):
         s.st=Stage(sky=("#ffcf9a","#5d9fd0"),az=-34,el=36,suncol="#ffdca8"); plane("dune",-90,90,-40,160,0,"sand",90,1.0,.09); s.c=camel(); s.g=Man(bronze=True,crown=True,scale=2.5); 
         for o in [s.g.body,s.g.skirt,s.g.belt]+[p for l in s.g.arm+s.g.leg for p in l]: bpy.data.objects.remove(o)
         s.g.arm=s.g.leg=None; s.m=Man("purple",beard=True,skin="skin2"); s.r=tube("rope",[(0,0,0),(.4,0,-.16),(.9,0,-.1),(1.25,0,.05)],.022,6)
-        s.ro=obj(s.r,"wood2"); s.cs=[cloud(-6,30,12,1.6),cloud(7,36,9.5,1.8)]
+        s.ro=obj(s.r,"wood2"); s.cs=[cloud(7,36,9.5,1.8)]
     def go(s,t):
         a=t-S0[9]; ph=a*6.2; sold=w(9,"sold"); k=ease(prog(t,sold-.1,.3)); x=-.35+a*.12
         s.c.at(T(x,0,0)@R(90,"Z")); s.c.walk(ph); h=s.g; bob=.035*sin(ph*2)
