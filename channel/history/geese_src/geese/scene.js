@@ -99,13 +99,13 @@ if (WORLD === 1) {
     [0, T.s2, { x: 3.7, y: HT + 1.7, d: 30, p: 7, yaw: -4 }, { x: 3.7, y: HT + 1.6, d: 27, p: 6, yaw: 4 }],
     [T.s2, T.s2b, { x: -11.0, y: 3.4, d: 41, p: 17, yaw: -7 }, { x: -9.9, y: 3.2, d: 36, p: 11, yaw: 2 }],
     [T.s2b, T.s3, { x: 0.8, y: 5.5, d: 44, p: 11, yaw: 5 }, { x: 2.6, y: 13.2, d: 38, p: 7, yaw: -3 }],
-    [T.s3, T.s4, { x: -1.8, y: 5.6, d: 32, p: 5, yaw: -7 }, { x: -1.7, y: 9.6, d: 30.5, p: 2, yaw: 2 }],
-    [T.s4, T.s5, { x: 3.0, y: HT + 1.6, d: 34, p: 10, yaw: 4 }, { x: 2.6, y: HT + 1.4, d: 32, p: 8, yaw: -3 }],
+    [T.s3, T.s4, { x: -1.0, y: 4.6, d: 38, p: 5, yaw: -7 }, { x: -0.9, y: 8.4, d: 36.5, p: 2, yaw: 2 }],
+    [T.s4, T.s5, { x: 2.6, y: HT + 0.2, d: 36, p: 9, yaw: 4 }, { x: 2.3, y: HT - 0.2, d: 34, p: 7, yaw: -3 }],
     [T.s5, T.s6, { x: 4.6, y: HT + 1.7, d: 31, p: 8, yaw: -5 }, { x: 4.6, y: HT + 1.6, d: 27.5, p: 6, yaw: 5 }],
-    [T.s6, T.s7, { x: 1.9, y: HT + 1.7, d: 25, p: 7, yaw: 3 }, { x: 1.6, y: HT + 1.8, d: 28, p: 6, yaw: -3 }],
+    [T.s6, T.s7, { x: 1.9, y: HT + 0.3, d: 29, p: 7, yaw: 3 }, { x: 1.6, y: HT + 0.2, d: 31, p: 6, yaw: -3 }],
     [T.s7, T.s7b, { x: 4.9, y: HT + 1.6, d: 31, p: 8, yaw: -4 }, { x: 4.8, y: HT + 1.7, d: 28.5, p: 6, yaw: 3 }],
-    [T.s7b, T.s8, { x: -1.0, y: HT + 1.1, d: 31, p: 5, yaw: 3 }, { x: -1.5, y: HT + 0.3, d: 32, p: 3, yaw: -3 }],
-    [T.s8, T.end, { x: -4.0, y: 9.8, d: 35, p: 3, yaw: -3 }, { x: -4.9, y: 3.2, d: 34.5, p: 9, yaw: 3 }, w(7, 'and') - 0.2],
+    [T.s7b, T.s8, { x: 0.9, y: HT + 0.7, d: 35, p: 5, yaw: 3 }, { x: -1.3, y: HT + 0.1, d: 34, p: 3, yaw: -3 }],
+    [T.s8, T.end, { x: -3.8, y: 9.4, d: 37, p: 3, yaw: -3 }, { x: -4.9, y: 3.2, d: 34.5, p: 9, yaw: 3 }, w(7, 'and') - 0.2],
   ];
   moodAt = (t) => (!window.__THUMB && t >= T.s2 && t < T.s2b ? ['fire', 'fire', 0] : ['night', 'night', 0]);
   const place = (m, x, y, z, s = 1, left = false) => { show(m, true); const r = m.root || m; r.position.set(x, y, z); r.rotation.set(0, 0, 0); r.scale.set(left ? -s : s, s, s); };
@@ -170,10 +170,10 @@ if (WORLD === 1) {
       if (u > 0) flyers(t, hit - 0.25, -1.6, HT + 2.2, 9, 0.8);
     } else {                                                      // ---- one falls on the next, and down they all go
       const Y = [16, 8.8, 4.5, 0.2], c2 = hit2 + 0.32, c3 = hit3 - 0.02, land = c3 + 0.42; const TT = [-1, hit2, c2, c3];
-      gauls.forEach((g, k) => { const x0 = edge(cl(Y[k] + 2.4, 0, HT)) - 0.95; const rest = [[-4.9, 0.7, 1.5], [-3.6, 1.0, 1.45], [-6.2, 1.9, -1.5], [-3.0, 0.3, 0.5]][k];
+      gauls.forEach((g, k) => { if (k === 3) return; const x0 = edge(cl(Y[k] + 2.4, 0, HT)) - 0.95; const rest = [[-4.9, 0.7, 1.5], [-3.6, 1.0, 1.45], [-6.2, 1.9, -1.5], [-3.0, 0.3, 0.5]][k];
         if (k > 0 && t < TT[k]) { const seen = t > TT[k] - 0.35; route(g, Y[k] + 0.12 * S(t * 5 + k)); g.climb(t * (seen ? 0 : 4) + k, 0.6, { nod: seen ? -0.55 : -0.25 }); return; }
         let x, y, a; const E = land + [0.18, 0.05, 0.3, 0][k];
-        if (k === 0 && t < hit2) { const u = cl((t - T.s8) / (hit2 - T.s8)); x = mixn(-4.6, edge(10.6) - 1.7, u); y = mixn(15.6, 11.4, u * u); a = 1.2 + 1.2 * u; }
+        if (k === 0 && t < hit2) { const u = cl((t - T.s8) / (hit2 - T.s8)); x = mixn(-3.9, edge(10.6) - 1.7, u); y = mixn(15.6, 11.4, u * u); a = 1.2 + 1.2 * u; }
         else { const t0 = k === 0 ? hit2 : TT[k], u = cl((t - t0) / (E - t0)), xs = k === 0 ? edge(10.6) - 1.7 : x0, ys = k === 0 ? 11.4 : Y[k]; x = mixn(xs, rest[0], Math.sqrt(u)) - 0.8 * S(u * Math.PI); y = ys + (rest[1] - ys) * u * u + (k ? 0.5 : 1.0) * S(u * Math.PI) * (1 - u); const a0 = k === 0 ? 2.4 : 0; a = mixn(a0, rest[2] + (k === 0 ? TAU : 0), u); if (u >= 1) { const b = t - E; y += Math.abs(S(b * 11)) * 0.7 * Math.exp(-5 * b); a += 0.2 * S(b * 11) * Math.exp(-4 * b); } }
         place(g, x, y, 2.0 + [0.9, 0.2, 1.7, -0.5][k]); g.root.rotation.z = a; const lv = 1 - sm(E, E + 0.5, t); g.pose({ a: [2.2 + 0.6 * S(t * 17 + k) * lv, 0.4], b: [1.4 - 0.6 * S(t * 17 + k) * lv, 0.4], l: [0.7 + 0.4 * S(t * 15 + k) * lv, 0.5], m: [0.1 - 0.4 * S(t * 15) * lv, 0.7], nod: -0.2 }); });
       dust.forEach((d, k) => { const s = t - land - 0.03 * k; if (s <= 0) return; show(d, true); const e = 1 - Math.exp(-3 * s), a = Math.PI * (k + 0.5) / 7; d.position.set(-4.6 + Math.cos(a) * (1.2 + 3.0 * e), 0.1 + S(a) * 1.8 * e, k % 2 ? 4.6 : 1); d.scale.setScalar(0.16 + 0.55 * S(cl(0.15 + s * 0.5) * Math.PI)); });

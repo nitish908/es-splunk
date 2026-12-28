@@ -20,6 +20,7 @@ Older WiFi cut (`week1/03`) covers the same topic: do not post it. The same goes
 | 22 Dec 2026 | The Trojan Horse Was a Trick | history/03 | Uploaded | | | | | | |
 | | Cleopatra vs the Pyramid | history/01 | Not confirmed | | | | | | |
 | | The Antikythera Mechanism | history/02 | Not confirmed | | | | | | |
+| | Rome Was Saved By Angry Geese (paper pop-up style) | history/08 | Ready, suggested Thu 31 Dec 7:30 PM | | | | | | |
 
 ## Next slots
 | Date | Time | Channel | Video | Ready? |
@@ -31,3 +32,4 @@ Older WiFi cut (`week1/03`) covers the same topic: do not post it. The same goes
 | Sat 26 Dec | 10:00 AM | TechStick (long) | 7 Signs Your Phone Has Been Hacked | Yes (suggested slot; ChatGPT full explanation moves to a later date) |
 | Sat 26 Dec | 7:30 PM | Clay Antiquity | What happens inside the Great Pyramid (history/05) | Yes (suggested slot) |
 | Tue 29 Dec | 7:30 PM | Clay Antiquity | Library of Alexandria, stolen books (history/06) | Yes (suggested slot) |
+| Thu 31 Dec | 7:30 PM | Clay Antiquity | Rome Was Saved By Angry Geese (history/08) | Yes (suggested slot) |

@@ -14,7 +14,7 @@ for l in L[:-1]:
     for i,o in enumerate(out): o[2]=out[i+1][1] if i+1<len(out) else l["speechEnd"]+.2
     CH+=out
 s=lambda i:L[i]["start"]-.1
-LAB=[("ROMAN LEGEND",0,s(1),64,"#fff3d6","#3a1d12"),("ROME, 390 BC",w(1,"three"),w(1,"the",1)-.2,80,"#fff3d6","#3a1d12"),("SACRED GEESE",w(4,"sacred"),w(4,"the",1)-.1,84,"#ffd21f","#3a1d12"),("MANLIUS",w(6,"manlius"),w(6,"and")-.3,88,"#d8261c","#fff"),("EVERY YEAR",w(8,"every"),w(8,"purple")-.1,80,"#ffd21f","#3a1d12")]
+LAB=[("ROMAN LEGEND",0,s(1),64,"#fff3d6","#3a1d12"),("ROME, 390 BC",w(1,"three"),w(1,"the",1)-.2,80,"#fff3d6","#3a1d12"),("SACRED GEESE",w(4,"sacred"),w(4,"the",1)-.1,84,"#ffd21f","#3a1d12"),("MANLIUS",w(6,"manlius"),w(6,"and")-.3,88,"#d8261c","#fff")]
 @lru_cache(None)
 def plaque(t,size,bg,ink):
     f=font(size); b=f.getbbox(t); W,H=b[2]-b[0]+76,size+52; im=Image.new("RGBA",(W+8,H+8)); d=ImageDraw.Draw(im); d.rounded_rectangle((4,4,W+3,H+3),28,fill=bg,outline="#1b120c",width=9); d.text((W/2+4,H/2+4),t,font=f,fill=ink,anchor="mm"); return im
