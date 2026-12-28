@@ -1,0 +1,2 @@
+set -e; if [ "$1" != enc ]; then rm -rf fr; mkdir fr; for k in 0 1 2 3; do node rend.cjs $k 4 1211 & done; wait; fi
+ffmpeg -nostdin -y -loglevel error -framerate 30 -i fr/%04d.jpg -i audio.wav -vf "scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset fast -crf 17 -maxrate 12M -bufsize 24M -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 320k -ar 48000 -movflags +faststart -shortest final.mp4

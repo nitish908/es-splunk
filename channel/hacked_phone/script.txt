@@ -1,0 +1,78 @@
+[opening] Three A.M. Your phone wakes up, all by itself. It opens your photos. Then, your camera. It's still watching.
+i0: Real hacks are rarely that loud. Most are quiet. So quiet that even the boss of Twitter got caught.
+i1: August 2019. Strange posts suddenly appear on Jack Dorsey's own Twitter account, in front of millions of people.
+i2: The thieves didn't need to touch his phone. They took control of his phone number.
+i3: That trick is sign number seven, and it is the most dangerous one on this list.
+i4: This is Stick. Stick is worried about his phone too. So let's check it together, sign by sign.
+i5: And keep count on your own phone. One sign alone often means nothing. Two or three together mean, act now.
+i6: Every sign gets a clue strength, from one to three. One is weak. Three means, stop everything and act.
+T1: Sign one. Your battery suddenly dies much faster.
+a1: Stick charges his phone to one hundred percent. He eats lunch. He comes back. Eleven percent.
+a2: A bad app can keep working in secret, all day long. That work makes heat, and it eats your battery.
+a3: But wait. An old battery does the same thing. So does a long game, or a very hot day.
+a4: So don't guess. Open settings, then battery. Your phone shows you which app used the most power.
+a5: If the winner is an app you never open, write that down. It's your first clue.
+C1: Clue strength, one out of three.
+T2: Sign two. Your mobile data disappears.
+b1: Think about it. If a spy app steals your photos, it has to send them somewhere. And sending uses data.
+b2: It's like a thief carrying boxes out of your house. You may never see the thief. But you can count the boxes.
+b3: Open settings, and look for data usage. You'll see a list of your apps, and how much each one used.
+b4: A video app at the top is normal. A flashlight app that used three gigabytes is not.
+b5: Its only job is to make light. So what is it sending, and to whom?
+C2: Clue strength, two out of three.
+T3: Sign three. Pop-ups that will not go away.
+c1: You close one. Two more arrive. They even show up when your browser is closed.
+c2: Google lists this as a warning sign of harmful software on your device.
+c3: And here's the nasty part. One pop-up says, your phone has a virus, tap here to clean it.
+c4: That button is not the cure. That button is the trap.
+c5: So don't tap it. Close the page. Then ask yourself, which app did I install just before this started? Remove that one first.
+C3: Clue strength, two out of three.
+T4: Sign four. An app you never installed.
+d1: Stick scrolls through his apps. Music. Maps. Camera. And then, something called System Helper. Wait. Who are you?
+d2: Harmful apps love boring names and boring icons. They want you to scroll right past.
+d3: But don't panic. Phone makers add apps of their own too. So search for the exact name online before you delete anything.
+d4: Also check what each app is allowed to do. A wallpaper app does not need your messages, your contacts, and your location.
+d5: If an app refuses to be deleted, that's a much stronger clue. On Android, restart in safe mode. It pauses the apps you downloaded, so you can remove the bad one.
+C4: Clue strength, two out of three.
+T5: Sign five. The little dot.
+e1: Look at the top of your screen. On an iPhone, a green dot means an app is using your camera. An orange dot means your microphone.
+e2: On newer Android phones, one green sign covers both.
+e3: During a video call, that's perfectly normal. But if you're only reading the news, and the dot is on, ask why.
+e4: Swipe down from the top. Your phone will tell you which app it is.
+e5: And if a calculator is using your camera, that is not mathematics. Take away its permission, and delete it.
+C5: Clue strength, two out of three.
+T6: Sign six. Messages you never sent.
+f1: A friend writes to Stick. Why are you asking me for money? But Stick never asked anybody for money.
+f2: Or a login code arrives, and you were not logging in. Somebody may already know your password.
+f3: And here's the twist. Often, the phone itself is clean. The thief is inside your account, on another device, far away.
+f4: So open your account settings, and find the list of your devices. Google and Apple both have one.
+f5: Your phone. Your laptop. And a computer in a city you've never visited? Sign it out. Then change your password.
+f6: And one rule, forever. Never give a login code to anyone who asks for it. Not even if they say they're your bank.
+C6: Clue strength, three out of three.
+T7: Sign seven. The big one. Suddenly, your phone has no service.
+g1: No calls. No texts. But your friend, on the same network, right next to you, is fine.
+g2: This can be a SIM swap. It's the kind of trick that hit Jack Dorsey. And it works like this.
+g3: A thief contacts your phone company and pretends to be you. I lost my phone, he says. Please move my number to a new SIM card.
+g4: If the company believes him, your number moves to his phone. Now your calls go to him. And so do your login codes.
+g5: Then he resets your passwords. First your email. Then your bank.
+g6: So if your service dies, and a restart doesn't fix it, don't wait until tomorrow. Borrow a phone. Call your phone company right away. Then call your bank.
+g7: You can make this much harder. Ask your phone company to put a PIN on your account. And get your login codes from an app, not from text messages.
+C7: Clue strength, three out of three.
+h0: But before you count, here are three false alarms. These are not proof of a hack.
+h1: A phone that gets warm while it charges. That's normal.
+h2: A strange call from a number you don't know. Annoying, yes. But a call alone is almost never a hack.
+h3: And an ad for something you just talked about. Creepy, I know. But ads usually follow your searches and your apps. That's advertising, not a hacker.
+x0: So, how many signs did you count? If it's two or more, do these five things, in this order.
+x1: One. Turn on airplane mode, and make sure Wi-Fi is off too. That cuts the line.
+x2: Two. Delete the app you don't trust.
+x3: Three. Go back online, install every update, and run a scan. On Android, that's Play Protect, inside the Play Store.
+x4: Four. Change your passwords from a different device. Start with email, because email can reset all the others. And turn on two-step login.
+x5: Five. Is it still acting strange? Save your photos, then do a factory reset. That's the last step, not the first.
+k0: Now let's lock the doors. Most thieves get in through one of four.
+k1: A link in a message that says, hurry. An app from outside the official store. One password used everywhere. And an update you keep pushing to tomorrow.
+k2: Close those four doors, and most thieves will simply try another house.
+p0: And Stick? He found only one sign. The green dot. It has been on for two hours.
+p1: His hands are shaking. He swipes down. And he sees the name of the app.
+p2: Video call. He forgot to hang up.
+p3: Hi, Mom.
+cta: So, how many signs did you count? Tell me in the comments. And if this helped you, like, share, and subscribe.

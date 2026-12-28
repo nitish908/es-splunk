@@ -1,0 +1,4 @@
+cd /tmp/claude-0/s/751393510594/scratchpad/hack; set -e
+N="scale=out_range=tv,format=yuv420p,setsar=1"
+ffmpeg -y -loglevel error -i hook.mp4 -i part0.mp4 -i part1.mp4 -i part2.mp4 -i part3.mp4 -i audio.wav -i fixa.mp4 -i fixe.mp4 -filter_complex "[1:v]split[p][q];[2:v]split[r][s];[p]trim=end_frame=1347,setpts=PTS-STARTPTS,$N[p1];[q]trim=start_frame=1539,setpts=PTS-STARTPTS,$N[p2];[r]trim=end_frame=2785,setpts=PTS-STARTPTS,$N[p3];[s]trim=start_frame=2986,setpts=PTS-STARTPTS,$N[p4];[0:v]$N[h];[6:v]$N[a];[7:v]$N[e];[3:v]$N[c];[4:v]$N[d];[h][p1][a][p2][p3][e][p4][c][d]concat=n=9:v=1:a=0[v]" -map "[v]" -map 5:a -c:v libx264 -preset fast -crf 21 -maxrate 6M -bufsize 12M -c:a aac -b:a 320k -movflags +faststart final.mp4
+ffprobe -v error -show_entries stream=codec_name,duration,nb_frames -of csv=p=0 final.mp4; ls -la final.mp4
